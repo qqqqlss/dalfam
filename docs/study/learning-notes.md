@@ -25,7 +25,7 @@
    - [1-6. 라이브러리](#1-6-라이브러리-adr-0008)
    - [1-7. 협업과 운영](#1-7-협업과-운영-adr-0003-0004-0005)
 2. [개념 정리](#2-개념-정리)
-   - [아키텍처](#아키텍처) · [코루틴](#코루틴) · [UDF와 ViewModel](#udf와-viewmodel) · [Koin (DSL)](#koin-dsl) · [Koin Annotations](#koin-annotations-compiler-plugin)
+   - [아키텍처](#아키텍처) · [코루틴](#코루틴) · [UDF와 ViewModel](#udf와-viewmodel) · [Koin (DSL)](#koin-dsl) · [Koin Annotations](#koin-annotations-compiler-plugin) · [Navigation 3](#navigation-3) · [Compose 화면 구조](#compose-화면-구조)
    - [KMP](#kmp) · [Room 3](#room-3) · [테스트](#테스트) · [프로젝트 운영](#프로젝트-운영)
 3. [ADR과 실제 코드가 다른 점](#3-adr과-실제-코드가-다른-점)
 4. [질문 기록](#4-질문-기록)
@@ -142,6 +142,8 @@
 ```
 
 - 데이터는 위에서 아래로, 이벤트는 아래에서 위로만 흐릅니다. 화면은 상태를 직접 바꾸지 않습니다.
+- **한 줄로**: Repository(DB)에서 읽고 → UseCase가 계산하고 → 화면 단위 ViewModel이 `UiState`로 바꾸고 → 화면은 그걸 그립니다.
+- **쓰기도 같은 길로 돌아온다 (단일 진실 공급원, Single Source of Truth)**: "시작했어요"를 누르면 ViewModel → UseCase → Repository가 DB에 저장합니다. ViewModel은 화면 값을 직접 고치지 않습니다. DB가 바뀌면 `observePeriods()` Flow가 새 목록을 흘려서 화면이 저절로 바뀝니다. 진실은 DB 한 곳에만 있으니 홈과 지난 기록이 서로 다른 값을 보여 줄 일이 없습니다.
 - **행동은 `sealed interface HomeAction` + `onAction()` 하나로 받는다** (ADR 0007): ViewModel의 공개 함수는 `onAction` 하나, `HomeContent`의 람다도 `onAction` 하나입니다. 버튼이 늘어도 `HomeAction`에 한 줄 추가하면 되고, `when`에서 빠뜨리면 컴파일 에러가 납니다.
 
   | | 함수 여러 개 (`onStartClick()` …) | `sealed Action` + `onAction()` |
@@ -150,6 +152,11 @@
   | 단점 | 화면이 커지면 공개 함수와 Composable 람다 파라미터가 계속 늘어남 | 행동이 적을 때는 장황함 |
 
   처음엔 함수 여러 개로 짰다가, 규칙(ADR)과 코드가 갈리는 걸 막기 위해 `onAction`으로 맞췄습니다(2026-11-26). "커지면 그때 바꾸자"는 실제로는 커진 뒤에 바꾸기가 더 어렵습니다.
+- **ViewModel은 보통 화면 하나에 하나**: 앱 전체에 한두 개가 아니라, 화면 수만큼 생깁니다(달팸: `HomeViewModel`, `HistoryViewModel`). Google 가이드도 ViewModel을 "화면 단위 상태 보관자"로 봅니다.
+  - **화면 안의 작은 부품(카드, 버튼, 목록 한 줄)에는 ViewModel을 두지 않습니다.** 상태는 위에서 받고 행동은 람다로 올립니다(`HomeContent`, `PeriodRow`처럼). 부품이 복잡하면 ViewModel이 아닌 일반 클래스를 `remember { }`로 둡니다.
+  - **여러 화면이 같은 데이터를 봐야 하면** ViewModel을 나눠 갖기보다 같은 Repository·UseCase를 각자 구독합니다. 홈과 지난 기록이 둘 다 `observePeriods()`를 보므로, 홈에서 기록하면 지난 기록도 자동으로 바뀝니다.
+  - **여러 단계로 된 한 흐름**(예: 3단계 입력 폼)은 예외적으로 ViewModel 하나를 여러 화면이 나눠 쓰기도 합니다.
+  - ViewModel을 Composable 깊숙이 넘기지 않습니다. 화면 맨 위(`HomeScreen`)에서만 꺼내고, 아래로는 상태와 람다만 내립니다.
 - **`MutableStateFlow`는 안에, `StateFlow`는 밖에**: 바꾸는 건 ViewModel 안에서만 합니다.
 - **`stateIn(viewModelScope, WhileSubscribed(5_000), 초기값)`**: 차가운 Flow를 "항상 최신 값 하나를 들고 있는" StateFlow로 바꿉니다. 화면이 안 보이면 5초 뒤 DB 구독을 멈춥니다. 화면 회전처럼 잠깐 끊길 때 다시 구독하지 않으려고 5초 여유를 둡니다.
 - **`combine`**: DB 기록 Flow와 안내 메시지 Flow를 합쳐 `HomeUiState` 하나로 만듭니다.
@@ -210,6 +217,73 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 2. **iOS 테스트 컴파일에서만 `@ComponentScan`으로 찾은 클래스를 못 본다.** `internal`이든 `public`이든 마찬가지였고, Android·jvm 테스트와 iOS **메인** 컴파일은 정상이었습니다. 앱 코드는 문제가 없으니 클래스 어노테이션은 그대로 두었습니다. Koin 조립 테스트 2개만 iOS에서 빠지도록 옮겼습니다(`DataModuleTest` → `data/src/jvmTest`, `AppModulesTest` → `shared/src/androidHostTest`). 플러그인이 고쳐지면 `commonTest`로 되돌립니다. 이 문제는 Windows 탓이 아니라 컴파일러 플러그인 문제라서, Mac에서도 똑같이 일어납니다.
 3. **Kotlin 버전 경고**: Kotlin 2.4.21은 플러그인이 검증한 버전(2.4.20까지)보다 새로워서 빌드마다 경고가 뜹니다. 빌드는 됩니다. Kotlin을 올릴 때는 플러그인 지원 버전을 먼저 확인합니다.
 
+### Navigation 3
+
+> 2026-11-29 기준 `navigation3-ui` 1.2.0, `lifecycle-viewmodel-navigation3` 2.11.0. 달팸 화면: 홈 → 지난 기록(`Route.History`) → 뒤로.
+
+**한 줄 요약: 백스택은 내가 가진 리스트이고, 화면은 그 리스트를 그린 결과다.** Compose의 "상태가 UI를 결정한다"를 화면 이동에도 적용한 것입니다.
+
+**세 방식 비교**
+
+| 하고 싶은 것 | Fragment + Navigation XML (올드) | Navigation Compose 2.x | **Navigation 3 (달팸)** |
+|---|---|---|---|
+| 화면 정의 | `nav_graph.xml`의 `<fragment android:id="@+id/home">` | `composable<Home> { }` (2.8부터 `@Serializable` 타입) | `@Serializable data object Home : Route` (키일 뿐, 그래프 선언 없음) |
+| 화면 그리기 | `NavHostFragment` | `NavHost(navController, startDestination = Home) { ... }` | `NavDisplay(backStack, entryProvider = ...)` |
+| 이동 | `findNavController().navigate(R.id.action_home_to_history)` | `navController.navigate(History)` | `backStack.add(Route.History)` |
+| 뒤로 | `navController.popBackStack()` | `navController.popBackStack()` | `backStack.removeLastOrNull()` |
+| 인자 전달 | Safe Args 플러그인이 `Directions` 클래스 생성 | `data class Detail(val id: Long)` + `toRoute<Detail>()` | `data class Detail(val id: Long)`을 그대로 꺼내 씀(`entry<Detail> { key -> key.id }`) |
+| 백스택은 누가 갖나 | `NavController` 안 (안 보임) | `NavController` 안 (읽기 전용으로만 보임) | **내 코드** (`SnapshotStateList<NavKey>`) |
+| 화면별 ViewModel 범위 | Fragment (`by viewModels()`) | `NavBackStackEntry` | 백스택 항목 (`rememberViewModelStoreNavEntryDecorator()`) |
+| KMP | 불가 (Fragment는 Android 전용) | JetBrains 포크로 가능 | 공식 지원 (Compose Multiplatform 1.10부터) |
+
+- **"그래프"가 없다**: XML과 2.x는 "어떤 화면이 있고 어디로 갈 수 있나"를 먼저 선언합니다. Navigation 3에는 그런 선언이 없습니다. `entryProvider`가 "이 키가 오면 이 화면을 그려라"만 정합니다. 어디로 갈지는 그냥 리스트에 무엇을 넣느냐입니다.
+- **백스택을 직접 가지면 좋은 점**
+  - 원하는 대로 바꿀 수 있습니다. "홈까지 다 비우기"는 `backStack.removeAll { it != Route.Home }`이고, 2.x의 `popUpTo(...) { inclusive = true }` 같은 옵션을 외울 필요가 없습니다.
+  - 테스트가 쉽습니다. 리스트라서 `NavController` 없이 "이 버튼을 누르면 리스트 끝이 `History`가 된다"를 검사할 수 있습니다.
+  - 태블릿처럼 화면이 넓을 때 백스택 끝의 두 화면(목록 + 상세)을 같이 그리는 것도 됩니다(Scene, 아직 달팸에서는 안 씀).
+- **`NavKey` + `@Serializable`**: 키는 화면 이름이자 인자 묶음입니다. 앱이 백그라운드에서 죽었다 살아날 때 백스택을 복원하려면 키를 저장해야 해서 직렬화가 필요합니다.
+- **iOS에서는 직렬화기를 직접 알려 줘야 한다**: Android(JVM)는 리플렉션으로 "이 `NavKey`의 실제 타입이 뭔지" 찾습니다. iOS(Kotlin/Native)에는 리플렉션이 없습니다. 그래서 `SavedStateConfiguration`에 `polymorphic(NavKey::class) { subclassesOfSealed<Route>() }`로 "NavKey 자리에 이 타입들이 올 수 있다"고 등록하고, `rememberNavBackStack(config, Route.Home)`에 넘깁니다. `Route`를 `sealed`로 만든 덕에 화면을 추가해도 등록을 따로 할 필요가 없습니다(`Route.kt`).
+- **데코레이터(entryDecorators)**: 백스택 항목마다 붙는 부가 기능입니다.
+  - `rememberSaveableStateHolderNavEntryDecorator()`: 화면마다 `rememberSaveable` 상태(스크롤 위치 등)를 따로 저장합니다. 없으면 다른 화면에 갔다 오면 스크롤이 처음으로 돌아갑니다.
+  - `rememberViewModelStoreNavEntryDecorator()`: 화면마다 ViewModel 저장소를 따로 둡니다. 없으면 `koinViewModel()`이 Activity 범위 ViewModel을 돌려줘서, 지난 기록 화면을 닫아도 `HistoryViewModel`이 살아 있습니다.
+- **화면 이동은 ViewModel이 아니라 App이 한다**: 백스택은 `App()`이 갖고 있고, 화면에는 `onOpenHistory`·`onBack` 같은 람다만 내려줍니다. 버튼은 여전히 `HomeAction.OpenHistory`로 들어오지만, `HomeScreen`이 이것만 가로채서 람다를 부르고 나머지는 ViewModel로 보냅니다. ViewModel이 백스택을 알면 테스트하기 어렵고 화면 구조에 묶입니다.
+  - ADR 0007의 "화면 이동도 가능하면 상태로"와도 맞습니다. Navigation 3에서는 백스택 리스트 자체가 상태라서, 화면 이동 = 그 상태를 바꾸는 일입니다.
+  - 나중에 "저장에 성공하면 이전 화면으로"처럼 ViewModel 결과에 따라 이동해야 하면, ViewModel은 `UiState`에 "저장됨"만 표시하고 화면이 그걸 보고 `onBack()`을 부릅니다.
+
+**호환성과 실무에서의 위치**
+
+| 항목 | 내용 |
+|---|---|
+| 상태 | Android는 2025-11 정식(1.0). KMP는 JetBrains 아티팩트(`org.jetbrains.androidx.navigation3`)로 Compose Multiplatform 1.10부터 지원 |
+| 버전 맞추기 | JetBrains 쪽 Navigation 3·lifecycle 버전은 Compose Multiplatform 버전과 짝이 있습니다. 올릴 때 같이 확인합니다(달팸: CMP 1.12.2 + Nav3 1.2.0 + lifecycle 2.11.0) |
+| 전제 | **Compose 전용**입니다. Fragment·XML 화면을 관리하지 않습니다. 기존 View 앱에 넣으려면 그 부분을 Compose로 옮겨야 합니다 |
+| Navigation 2.x | 없어지지 않았고 계속 유지보수됩니다. 이미 2.x를 쓰는 앱이 급히 옮길 이유는 없습니다. 새 Compose 프로젝트에는 Google이 3을 권합니다 |
+| 아직 약한 부분 | 나온 지 1년 정도라 자료·예제가 2.x보다 적습니다. 딥링크는 2.x처럼 그래프에 선언하면 끝나는 방식이 아니라, 들어온 링크를 직접 해석해 백스택 리스트를 만드는 방식입니다(공식 레시피 참고) |
+
+- **트렌드인가?** 층을 나눠 보면 이렇습니다.
+  - **Compose**: 트렌드를 넘어 기본값입니다. Google은 새 Android UI를 Compose로 만들라고 권하고, 새 Jetpack 기능(Navigation 3, Material 3 Adaptive 등)도 Compose 쪽에 먼저 나옵니다.
+  - **Navigation 3**: 새 Compose 프로젝트의 새 표준이 되어 가는 중입니다. 실무에는 아직 Navigation Compose 2.x, 오래된 앱에는 Fragment + XML이 많이 남아 있습니다.
+  - 그래서 실무에서는 **셋 다 읽을 줄 알아야** 합니다. 새로 만들 땐 3, 기존 코드를 고칠 땐 2.x나 Fragment를 만나게 됩니다.
+
+### Compose 화면 구조
+
+- **화면은 함수 호출이다.** 화면이 바뀐다는 건 `NavDisplay`가 부르는 Composable 함수가 `HomeScreen()`에서 `HistoryScreen()`으로 바뀐다는 뜻입니다. Activity는 하나(`MainActivity`)뿐이고 그 안에서 함수만 갈아 끼웁니다(single-activity).
+  - Fragment 시절에는 화면마다 Fragment **객체**가 있고, 자기 생명주기(`onCreateView`, `onDestroyView`…)를 갖고, XML을 inflate하고, `FragmentTransaction`으로 바꿔 끼웠습니다. Compose에는 그런 객체가 없습니다.
+- **함수가 화면에서 빠지면 그 안의 `remember` 값은 사라진다.** 그래서 지난 기록에 갔다 와도 홈 화면 상태가 남아 있으려면 무언가가 대신 보관해야 합니다. 그 역할을 하는 게 Navigation 3의 데코레이터입니다([Navigation 3](#navigation-3)).
+  - `rememberSaveable` 값 → `rememberSaveableStateHolderNavEntryDecorator()`가 화면별로 보관
+  - ViewModel → `rememberViewModelStoreNavEntryDecorator()`가 백스택 항목별로 보관. 항목이 백스택에서 빠질 때 버려짐
+- **XML이 아직 필요한 곳.** 화면 레이아웃 XML(`activity_main.xml`, `fragment_home.xml`)은 Compose에서는 0개입니다. 하지만 XML 자체가 없어지지는 않습니다.
+
+  | 아직 XML인 것 | 달팸에서 |
+  |---|---|
+  | 매니페스트 | `androidApp/src/main/AndroidManifest.xml` |
+  | 문자열·plurals | `shared/.../composeResources/values/strings.xml` (Compose Multiplatform도 같은 형식) |
+  | 벡터 아이콘 | `composeResources/drawable/ic_arrow_back.xml` |
+  | 앱 아이콘, 시작 테마(Compose가 뜨기 전 창 배경) | `androidApp/src/main/res/` |
+  | 백업 규칙, 지원 언어 목록(`locales_config`) | 아직 없음(체크리스트에 있음) |
+
+  정리하면 **"화면을 그리는 XML"은 거의 필요 없고, "리소스·설정 XML"은 계속 씁니다.**
+
 ### KMP
 
 - **`expect` / `actual`**: 공통 코드에 "이런 게 있다"(`expect`)고 선언하고, 플랫폼별로 실제 구현(`actual`)을 둡니다. 예: DB 빌더(`dalfamDatabaseBuilder`). Koin 모듈은 expect/actual 대신 `@Configuration`을 씁니다([함정 1](#koin-annotations-compiler-plugin)).
@@ -239,6 +313,14 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
   - 해결: `git rebase --onto develop <a2> B`. "a2 다음부터 B 끝까지의 커밋만 떼어서 `develop` 위에 다시 쌓아라"는 뜻입니다. a1·a2는 버려집니다.
   - 주의: 그 사이 `develop`에서 패키지 이동 같은 변화가 있었다면, git 충돌이 안 나도 **컴파일이 깨질 수 있습니다.** 옮긴 뒤에는 꼭 빌드와 테스트를 돌립니다. 달팸에서는 `domain.usecase` → `domain.cycle.usecase` 이동 때문에 import 27줄을 고쳤습니다(2026-11-23).
   - Squash merge를 쓰는 저장소(ADR 0005)에서는 브랜치를 이어서 만들기보다, 앞 PR이 합쳐진 뒤 `develop`에서 새로 갈라지는 편이 단순합니다.
+- **Android Studio 버전과 AGP 버전은 짝이 있다**: Android Studio는 자기보다 새로운 AGP를 열지 못합니다. "Latest supported version is AGP 9.3.0" 경고가 이 경우입니다. 2026-11-29 기준 AGP 9.5는 **Rabbit 2 (2026.2.2, stable)** 이상이 필요하고, Quail 3(2026.1.3)은 9.3까지입니다([공식 호환표](https://developer.android.com/studio/releases)).
+  - 터미널의 `./gradlew`와 CI는 Android Studio와 상관없이 돌아갑니다. 막히는 건 IDE의 Gradle 동기화, 미리보기, 실행 버튼입니다.
+  - AGP를 올릴 때는 Android Studio도 같이 올려야 하는지 먼저 호환표를 봅니다. 반대로 AGP를 낮춰 IDE에 맞추는 건, 이미 CI에서 검증한 버전을 되돌리는 일이라 마지막 수단입니다.
+  - AGP 9.5는 Gradle 9.6.0 이상이 필요합니다(달팸은 이미 9.6.0).
+- **Android Studio 업데이트는 새로 설치가 아니다**: 프로그램은 같은 폴더(`C:\Program Files\Android\Android Studio`)에서 덮어쓰여 바뀝니다. 같은 버전 안의 패치(Patch 1 → 2)는 Help → Check for Updates로 작은 패치만 받습니다. Quail → Rabbit 같은 버전 변경은 바로 적용할 패치가 없으면 메뉴가 다운로드 페이지로만 안내합니다(2026-11-29 실제로 이랬음). 그때는 설치 파일을 받아 같은 위치에 덮어 설치합니다.
+  - 새로 설치처럼 느껴지는 이유는 **설정·캐시 폴더가 버전마다 따로** 생기기 때문입니다(`%APPDATA%\Google\AndroidStudio2026.1.3` 등). 처음 켤 때 이전 설정을 가져올지 묻습니다.
+  - 옛 버전의 설정·캐시 폴더는 그대로 남아 용량을 차지합니다. 새 버전이 잘 돌면 지워도 됩니다.
+  - SDK·에뮬레이터·Gradle 캐시(`~/.gradle`)는 Android Studio 밖에 있어서 업데이트와 상관없이 남습니다.
 - **public 저장소**: 비밀값은 첫날부터 `.gitignore`로 막고 `local.properties`·환경변수로 넣습니다. 커밋 이메일은 GitHub noreply 주소를 씁니다.
 
 ---
@@ -264,6 +346,12 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 | 2026-11-23 | iOS 테스트만 컴파일이 안 되는 건 무슨 상황이야? 클래스 어노테이션과 함수 등록 중 뭘 골라? | [Koin Annotations](#koin-annotations-compiler-plugin) |
 | 2026-11-23 | 나중에 Mac에서 하면 괜찮은 거야? | [Koin Annotations](#koin-annotations-compiler-plugin), [KMP](#kmp) |
 | 2026-11-26 | ViewModel 이벤트를 함수 여러 개로 받은 이유가 있어? ADR대로 `onAction`으로 맞추는 게 맞아? | [UDF와 ViewModel](#udf와-viewmodel) |
+| 2026-11-29 | Navigation 3는 Fragment + XML, Navigation Compose 2.x와 뭐가 달라? | [Navigation 3](#navigation-3) |
+| 2026-11-29 | Navigation 3 호환성은? 그냥 개발 트렌드야? | [Navigation 3](#navigation-3) (호환성과 실무에서의 위치) |
+| 2026-11-29 | 이제 화면용 XML은 거의 필요 없어? 화면이 바뀌면 부르는 함수만 바뀌는 거야? | [Compose 화면 구조](#compose-화면-구조) |
+| 2026-11-29 | ViewModel은 보통 몇 개 두는 거야? | [UDF와 ViewModel](#udf와-viewmodel) |
+| 2026-11-29 | "incompatible version (AGP 9.5.1)" 경고, Rabbit으로 옮겨야 해? | [프로젝트 운영](#프로젝트-운영) |
+| 2026-11-29 | Android Studio는 버전업 때마다 새로 설치해야 해? | [프로젝트 운영](#프로젝트-운영) |
 
 <!-- 새 질문은 표 맨 아래에 한 줄 추가: | YYYY-MM-DD | 질문 한 줄 | [섹션 이름](#앵커) | -->
 
@@ -272,7 +360,7 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 
 ## 5. 다음에 비교해 볼 것
 
-학습 순서: Koin DSL ✅ → ViewModel·상태 ✅ → 다국어 ✅ → Koin Annotations ✅ → **Navigation 3** → DataStore
+학습 순서: Koin DSL ✅ → ViewModel·상태 ✅ → 다국어 ✅ → Koin Annotations ✅ → Navigation 3 ✅ → **DataStore**
 
 | 다음 단계 | 무엇과 비교하나 |
 |---|---|

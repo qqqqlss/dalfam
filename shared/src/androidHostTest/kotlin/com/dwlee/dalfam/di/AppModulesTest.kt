@@ -2,6 +2,7 @@ package com.dwlee.dalfam.di
 
 import com.dwlee.dalfam.InMemoryPeriodRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
+import com.dwlee.dalfam.history.HistoryViewModel
 import com.dwlee.dalfam.home.HomeViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -62,6 +63,7 @@ class AppModulesTest {
 
         // ViewModel → UseCase → Repository·DateProvider까지 줄줄이 만들어진다.
         koin.get<HomeViewModel>()
+        koin.get<HistoryViewModel>()
 
         koin.close()
     }

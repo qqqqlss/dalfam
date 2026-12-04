@@ -18,4 +18,10 @@ sealed interface HomeAction {
 
     /** 스낵바를 보여 준 뒤. 지우지 않으면 화면 회전 때 같은 안내가 또 뜬다. */
     data object MessageShown : HomeAction
+
+    /**
+     * "지난 기록 보기" 버튼. 화면 이동이라 ViewModel이 아니라 [HomeScreen]이 가로채서
+     * 백스택을 가진 App으로 넘긴다. ViewModel은 백스택을 모른다.
+     */
+    data object OpenHistory : HomeAction
 }
