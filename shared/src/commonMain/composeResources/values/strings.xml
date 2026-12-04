@@ -9,6 +9,16 @@
     <string name="home_empty">No records yet.\nTap the button below when your period starts.</string>
     <string name="home_button_start">Period started</string>
     <string name="home_button_end">Period ended</string>
+    <string name="home_button_history">View past records</string>
+
+    <!-- History -->
+    <string name="history_title">Past records</string>
+    <string name="history_empty">No records yet.</string>
+    <string name="history_period_range">%1$s – %2$s</string>
+    <string name="history_ongoing">ongoing</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
     <string name="home_cycle_day">Cycle day %1$d</string>
     <plurals name="home_days_until_next_period">
         <item quantity="one">%1$d day until your next period</item>

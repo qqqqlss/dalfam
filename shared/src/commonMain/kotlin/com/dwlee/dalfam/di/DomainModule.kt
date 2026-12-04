@@ -6,6 +6,7 @@ import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.cycle.usecase.CalculateCycleStatsUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.GetCycleStatusUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.ObserveCycleStatusUseCase
+import com.dwlee.dalfam.domain.cycle.usecase.ObservePeriodHistoryUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.PredictCycleUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodEndUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodStartUseCase
@@ -46,6 +47,9 @@ class DomainModule {
         dateProvider: DateProvider,
         getCycleStatus: GetCycleStatusUseCase,
     ) = ObserveCycleStatusUseCase(repository = repository, dateProvider = dateProvider, getCycleStatus = getCycleStatus)
+
+    @Factory
+    fun observePeriodHistory(repository: PeriodRepository) = ObservePeriodHistoryUseCase(repository = repository)
 
     @Factory
     fun recordPeriodStart(
