@@ -16,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import com.dwlee.dalfam.domain.cycle.model.CyclePhase
 import com.dwlee.dalfam.domain.cycle.model.CycleStatus
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.home_button_end
+import dalfam.shared.generated.resources.home_button_history
 import dalfam.shared.generated.resources.home_button_start
 import dalfam.shared.generated.resources.home_cycle_day
 import dalfam.shared.generated.resources.home_days_late
@@ -56,15 +58,26 @@ import org.koin.compose.viewmodel.koinViewModel
  *
  * `koinViewModel()`: Koin에 등록된 HomeViewModel을 꺼낸다.
  * 화면 회전처럼 다시 그려져도 같은 ViewModel 인스턴스를 돌려준다.
+ *
+ * @param onOpenHistory 기록 목록으로 가는 일. 백스택은 App이 갖고 있어서 람다로만 받는다.
  */
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
+fun HomeScreen(
+    onOpenHistory: () -> Unit,
+    viewModel: HomeViewModel = koinViewModel(),
+) {
     // 화면이 보일 때만 수집한다(백그라운드로 가면 멈춘다).
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     HomeContent(
         state = state,
-        onAction = viewModel::onAction,
+        onAction = { action ->
+            // 화면 이동은 여기서 가로채 위로 넘기고, 나머지는 ViewModel로 보낸다.
+            when (action) {
+                HomeAction.OpenHistory -> onOpenHistory()
+                else -> viewModel.onAction(action)
+            }
+        },
     )
 }
 
@@ -109,6 +122,10 @@ fun HomeContent(
                 OutlinedButton(onClick = { onAction(HomeAction.EndPeriod) }, modifier = Modifier.weight(1f)) {
                     Text(stringResource(Res.string.home_button_end))
                 }
+            }
+
+            TextButton(onClick = { onAction(HomeAction.OpenHistory) }, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.home_button_history))
             }
         }
     }

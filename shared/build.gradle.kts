@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.koinCompiler)
+    // 화면 경로(Route)에 @Serializable을 붙이기 위해. iOS에서 백스택을 저장·복원할 때 쓴다.
+    alias(libs.plugins.kotlinSerialization)
 }
 
 kotlin {
@@ -57,6 +59,10 @@ kotlin {
             implementation(libs.koin.annotations)
             // Compose에서 koinViewModel()로 ViewModel을 꺼내고, 모듈에서 viewModel { }로 등록하기 위해
             implementation(libs.koin.compose.viewmodel)
+            // 화면 이동. NavDisplay·백스택(navigation3-ui)과 화면별 ViewModel 범위(viewmodel-navigation3)
+            implementation(libs.navigation3.ui)
+            implementation(libs.androidx.lifecycle.viewmodelNavigation3)
+            implementation(libs.kotlinx.serialization.core)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
