@@ -3,8 +3,6 @@ package com.dwlee.dalfam.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dwlee.dalfam.domain.cycle.usecase.ObserveCycleStatusUseCase
-import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodEndResult
-import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodEndUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodStartResult
 import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodStartUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +31,6 @@ import org.koin.core.annotation.KoinViewModel
 class HomeViewModel(
     observeCycleStatus: ObserveCycleStatusUseCase,
     private val recordPeriodStart: RecordPeriodStartUseCase,
-    private val recordPeriodEnd: RecordPeriodEndUseCase,
 ) : ViewModel() {
 
     // 바깥에는 읽기 전용(StateFlow)만 보이고, 바꾸는 건 ViewModel 안에서만 한다.
@@ -63,15 +60,14 @@ class HomeViewModel(
      */
     fun onAction(action: HomeAction) {
         when (action) {
-            HomeAction.StartPeriod -> startPeriod()
-            HomeAction.EndPeriod -> endPeriod()
+            HomeAction.RecordToday -> recordToday()
             HomeAction.MessageShown -> message.value = null
             // 화면 이동은 HomeScreen이 가로채므로 여기까지 오지 않는다.
-            HomeAction.OpenHistory -> Unit
+            HomeAction.OpenCalendar, HomeAction.OpenHistory -> Unit
         }
     }
 
-    private fun startPeriod() {
+    private fun recordToday() {
         // viewModelScope: 화면이 완전히 사라지면(ViewModel이 버려지면) 자동으로 취소된다.
         viewModelScope.launch {
             message.value = when (recordPeriodStart()) {
@@ -79,17 +75,6 @@ class HomeViewModel(
                 RecordPeriodStartResult.AlreadyOngoing -> HomeMessage.ALREADY_ONGOING
                 RecordPeriodStartResult.Overlaps -> HomeMessage.OVERLAPS
                 RecordPeriodStartResult.FutureDate -> HomeMessage.FUTURE_DATE
-            }
-        }
-    }
-
-    private fun endPeriod() {
-        viewModelScope.launch {
-            message.value = when (recordPeriodEnd()) {
-                RecordPeriodEndResult.Success -> HomeMessage.PERIOD_ENDED
-                RecordPeriodEndResult.NoOngoingPeriod -> HomeMessage.NO_ONGOING_PERIOD
-                RecordPeriodEndResult.FutureDate -> HomeMessage.FUTURE_DATE
-                RecordPeriodEndResult.BeforeStart -> HomeMessage.BEFORE_START
             }
         }
     }

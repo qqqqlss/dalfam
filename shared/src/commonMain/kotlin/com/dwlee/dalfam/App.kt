@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.dwlee.dalfam.calendar.CalendarScreen
 import com.dwlee.dalfam.history.HistoryScreen
 import com.dwlee.dalfam.home.HomeScreen
 import com.dwlee.dalfam.navigation.Route
@@ -43,10 +44,16 @@ fun App() {
             // 키 → 화면. Navigation XML의 그래프, 2.x의 NavHost { composable<...> } 자리다.
             entryProvider = entryProvider {
                 entry<Route.Home> {
-                    HomeScreen(onOpenHistory = { backStack.add(Route.History) })
+                    HomeScreen(
+                        onOpenCalendar = { backStack.add(Route.Calendar) },
+                        onOpenHistory = { backStack.add(Route.History) },
+                    )
                 }
                 entry<Route.History> {
                     HistoryScreen(onBack = { backStack.removeLastOrNull() })
+                }
+                entry<Route.Calendar> {
+                    CalendarScreen(onBack = { backStack.removeLastOrNull() })
                 }
             },
         )

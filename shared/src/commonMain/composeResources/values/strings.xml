@@ -7,8 +7,8 @@
 <resources>
     <!-- Home -->
     <string name="home_empty">No records yet.\nTap the button below when your period starts.</string>
-    <string name="home_button_start">Period started</string>
-    <string name="home_button_end">Period ended</string>
+    <string name="home_button_today">Log today</string>
+    <string name="home_button_other_day">Log another day</string>
     <string name="home_button_history">View past records</string>
 
     <!-- History -->
@@ -16,6 +16,38 @@
     <string name="history_empty">No records yet.</string>
     <string name="history_period_range">%1$s – %2$s</string>
     <string name="history_ongoing">ongoing</string>
+
+    <!-- Calendar (log another day) -->
+    <string name="calendar_title">Log another day</string>
+    <string name="calendar_hint">Tap the day your period started. Tap it again to remove it.</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <!-- %1$s: month name, %2$d: year -->
+    <string name="calendar_month_title">%1$s %2$d</string>
+    <string-array name="calendar_months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <!-- Sunday first -->
+    <string-array name="calendar_weekdays">
+        <item>S</item>
+        <item>M</item>
+        <item>T</item>
+        <item>W</item>
+        <item>T</item>
+        <item>F</item>
+        <item>S</item>
+    </string-array>
 
     <!-- Common -->
     <string name="action_back">Back</string>
@@ -37,10 +69,8 @@
 
     <!-- Home messages (snackbar) -->
     <string name="message_period_started">Period start saved</string>
-    <string name="message_period_ended">Period end saved</string>
+    <string name="message_period_removed">Record removed</string>
     <string name="message_already_ongoing">A period is already in progress</string>
-    <string name="message_no_ongoing_period">No period in progress</string>
     <string name="message_overlaps">This overlaps another record</string>
     <string name="message_future_date">You cannot record a future date</string>
-    <string name="message_before_start">The end date is before the start date</string>
 </resources>

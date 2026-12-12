@@ -7,8 +7,8 @@
 <resources>
     <!-- 홈 -->
     <string name="home_empty">아직 기록이 없어요.\n생리가 시작되면 아래 버튼을 눌러 주세요.</string>
-    <string name="home_button_start">시작했어요</string>
-    <string name="home_button_end">끝났어요</string>
+    <string name="home_button_today">오늘 기록</string>
+    <string name="home_button_other_day">다른 날 기록</string>
     <string name="home_button_history">지난 기록 보기</string>
 
     <!-- 기록 목록 -->
@@ -16,6 +16,38 @@
     <string name="history_empty">아직 기록이 없어요.</string>
     <string name="history_period_range">%1$s ~ %2$s</string>
     <string name="history_ongoing">진행 중</string>
+
+    <!-- 달력 (다른 날 기록) -->
+    <string name="calendar_title">다른 날 기록</string>
+    <string name="calendar_hint">생리가 시작된 날을 눌러 주세요. 다시 누르면 지워져요.</string>
+    <string name="calendar_previous_month">이전 달</string>
+    <string name="calendar_next_month">다음 달</string>
+    <!-- %1$s: 월 이름, %2$d: 연도. 한국어는 연도가 앞에 온다. -->
+    <string name="calendar_month_title">%2$d년 %1$s</string>
+    <string-array name="calendar_months">
+        <item>1월</item>
+        <item>2월</item>
+        <item>3월</item>
+        <item>4월</item>
+        <item>5월</item>
+        <item>6월</item>
+        <item>7월</item>
+        <item>8월</item>
+        <item>9월</item>
+        <item>10월</item>
+        <item>11월</item>
+        <item>12월</item>
+    </string-array>
+    <!-- 일요일부터 -->
+    <string-array name="calendar_weekdays">
+        <item>일</item>
+        <item>월</item>
+        <item>화</item>
+        <item>수</item>
+        <item>목</item>
+        <item>금</item>
+        <item>토</item>
+    </string-array>
 
     <!-- 공통 -->
     <string name="action_back">뒤로</string>
@@ -34,11 +66,9 @@
     <string name="phase_luteal">황체기</string>
 
     <!-- 홈 안내 (스낵바) -->
-    <string name="message_period_started">시작을 기록했어요</string>
-    <string name="message_period_ended">종료를 기록했어요</string>
+    <string name="message_period_started">시작일을 기록했어요</string>
+    <string name="message_period_removed">기록을 지웠어요</string>
     <string name="message_already_ongoing">이미 진행 중인 기록이 있어요</string>
-    <string name="message_no_ongoing_period">진행 중인 생리가 없어요</string>
     <string name="message_overlaps">다른 기록과 기간이 겹쳐요</string>
     <string name="message_future_date">미래 날짜는 기록할 수 없어요</string>
-    <string name="message_before_start">종료일이 시작일보다 빨라요</string>
 </resources>
