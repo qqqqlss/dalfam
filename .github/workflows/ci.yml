@@ -56,8 +56,10 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
 
+      # shared의 commonTest(ViewModel·달력 등)도 iOS에서 한 번 더 돌린다.
+      # Android 쪽(testAndroidHostTest)은 JVM에서 돌기 때문에 Kotlin/Native 차이는 여기서만 잡힌다.
       - name: iOS 시뮬레이터 테스트
-        run: ./gradlew :domain:iosSimulatorArm64Test :data:iosSimulatorArm64Test
+        run: ./gradlew :domain:iosSimulatorArm64Test :data:iosSimulatorArm64Test :shared:iosSimulatorArm64Test
 
       - name: Shared 프레임워크 빌드
         run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 :shared:compileKotlinIosArm64
