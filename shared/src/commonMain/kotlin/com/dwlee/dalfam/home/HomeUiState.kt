@@ -21,10 +21,7 @@ data class HomeUiState(
 /** 버튼을 눌렀을 때의 결과 안내. 문구는 화면이 정한다(ViewModel은 문자열을 모른다). */
 enum class HomeMessage {
     PERIOD_STARTED,
-    PERIOD_ENDED,
     ALREADY_ONGOING,
-    NO_ONGOING_PERIOD,
     OVERLAPS,
     FUTURE_DATE,
-    BEFORE_START,
 }

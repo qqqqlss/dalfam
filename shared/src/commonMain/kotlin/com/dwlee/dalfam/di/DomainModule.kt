@@ -6,10 +6,11 @@ import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.cycle.usecase.CalculateCycleStatsUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.GetCycleStatusUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.ObserveCycleStatusUseCase
+import com.dwlee.dalfam.domain.cycle.usecase.ObservePeriodCalendarUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.ObservePeriodHistoryUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.PredictCycleUseCase
-import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodEndUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodStartUseCase
+import com.dwlee.dalfam.domain.cycle.usecase.TogglePeriodStartUseCase
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
@@ -59,8 +60,15 @@ class DomainModule {
     ) = RecordPeriodStartUseCase(repository = repository, dateProvider = dateProvider, calculateStats = calculateStats)
 
     @Factory
-    fun recordPeriodEnd(
+    fun togglePeriodStart(
+        repository: PeriodRepository,
+        recordPeriodStart: RecordPeriodStartUseCase,
+    ) = TogglePeriodStartUseCase(repository = repository, recordPeriodStart = recordPeriodStart)
+
+    @Factory
+    fun observePeriodCalendar(
         repository: PeriodRepository,
         dateProvider: DateProvider,
-    ) = RecordPeriodEndUseCase(repository = repository, dateProvider = dateProvider)
+        calculateStats: CalculateCycleStatsUseCase,
+    ) = ObservePeriodCalendarUseCase(repository = repository, dateProvider = dateProvider, calculateStats = calculateStats)
 }

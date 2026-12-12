@@ -24,6 +24,9 @@ sealed interface Route : NavKey {
 
     @Serializable
     data object History : Route
+
+    @Serializable
+    data object Calendar : Route
 }
 
 /**

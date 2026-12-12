@@ -32,7 +32,7 @@ class StringResourcesTest {
 
     private fun keysOf(file: File): Set<String> {
         assertTrue(file.exists(), "${file.path} 파일이 없습니다.")
-        return Regex("""<(string|plurals) name="([^"]+)"""")
+        return Regex("""<(string|plurals|string-array) name="([^"]+)"""")
             .findAll(file.readText())
             .map { "${it.groupValues[1]}:${it.groupValues[2]}" }
             .toSet()

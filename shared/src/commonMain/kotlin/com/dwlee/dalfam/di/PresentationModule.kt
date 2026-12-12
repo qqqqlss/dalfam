@@ -12,5 +12,5 @@ import org.koin.core.annotation.Module
  * (DSL에서는 화면마다 `viewModel { ... }` 줄을 추가해야 했다.)
  */
 @Module
-@ComponentScan("com.dwlee.dalfam.home", "com.dwlee.dalfam.history")
+@ComponentScan("com.dwlee.dalfam.home", "com.dwlee.dalfam.history", "com.dwlee.dalfam.calendar")
 class PresentationModule

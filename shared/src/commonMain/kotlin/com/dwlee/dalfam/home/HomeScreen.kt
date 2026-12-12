@@ -29,19 +29,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dwlee.dalfam.domain.cycle.model.CyclePhase
 import com.dwlee.dalfam.domain.cycle.model.CycleStatus
 import dalfam.shared.generated.resources.Res
-import dalfam.shared.generated.resources.home_button_end
 import dalfam.shared.generated.resources.home_button_history
-import dalfam.shared.generated.resources.home_button_start
+import dalfam.shared.generated.resources.home_button_other_day
+import dalfam.shared.generated.resources.home_button_today
 import dalfam.shared.generated.resources.home_cycle_day
 import dalfam.shared.generated.resources.home_days_late
 import dalfam.shared.generated.resources.home_days_until_next_period
 import dalfam.shared.generated.resources.home_empty
 import dalfam.shared.generated.resources.message_already_ongoing
-import dalfam.shared.generated.resources.message_before_start
 import dalfam.shared.generated.resources.message_future_date
-import dalfam.shared.generated.resources.message_no_ongoing_period
 import dalfam.shared.generated.resources.message_overlaps
-import dalfam.shared.generated.resources.message_period_ended
 import dalfam.shared.generated.resources.message_period_started
 import dalfam.shared.generated.resources.phase_follicular
 import dalfam.shared.generated.resources.phase_luteal
@@ -59,10 +56,12 @@ import org.koin.compose.viewmodel.koinViewModel
  * `koinViewModel()`: Koin에 등록된 HomeViewModel을 꺼낸다.
  * 화면 회전처럼 다시 그려져도 같은 ViewModel 인스턴스를 돌려준다.
  *
- * @param onOpenHistory 기록 목록으로 가는 일. 백스택은 App이 갖고 있어서 람다로만 받는다.
+ * @param onOpenCalendar 달력(다른 날 기록)으로 가는 일. 백스택은 App이 갖고 있어서 람다로만 받는다.
+ * @param onOpenHistory 기록 목록으로 가는 일.
  */
 @Composable
 fun HomeScreen(
+    onOpenCalendar: () -> Unit,
     onOpenHistory: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
@@ -74,6 +73,7 @@ fun HomeScreen(
         onAction = { action ->
             // 화면 이동은 여기서 가로채 위로 넘기고, 나머지는 ViewModel로 보낸다.
             when (action) {
+                HomeAction.OpenCalendar -> onOpenCalendar()
                 HomeAction.OpenHistory -> onOpenHistory()
                 else -> viewModel.onAction(action)
             }
@@ -116,11 +116,11 @@ fun HomeContent(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = { onAction(HomeAction.StartPeriod) }, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.home_button_start))
+                Button(onClick = { onAction(HomeAction.RecordToday) }, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.home_button_today))
                 }
-                OutlinedButton(onClick = { onAction(HomeAction.EndPeriod) }, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(Res.string.home_button_end))
+                OutlinedButton(onClick = { onAction(HomeAction.OpenCalendar) }, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.home_button_other_day))
                 }
             }
 
@@ -166,12 +166,9 @@ private fun CyclePhase.labelRes(): StringResource = when (this) {
 
 private fun HomeMessage.textRes(): StringResource = when (this) {
     HomeMessage.PERIOD_STARTED -> Res.string.message_period_started
-    HomeMessage.PERIOD_ENDED -> Res.string.message_period_ended
     HomeMessage.ALREADY_ONGOING -> Res.string.message_already_ongoing
-    HomeMessage.NO_ONGOING_PERIOD -> Res.string.message_no_ongoing_period
     HomeMessage.OVERLAPS -> Res.string.message_overlaps
     HomeMessage.FUTURE_DATE -> Res.string.message_future_date
-    HomeMessage.BEFORE_START -> Res.string.message_before_start
 }
 
 @Preview

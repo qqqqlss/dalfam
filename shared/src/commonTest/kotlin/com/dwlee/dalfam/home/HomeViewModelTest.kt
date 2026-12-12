@@ -6,7 +6,6 @@ import com.dwlee.dalfam.InMemoryPeriodRepository
 import com.dwlee.dalfam.domain.cycle.model.CyclePhase
 import com.dwlee.dalfam.domain.common.time.DateProvider
 import com.dwlee.dalfam.domain.cycle.usecase.ObserveCycleStatusUseCase
-import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodEndUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodStartUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,7 +45,6 @@ class HomeViewModelTest {
     private fun createViewModel() = HomeViewModel(
         observeCycleStatus = ObserveCycleStatusUseCase(repository, dateProvider),
         recordPeriodStart = RecordPeriodStartUseCase(repository, dateProvider),
-        recordPeriodEnd = RecordPeriodEndUseCase(repository, dateProvider),
     )
 
     @Test
@@ -64,12 +62,12 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun 시작했어요를_누르면_오늘이_1일차가_되고_안내가_뜬다() = runTest {
+    fun 오늘_기록을_누르면_오늘이_1일차가_되고_안내가_뜬다() = runTest {
         val viewModel = createViewModel()
         viewModel.uiState.test {
             awaitUntil { !it.isLoading }
 
-            viewModel.onAction(HomeAction.StartPeriod)
+            viewModel.onAction(HomeAction.RecordToday)
 
             val state = awaitUntil { it.status != null && it.message != null }
             assertEquals(1, state.status?.cycleDay)
@@ -82,7 +80,7 @@ class HomeViewModelTest {
     fun 안내를_보여준_뒤에는_지워진다() = runTest {
         val viewModel = createViewModel()
         viewModel.uiState.test {
-            viewModel.onAction(HomeAction.StartPeriod)
+            viewModel.onAction(HomeAction.RecordToday)
             awaitUntil { it.message != null }
 
             viewModel.onAction(HomeAction.MessageShown)
@@ -92,16 +90,18 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun 진행_중인_생리가_없을_때_끝났어요를_누르면_안내만_뜬다() = runTest {
+    fun 오늘_기록을_두_번_누르면_기록은_하나고_안내만_뜬다() = runTest {
         val viewModel = createViewModel()
         viewModel.uiState.test {
-            awaitUntil { !it.isLoading }
+            viewModel.onAction(HomeAction.RecordToday)
+            awaitUntil { it.message == HomeMessage.PERIOD_STARTED }
+            viewModel.onAction(HomeAction.MessageShown)
+            awaitUntil { it.message == null }
 
-            viewModel.onAction(HomeAction.EndPeriod)
+            viewModel.onAction(HomeAction.RecordToday)
 
-            val state = awaitUntil { it.message != null }
-            assertEquals(HomeMessage.NO_ONGOING_PERIOD, state.message)
-            assertNull(state.status)
+            awaitUntil { it.message != null && it.message != HomeMessage.PERIOD_STARTED }
+            assertEquals(1, repository.getPeriods().size)
         }
     }
 

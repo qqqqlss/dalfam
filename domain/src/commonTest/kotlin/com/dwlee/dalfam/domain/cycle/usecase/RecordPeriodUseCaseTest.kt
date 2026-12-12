@@ -17,7 +17,6 @@ class RecordPeriodUseCaseTest {
     private val dateProvider = DateProvider { today }
 
     private fun startUseCase(repo: FakePeriodRepository) = RecordPeriodStartUseCase(repo, dateProvider)
-    private fun endUseCase(repo: FakePeriodRepository) = RecordPeriodEndUseCase(repo, dateProvider)
 
     @Test
     fun 날짜를_안_주면_오늘로_기록() = runTest {
@@ -63,26 +62,6 @@ class RecordPeriodUseCaseTest {
 
         assertEquals(Period(id = 2, startDate = date("2026-01-02"), endDate = date("2026-01-06")), repo.periods.first())
         assertNull(repo.periods.last().endDate)
-    }
-
-    @Test
-    fun 종료_기록() = runTest {
-        val repo = FakePeriodRepository(listOf(Period(startDate = date("2026-01-28"))))
-
-        assertEquals(RecordPeriodEndResult.Success, endUseCase(repo)())
-        assertEquals(today, repo.periods.single().endDate)
-    }
-
-    @Test
-    fun 진행_중인_생리가_없으면_종료할_수_없다() = runTest {
-        val repo = FakePeriodRepository(listOf(Period(startDate = date("2026-01-01"), endDate = date("2026-01-05"))))
-        assertEquals(RecordPeriodEndResult.NoOngoingPeriod, endUseCase(repo)())
-    }
-
-    @Test
-    fun 시작일보다_빠른_종료는_막는다() = runTest {
-        val repo = FakePeriodRepository(listOf(Period(startDate = date("2026-01-28"))))
-        assertEquals(RecordPeriodEndResult.BeforeStart, endUseCase(repo)(date("2026-01-27")))
     }
 
     @Test
