@@ -28,6 +28,10 @@ sealed interface Route : NavKey {
     @Serializable
     data object Calendar : Route
 
+    /** 여성 건강 상식 Q&A. */
+    @Serializable
+    data object Qa : Route
+
     @Serializable
     data object CycleSettings : Route
 }

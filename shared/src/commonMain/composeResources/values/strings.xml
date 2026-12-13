@@ -10,6 +10,7 @@
     <string name="home_button_today">Log today</string>
     <string name="home_button_other_day">Log another day</string>
     <string name="home_button_history">View past records</string>
+    <string name="home_button_qa">Questions</string>
 
     <!-- History -->
     <string name="history_title">Past records</string>
@@ -54,6 +55,27 @@
     <string name="calendar_legend_ovulation">Likely ovulation</string>
     <string name="calendar_legend_fertile">Fertile window</string>
     <string name="calendar_prediction_note">Pregnancy is most likely during the fertile window. Dates are estimated from your average cycle.</string>
+
+    <!--
+        Women's health Q&A. Same meaning as values-ko (Korean is the source text).
+        Keep it short and plain, no absolute claims or scare wording.
+        We do not know whether the user wants to get pregnant or avoid it, so state facts only, with no contraception advice.
+        Never imply "you cannot get pregnant outside the fertile window".
+        Numbers follow the app's rules: PredictCycleUseCase, GetCycleStatusUseCase, CalculateCycleStatsUseCase.
+        Use the curly apostrophe (’), not the ASCII one; "100%" is fine because these strings take no format arguments.
+    -->
+    <string name="qa_title">Women’s health Q&amp;A</string>
+    <string name="qa_fertile_window_calculation_question">How is the fertile window calculated?</string>
+    <string name="qa_fertile_window_calculation_answer">Dalfam counts back from your next expected period.\n• Expected ovulation: 16 to 12 days before the expected period (5 days)\n• Fertile window: from 5 days before expected ovulation starts until 1 day after it ends\nFor a 28-day cycle, that is days 8 to 18. It is an estimate based on your average cycle so far, so it may differ from what really happens.</string>
+    <string name="qa_ovulation_signs_question">Can I know exactly when I ovulate?</string>
+    <string name="qa_ovulation_signs_answer">It is hard to tell from how you feel alone. Looking at several signs together gets you closer.\n• Ovulation pain: a mild ache on one side of the lower belly. Many people do not feel it.\n• Cervical mucus: near ovulation it becomes clear and stretchy, like raw egg white.\n• Basal body temperature: rises 0.2–0.5℃ after ovulation, so it only tells you afterwards.\n• Ovulation test: checks the LH hormone. Ovulation usually follows a positive result within 24–36 hours.\n• Ultrasound at a clinic: looks at the follicle directly, so it is the most accurate.</string>
+    <string name="qa_why_fertile_window_question">Why is pregnancy more likely in the fertile window?</string>
+    <string name="qa_why_fertile_window_answer">Sperm can live up to 5 days in the body, and an egg lives 12–24 hours after ovulation. So the 5 days before ovulation and the day of ovulation are when pregnancy is most likely. That is why Dalfam shows these days as the fertile window.</string>
+    <string name="qa_outside_fertile_window_question">Can pregnancy happen outside the fertile window?</string>
+    <string name="qa_outside_fertile_window_answer">Yes, it can. Ovulation can come earlier or later from month to month, especially with stress or illness, after giving birth, while breastfeeding, or right after stopping hormonal birth control.\nSo pregnancy is possible on days Dalfam does not show as fertile. Counting dates alone cannot tell you for sure when you ovulate.</string>
+    <string name="qa_irregular_cycle_question">What if my cycle is irregular?</string>
+    <string name="qa_irregular_cycle_answer">Cycles differ from person to person, and changing by a few days now and then is common. But consider talking to a doctor if:\n• your cycle keeps being shorter than 21 days or longer than 35 days\n• your recent cycle lengths vary by more than 7 days\nWhen your cycle is irregular, Dalfam’s predictions are less accurate too.</string>
+    <string name="qa_disclaimer">This is general health information and does not replace medical care.</string>
 
     <!-- My cycle settings -->
     <string name="home_open_cycle_settings">My cycle</string>

@@ -35,6 +35,7 @@ import com.dwlee.dalfam.domain.cycle.model.CycleStatus
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.home_button_history
 import dalfam.shared.generated.resources.home_button_other_day
+import dalfam.shared.generated.resources.home_button_qa
 import dalfam.shared.generated.resources.home_button_today
 import dalfam.shared.generated.resources.home_cycle_day
 import dalfam.shared.generated.resources.home_days_late
@@ -66,12 +67,14 @@ import org.koin.compose.viewmodel.koinViewModel
  *
  * @param onOpenCalendar 달력(다른 날 기록)으로 가는 일. 백스택은 App이 갖고 있어서 람다로만 받는다.
  * @param onOpenHistory 기록 목록으로 가는 일.
+ * @param onOpenQa 여성 건강 상식 Q&A로 가는 일.
  * @param onOpenCycleSettings 내 주기 설정으로 가는 일.
  */
 @Composable
 fun HomeScreen(
     onOpenCalendar: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenQa: () -> Unit,
     onOpenCycleSettings: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
@@ -85,6 +88,7 @@ fun HomeScreen(
             when (action) {
                 HomeAction.OpenCalendar -> onOpenCalendar()
                 HomeAction.OpenHistory -> onOpenHistory()
+                HomeAction.OpenQa -> onOpenQa()
                 HomeAction.OpenCycleSettings -> onOpenCycleSettings()
                 else -> viewModel.onAction(action)
             }
@@ -152,8 +156,13 @@ fun HomeContent(
                 }
             }
 
-            TextButton(onClick = { onAction(HomeAction.OpenHistory) }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.home_button_history))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TextButton(onClick = { onAction(HomeAction.OpenHistory) }, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.home_button_history))
+                }
+                TextButton(onClick = { onAction(HomeAction.OpenQa) }, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.home_button_qa))
+                }
             }
         }
     }

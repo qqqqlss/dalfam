@@ -16,6 +16,7 @@ import org.koin.core.annotation.Module
     "com.dwlee.dalfam.home",
     "com.dwlee.dalfam.history",
     "com.dwlee.dalfam.calendar",
+    "com.dwlee.dalfam.qa",
     "com.dwlee.dalfam.cyclesettings",
 )
 class PresentationModule
