@@ -73,10 +73,15 @@ CI(`.github/workflows/ci.yml`)는 위 명령에 더해 macOS에서 iOS 시뮬레
 - 출시는 `release/X.Y.Z`, 출시 버전 긴급 수정은 `main`에서 `hotfix/X.Y.Z`. 둘 다 `main`과 `develop` 양쪽에 합치고 `main`에 `vX.Y.Z` 태그.
 - 작업 시작 전 현재 브랜치를 확인하고, `main`·`develop`이면 먼저 브랜치를 만든다.
 
+## 커밋·PR
+- 커밋 메시지와 PR 제목·본문은 한국어 위주로 쓴다. Squash merge하면 PR 제목이 `develop`의 커밋 제목이 되므로 PR 제목도 한국어로 쓴다.
+- 영어는 일부만 쓴다. 코드 이름(클래스·함수·파일), 라이브러리·도구 이름, 우리말로 옮기면 더 어색한 기술 용어(예: AlarmManager, DataStore, CI)는 원래 표기 그대로 둔다.
+- 첫 줄은 무엇을 했는지 한 줄로 쓰고, 필요하면 빈 줄 뒤에 본문을 쓴다.
+
 ## 작업 방식
 - 되돌리기 어렵거나 구조에 영향을 주는 결정은 `docs/adr/`에 기록한다(템플릿: `docs/adr/0000-template.md`).
 - 아직 정하지 않은 규칙과 도입 예정 도구는 `docs/engineering-checklist.md`에서 관리한다. 정해지면 이 파일로 옮긴다.
 
 ## 아직 정하지 않음 (TODO)
 - 테스트 작성 기준
-- 커밋 메시지 형식과 언어
+- 커밋 메시지 형식(Conventional Commits 접두어 등). 언어는 한국어로 정했다.
