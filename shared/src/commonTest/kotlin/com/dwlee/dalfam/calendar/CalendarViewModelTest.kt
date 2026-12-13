@@ -2,6 +2,7 @@ package com.dwlee.dalfam.calendar
 
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
+import com.dwlee.dalfam.InMemoryCyclePreferencesRepository
 import com.dwlee.dalfam.InMemoryPeriodRepository
 import com.dwlee.dalfam.domain.common.time.DateProvider
 import com.dwlee.dalfam.domain.cycle.model.Period
@@ -38,9 +39,14 @@ class CalendarViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private val preferences = InMemoryCyclePreferencesRepository()
+
     private fun createViewModel(repository: InMemoryPeriodRepository) = CalendarViewModel(
-        observePeriodCalendar = ObservePeriodCalendarUseCase(repository, dateProvider),
-        togglePeriodStart = TogglePeriodStartUseCase(repository, RecordPeriodStartUseCase(repository, dateProvider)),
+        observePeriodCalendar = ObservePeriodCalendarUseCase(repository, preferences, dateProvider),
+        togglePeriodStart = TogglePeriodStartUseCase(
+            repository,
+            RecordPeriodStartUseCase(repository, preferences, dateProvider),
+        ),
     )
 
     @Test

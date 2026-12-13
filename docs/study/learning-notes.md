@@ -26,7 +26,7 @@
    - [1-7. 협업과 운영](#1-7-협업과-운영-adr-0003-0004-0005)
 2. [개념 정리](#2-개념-정리)
    - [아키텍처](#아키텍처) · [코루틴](#코루틴) · [UDF와 ViewModel](#udf와-viewmodel) · [Koin (DSL)](#koin-dsl) · [Koin Annotations](#koin-annotations-compiler-plugin) · [Navigation 3](#navigation-3) · [Compose 화면 구조](#compose-화면-구조)
-   - [주기 예측과 피임](#주기-예측과-피임) · [KMP](#kmp) · [Room 3](#room-3) · [테스트](#테스트) · [프로젝트 운영](#프로젝트-운영)
+   - [주기 예측과 피임](#주기-예측과-피임) · [KMP](#kmp) · [Room 3](#room-3) · [DataStore](#datastore) · [테스트](#테스트) · [프로젝트 운영](#프로젝트-운영)
 3. [ADR과 실제 코드가 다른 점](#3-adr과-실제-코드가-다른-점)
 4. [질문 기록](#4-질문-기록)
 5. [다음에 비교해 볼 것](#5-다음에-비교해-볼-것)
@@ -168,7 +168,16 @@
 - **`stateIn(viewModelScope, WhileSubscribed(5_000), 초기값)`**: 차가운 Flow를 "항상 최신 값 하나를 들고 있는" StateFlow로 바꿉니다. 화면이 안 보이면 5초 뒤 DB 구독을 멈춥니다. 화면 회전처럼 잠깐 끊길 때 다시 구독하지 않으려고 5초 여유를 둡니다.
 - **`combine`**: DB 기록 Flow와 안내 메시지 Flow를 합쳐 `HomeUiState` 하나로 만듭니다.
 - **UiState는 불변(`data class` + `val`)**: 바뀔 때는 새 객체를 만듭니다. 그래서 Compose가 "이전 값과 다르다"를 쉽게 알아챕니다.
-- **일회성 이벤트(스낵바)도 상태로**: `message`를 상태에 두고, 보여 준 뒤 `HomeAction.MessageShown`으로 지웁니다. 안 지우면 화면 회전 때 같은 안내가 또 뜹니다.
+- **일회성 이벤트(스낵바)도 상태로**: `message`를 상태에 두고, 보여 준 뒤 `HomeAction.MessageShown`으로 지웁니다. 안 지우면 화면 회전 때 같은 안내가 또 뜹니다. "저장했으니 뒤로 가라"도 같은 방식입니다(`CycleSettingsUiState.isSaved` → 화면의 `LaunchedEffect`가 보고 뒤로 감).
+- **저장된 값을 비추는 화면 vs 고치는 화면** (2026-12-13, 내 주기 설정):
+
+  | | 홈·달력·지난 기록 | 내 주기 설정 |
+  |---|---|---|
+  | 화면이 보여 주는 것 | 저장된 값 그대로 | 고치는 중인 값(초안). 저장 버튼을 눌러야 저장 |
+  | ViewModel이 만드는 법 | 저장소 Flow → `map`/`combine` → `stateIn` | 처음에 `first()`로 **한 번만** 읽고, 그 뒤로는 `MutableStateFlow`에 초안을 들고 있음 |
+  | 왜 | 진실은 DB 한 곳(단일 진실 공급원) | 계속 구독하면 저장할 때마다 초안이 덮여서 헷갈림 |
+
+  초안도 "고치는 중"일 뿐, 저장하는 순간부터 진실은 다시 DataStore 한 곳입니다. 홈·달력은 그 Flow를 보고 있으니 저장하면 저절로 바뀝니다.
 - **ViewModel은 문자열을 모른다**: `HomeMessage` enum만 넘기고, 실제 문구(한국어/영어)는 화면이 string resource에서 고릅니다. 다국어 처리가 쉬워지고 ViewModel 테스트도 문구와 무관해집니다.
 - **`collectAsStateWithLifecycle()`**: 화면이 안 보일 때 수집을 멈춥니다.
 
@@ -367,12 +376,46 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 - **`exportSchema = true`**: 스키마를 `data/schemas/`에 JSON으로 내보내 커밋합니다. 스키마를 바꾸면 `version`을 올리고 마이그레이션을 추가합니다.
 - **`@ColumnTypeConverters`**: `LocalDate`처럼 DB가 모르는 타입을 저장할 수 있는 타입으로 바꿉니다.
 
+### DataStore
+
+달팸은 생리 기록은 Room, 설정값(평소 주기·생리 기간)은 DataStore에 둡니다(2026-12-13, `datastore-preferences-core` 1.3.0). 목록·검색이 필요한 데이터는 DB, 키 몇 개짜리 설정은 DataStore가 맞습니다.
+
+**SharedPreferences와 비교**
+
+| | SharedPreferences (올드) | Preferences DataStore (지금) |
+|---|---|---|
+| 플랫폼 | Android 전용 | KMP(commonMain). iOS도 같은 코드 |
+| 읽기 | `prefs.getInt("key", 28)` 동기 호출. 첫 호출이 메인 스레드에서 파일을 읽어 버벅일 수 있음 | `dataStore.data: Flow<Preferences>`. 바뀌면 새 값이 저절로 옴 |
+| 쓰기 | `edit().putInt().apply()`(언제 끝나는지 모름) / `commit()`(메인 스레드를 막음) 중 고르기 | `dataStore.edit { }` 하나. `suspend`라 끝날 때까지 기다리고, 블록 하나가 통째로 저장됨(트랜잭션) |
+| 실패 | 조용히 실패하기도 함 | 읽기 실패는 Flow의 `IOException`으로 옴 → `catch`로 처리 |
+| 키 | 문자열. Int 자리에 String을 넣어도 컴파일됨 | `intPreferencesKey("...")`처럼 **타입이 붙은 키**. 잘못 넣으면 컴파일 에러 |
+| 변경 감지 | `OnSharedPreferenceChangeListener` 등록·해제 | 그냥 Flow 구독 |
+
+**Preferences DataStore vs Typed(Proto) DataStore**
+
+| | Preferences | Typed (`DataStore<T>`) |
+|---|---|---|
+| 저장 모양 | 키-값 묶음 | 내가 만든 클래스 하나(`data class Settings(...)`) 통째로 |
+| 직렬화 | 라이브러리가 함 | `Serializer<T>`를 직접 씀(kotlinx-serialization JSON, protobuf 등) |
+| 좋은 점 | 준비할 게 없음. 키 몇 개면 충분 | 값 사이 규칙(둘 다 있어야 함 등)을 타입으로 표현. 기본값을 한 곳에 둠 |
+| 달팸 | ✅ 값 2개라 이쪽 | 설정이 많아지고 서로 엮이면 고려 |
+
+**달팸에서 쓰는 법과 주의점**
+
+- **파일 하나에 DataStore 하나**: 같은 파일에 DataStore를 두 개 만들면 서로 덮어쓰지 않도록 라이브러리가 예외를 던집니다. 그래서 Koin에 `@Singleton`으로 하나만 등록합니다(`DataModule.preferencesDataStore`). 테스트에서 "앱을 껐다 켠" 상황을 흉내 낼 때도 앞의 것을 먼저 닫습니다(scope `cancel`).
+- **파일 경로는 플랫폼마다**: Room DB 빌더와 같은 방식입니다. Android는 `context.filesDir`, iOS는 Application Support 폴더. 각 `DataPlatformModule`이 `PreferencesFile`을 만들고, 공통 코드가 `PreferenceDataStoreFactory.createWithPath`로 DataStore를 만듭니다. 경로는 `okio.Path`입니다(KMP용 파일 라이브러리).
+- **스레드**: DataStore를 만들 때 넘기는 `CoroutineScope`(주입받은 IO Dispatcher)에서 파일을 읽고 씁니다. 그래서 Repository에서 `withContext`를 따로 쓰지 않습니다.
+- **null(모름)은 키를 지워서 표현**: `prefs[key]`는 키가 없으면 null을 돌려줍니다. 0이나 -1 같은 "없음 표시 값"을 넣지 않습니다.
+- **`catch`는 `IOException`만**: 파일을 못 읽으면 빈 설정으로 계속 가고, 다른 예외(코루틴 취소 포함)는 다시 던집니다(ADR 0007, `CancellationException`을 삼키지 않는다).
+- **기록이 설정보다 우선**: `CalculateCycleStatsUseCase`가 `기록 평균 ?: 사용자 설정 ?: 기본값(28/5)` 순으로 고릅니다. 실제 기록이 기억보다 정확하기 때문입니다. 그래서 설정은 기록이 모자란 처음에만 영향을 줍니다.
+
 ### 테스트
 
 - **Fake 객체**: `FakePeriodRepository`, `InMemoryPeriodRepository`처럼 인터페이스를 메모리로 구현해 씁니다. mock 라이브러리 없이도 됩니다.
 - **`DateProvider`**: "오늘"을 주입받게 해서 테스트에서 날짜를 고정합니다. "예정일이 지났을 때" 같은 경우도 오늘만 바꿔서 시험합니다(`ObservePeriodCalendarUseCaseTest`).
 - 코루틴은 `runTest`, Flow는 Turbine으로 검증합니다.
 - **코루틴을 안 쓰는 ViewModel은 더 간단하게 테스트한다**: `QaViewModel`은 `viewModelScope`도 Flow 변환도 없이 `MutableStateFlow`를 바로 바꿉니다. 그래서 `Dispatchers.setMain`·`runTest`·Turbine 없이 `onAction()`을 부르고 `uiState.value`만 확인합니다(`QaViewModelTest`). `HistoryViewModelTest`는 `stateIn(viewModelScope, ...)`을 쓰므로 `setMain`이 필요합니다.
+- **파일이 필요한 테스트는 jvmTest에**: DataStore 테스트는 테스트마다 빈 임시 폴더가 필요합니다. 가장 쉬운 방법이 `java.nio.file.Files.createTempDirectory`인데, commonTest에서는 `java.*`를 못 쓰므로 jvmTest에 둡니다(`CyclePreferencesRepositoryImplTest`).
 
 ### 프로젝트 운영
 
@@ -425,6 +468,7 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 | 2026-12-13 | 가임기를 넓게 두면 피임에 써도 괜찮은 방법 아니야? 배란일도 기간으로 두면 100% 안전한 기간이 있지 않아? 정자와 난자가 못 만나면 임신이 안 되는 거잖아? 사용자가 배란을 느껴서 알 수 있어? | [주기 예측과 피임](#주기-예측과-피임) |
 | 2026-12-13 | 고정 글만 보여 주는 Q&A 화면에도 UseCase가 필요해? ViewModel이 아무것도 주입받지 않아도 돼? | [1-3. UseCase를 어떻게 쓰나](#1-3-usecase를-어떻게-쓰나-adr-0006) |
 | 2026-12-13 | 아코디언의 펼침 상태는 `rememberSaveable`과 ViewModel 중 어디에 둬? | [Compose 화면 구조](#compose-화면-구조) |
+| 2026-12-13 | 사람마다 주기가 다르니 평균 주기 입력칸도 넣어야 해? | [DataStore](#datastore) (기록이 설정보다 우선) |
 
 <!-- 새 질문은 표 맨 아래에 한 줄 추가: | YYYY-MM-DD | 질문 한 줄 | [섹션 이름](#앵커) | -->
 
@@ -433,9 +477,10 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 
 ## 5. 다음에 비교해 볼 것
 
-학습 순서: Koin DSL ✅ → ViewModel·상태 ✅ → 다국어 ✅ → Koin Annotations ✅ → Navigation 3 ✅ → **DataStore**
+학습 순서: Koin DSL ✅ → ViewModel·상태 ✅ → 다국어 ✅ → Koin Annotations ✅ → Navigation 3 ✅ → DataStore ✅ → **알림**
 
 | 다음 단계 | 무엇과 비교하나 |
 |---|---|
 | Navigation 3 | Fragment + Navigation XML, Navigation Compose 2.x |
-| DataStore | `SharedPreferences` |
+| DataStore ✅ | `SharedPreferences` → [DataStore](#datastore) |
+| 예정일 알림 | `AlarmManager` vs `WorkManager`, Android 13+ 알림 권한, iOS `UNUserNotificationCenter` |

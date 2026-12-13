@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -17,6 +20,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +41,8 @@ import dalfam.shared.generated.resources.home_cycle_day
 import dalfam.shared.generated.resources.home_days_late
 import dalfam.shared.generated.resources.home_days_until_next_period
 import dalfam.shared.generated.resources.home_empty
+import dalfam.shared.generated.resources.home_open_cycle_settings
+import dalfam.shared.generated.resources.ic_settings
 import dalfam.shared.generated.resources.message_already_ongoing
 import dalfam.shared.generated.resources.message_already_recorded
 import dalfam.shared.generated.resources.message_future_date
@@ -48,6 +54,7 @@ import dalfam.shared.generated.resources.phase_menstrual
 import dalfam.shared.generated.resources.phase_ovulation
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -61,12 +68,14 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param onOpenCalendar 달력(다른 날 기록)으로 가는 일. 백스택은 App이 갖고 있어서 람다로만 받는다.
  * @param onOpenHistory 기록 목록으로 가는 일.
  * @param onOpenQa 여성 건강 상식 Q&A로 가는 일.
+ * @param onOpenCycleSettings 내 주기 설정으로 가는 일.
  */
 @Composable
 fun HomeScreen(
     onOpenCalendar: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenQa: () -> Unit,
+    onOpenCycleSettings: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     // 화면이 보일 때만 수집한다(백그라운드로 가면 멈춘다).
@@ -80,6 +89,7 @@ fun HomeScreen(
                 HomeAction.OpenCalendar -> onOpenCalendar()
                 HomeAction.OpenHistory -> onOpenHistory()
                 HomeAction.OpenQa -> onOpenQa()
+                HomeAction.OpenCycleSettings -> onOpenCycleSettings()
                 else -> viewModel.onAction(action)
             }
         },
@@ -92,6 +102,7 @@ fun HomeScreen(
  *
  * 버튼이 늘어도 파라미터는 `onAction` 하나 그대로다. 행동 종류는 [HomeAction]에만 추가한다.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeContent(
     state: HomeUiState,
@@ -107,7 +118,23 @@ fun HomeContent(
         onAction(HomeAction.MessageShown)
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
+    Scaffold(
+        topBar = {
+            // 제목 없이 오른쪽에 설정 아이콘만 둔다. 홈의 주인공은 아래 상태 카드다.
+            TopAppBar(
+                title = {},
+                actions = {
+                    IconButton(onClick = { onAction(HomeAction.OpenCycleSettings) }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_settings),
+                            contentDescription = stringResource(Res.string.home_open_cycle_settings),
+                        )
+                    }
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),

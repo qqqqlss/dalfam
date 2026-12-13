@@ -77,8 +77,24 @@
     <string name="qa_irregular_cycle_answer">주기는 사람마다 다르고, 가끔 며칠씩 달라지는 건 흔해요. 다만 이럴 때는 병원에서 상담받아 보세요.\n• 주기가 21일보다 짧거나 35일보다 긴 일이 반복될 때\n• 최근 주기 길이가 7일 넘게 들쭉날쭉할 때\n주기가 불규칙하면 달팸의 예측도 덜 정확해져요.</string>
     <string name="qa_disclaimer">일반적인 건강 정보이며 진료를 대신하지 않아요.</string>
 
+    <!-- 내 주기 설정 -->
+    <string name="home_open_cycle_settings">내 주기 설정</string>
+    <string name="cycle_settings_title">내 주기 설정</string>
+    <string name="cycle_settings_description">기록이 쌓이기 전까지 예정일 계산에 써요. 기록으로 주기를 계산할 수 있게 되면 기록을 우선해요.</string>
+    <string name="cycle_settings_cycle_label">평소 주기</string>
+    <string name="cycle_settings_cycle_help">생리 시작일부터 다음 시작일 전날까지</string>
+    <string name="cycle_settings_period_label">평소 생리 기간</string>
+    <string name="cycle_settings_period_help">생리가 보통 며칠 동안 이어지는지</string>
+    <plurals name="cycle_settings_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <string name="cycle_settings_unknown">잘 모르겠어요</string>
+    <string name="cycle_settings_decrease">하루 줄이기</string>
+    <string name="cycle_settings_increase">하루 늘리기</string>
+
     <!-- 공통 -->
     <string name="action_back">뒤로</string>
+    <string name="action_save">저장</string>
     <string name="home_cycle_day">주기 %1$d일차</string>
     <plurals name="home_days_until_next_period">
         <item quantity="other">다음 생리까지 %1$d일</item>

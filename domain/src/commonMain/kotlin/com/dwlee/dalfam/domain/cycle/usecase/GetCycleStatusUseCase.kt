@@ -2,6 +2,7 @@ package com.dwlee.dalfam.domain.cycle.usecase
 
 import com.dwlee.dalfam.domain.cycle.model.CycleAlert
 import com.dwlee.dalfam.domain.cycle.model.CyclePhase
+import com.dwlee.dalfam.domain.cycle.model.CyclePreferences
 import com.dwlee.dalfam.domain.cycle.model.CyclePrediction
 import com.dwlee.dalfam.domain.cycle.model.CycleStats
 import com.dwlee.dalfam.domain.cycle.model.CycleStatus
@@ -20,13 +21,17 @@ class GetCycleStatusUseCase(
     private val predictCycle: PredictCycleUseCase = PredictCycleUseCase(),
 ) {
 
-    operator fun invoke(periods: List<Period>, today: LocalDate): CycleStatus? {
+    operator fun invoke(
+        periods: List<Period>,
+        today: LocalDate,
+        preferences: CyclePreferences = CyclePreferences(),
+    ): CycleStatus? {
         val current = periods
             .filter { it.startDate <= today }
             .maxByOrNull { it.startDate }
             ?: return null
 
-        val stats = calculateStats(periods)
+        val stats = calculateStats(periods, preferences)
         val prediction = predictCycle(current.startDate, stats)
 
         return CycleStatus(
