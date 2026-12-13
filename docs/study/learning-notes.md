@@ -4,7 +4,7 @@
 
 - **ADR**(`docs/adr/`)에는 "무엇을 왜 정했나"를 남깁니다. 프로젝트 기록이라 결정이 바뀌면 새 번호로 씁니다.
 - **이 노트**에는 "그래서 나는 무엇을 배웠나"를 남깁니다. 내 공부용이라 언제든 고치고 덧붙입니다.
-- 출처: ADR 0001~0008, 지금까지의 코드(`domain`, `data`, `shared`), 질문하며 나눈 대화.
+- 출처: ADR 0001~0009, 지금까지의 코드(`domain`, `data`, `shared`), 질문하며 나눈 대화.
 
 ### 노트 관리 규칙
 
@@ -26,7 +26,7 @@
    - [1-7. 협업과 운영](#1-7-협업과-운영-adr-0003-0004-0005)
 2. [개념 정리](#2-개념-정리)
    - [아키텍처](#아키텍처) · [코루틴](#코루틴) · [UDF와 ViewModel](#udf와-viewmodel) · [Koin (DSL)](#koin-dsl) · [Koin Annotations](#koin-annotations-compiler-plugin) · [Navigation 3](#navigation-3) · [Compose 화면 구조](#compose-화면-구조)
-   - [주기 예측과 피임](#주기-예측과-피임) · [KMP](#kmp) · [Room 3](#room-3) · [DataStore](#datastore) · [테스트](#테스트) · [프로젝트 운영](#프로젝트-운영)
+   - [주기 예측과 피임](#주기-예측과-피임) · [KMP](#kmp) · [Room 3](#room-3) · [DataStore](#datastore) · [예정일 알림](#예정일-알림) · [테스트](#테스트) · [프로젝트 운영](#프로젝트-운영)
 3. [ADR과 실제 코드가 다른 점](#3-adr과-실제-코드가-다른-점)
 4. [질문 기록](#4-질문-기록)
 5. [다음에 비교해 볼 것](#5-다음에-비교해-볼-것)
@@ -409,12 +409,47 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 - **`catch`는 `IOException`만**: 파일을 못 읽으면 빈 설정으로 계속 가고, 다른 예외(코루틴 취소 포함)는 다시 던집니다(ADR 0007, `CancellationException`을 삼키지 않는다).
 - **기록이 설정보다 우선**: `CalculateCycleStatsUseCase`가 `기록 평균 ?: 사용자 설정 ?: 기본값(28/5)` 순으로 고릅니다. 실제 기록이 기억보다 정확하기 때문입니다. 그래서 설정은 기록이 모자란 처음에만 영향을 줍니다.
 
+### 예정일 알림
+
+달팸은 "다음 예정일 N일 전 오전 9시" 알림을 **그 시각 하나를 미리 예약**하는 방식으로 보냅니다(2026-12-13, ADR 0009). 기록·설정이 바뀌면 다시 계산해 덮어씁니다.
+
+**Android에서 시각을 정해 일을 시키는 방법**
+
+| | AlarmManager 정확하지 않은 알람 (달팸) | AlarmManager 정확한 알람 | WorkManager |
+|---|---|---|---|
+| 호출 | `setAndAllowWhileIdle` | `setExactAndAllowWhileIdle` | `OneTimeWorkRequest` + `setInitialDelay` |
+| 권한 | 없음 | Android 14부터 `SCHEDULE_EXACT_ALARM` 기본 거부 | 없음 |
+| 정확도 | 시스템이 묶어서 보냄. 에뮬레이터에서 허용 범위 1시간(`window=+1h`) | 분 단위 | 자주 안 여는 앱은 몇 시간 늦을 수 있음 |
+| 재부팅 | 사라짐 → `BOOT_COMPLETED` 리시버로 직접 다시 예약 | 같음 | 라이브러리가 다시 예약 |
+| 맞는 일 | 사용자가 보는 "몇 시 알림" | 알람시계·캘린더 | 미뤄도 되는 백그라운드 작업(동기화, 업로드) |
+
+**흐름**
+
+```
+기록·평소 주기·알림 설정(Flow) → ObservePeriodReminderUseCase(domain, 계산)
+  → PeriodReminderSync(shared, 앱 범위) → ReminderScheduler
+       ├ Android: AlarmManager → (그 시각) ReminderAlarmReceiver → 알림
+       └ iOS: UNUserNotificationCenter + UNCalendarNotificationTrigger
+```
+
+**알게 된 것**
+
+- **알람이 사라지는 때**: 재부팅, 강제 종료(설정 → 앱 → 강제 종료), 시간대 변경 후 어긋남. 강제 종료된 앱은 사용자가 다시 열기 전까지 `BOOT_COMPLETED`·`TIME_SET` 같은 방송도 받지 못합니다. 그래서 "앱을 열 때마다 다시 예약"(`initKoin` → `PeriodReminderSync.start()`)이 마지막 안전망입니다.
+- **리시버는 짧게**: `onReceive`는 메인 스레드에서 10초 안에 끝나야 하고, 끝나면 프로세스가 정리될 수 있습니다. 코루틴 일이 남았으면 `goAsync()`로 받은 `PendingResult`를 일이 끝난 뒤 `finish()`합니다(`ReminderRescheduleReceiver`). 알람 리시버는 문구를 예약할 때 Intent에 담아 둬서 코루틴 없이 바로 끝납니다.
+- **`PendingIntent`가 같은지**: 같은 컴포넌트·action·requestCode면 같은 것으로 봅니다. extras는 비교하지 않습니다. 그래서 `FLAG_UPDATE_CURRENT`로 예약을 덮어쓰고, extras 없이 만든 PendingIntent로도 `cancel`할 수 있습니다. `FLAG_IMMUTABLE`은 Android 12부터 필수입니다.
+- **시스템 방송과 `exported="false"`**: 시스템이 보내는 방송(`BOOT_COMPLETED` 등)은 `exported="false"` 리시버도 받습니다. 다른 앱이 우리 리시버를 부를 수 없게 막는 것이 기본입니다.
+- **알림 권한(Android 13+)**: `POST_NOTIFICATIONS`는 런타임 권한이라 화면에서 `rememberLauncherForActivityResult(RequestPermission())`로 묻습니다. 권한 창은 플랫폼 UI라 ViewModel이 아니라 화면(`expect fun rememberNotificationPermissionState`)이 처리하고, 결과만 행동으로 넘깁니다. 두 번 거부하면 창이 다시 뜨지 않습니다.
+- **잠금 화면**: `VISIBILITY_PRIVATE` + `setPublicVersion`으로 잠금 화면에는 "새 알림이 있어요"만 보입니다. 본문에도 "생리"라는 말을 쓰지 않습니다. iOS는 알림마다 정할 수 없고 사용자의 미리보기 설정을 따릅니다.
+- **채널(Android 8+)**: 사용자가 알림 종류별로 끄거나 소리를 바꾸는 단위입니다. 같은 ID로 다시 만들면 이름만 바뀌고 사용자가 바꾼 설정은 남습니다.
+- **에뮬레이터에서 시각 바꿔 확인하기**: `adb shell settings put global auto_time 0` → `adb shell cmd alarm set-time <밀리초>`로 알림 직전으로 옮기고, `adb shell dumpsys alarm`(예약 확인)·`dumpsys notification`(알림 확인)으로 봅니다. `cmd alarm set-timezone`으로 시간대 변경 리시버도 시험할 수 있습니다. 끝나면 `auto_time 1`.
+
 ### 테스트
 
 - **Fake 객체**: `FakePeriodRepository`, `InMemoryPeriodRepository`처럼 인터페이스를 메모리로 구현해 씁니다. mock 라이브러리 없이도 됩니다.
 - **`DateProvider`**: "오늘"을 주입받게 해서 테스트에서 날짜를 고정합니다. "예정일이 지났을 때" 같은 경우도 오늘만 바꿔서 시험합니다(`ObservePeriodCalendarUseCaseTest`).
 - 코루틴은 `runTest`, Flow는 Turbine으로 검증합니다.
 - **코루틴을 안 쓰는 ViewModel은 더 간단하게 테스트한다**: `QaViewModel`은 `viewModelScope`도 Flow 변환도 없이 `MutableStateFlow`를 바로 바꿉니다. 그래서 `Dispatchers.setMain`·`runTest`·Turbine 없이 `onAction()`을 부르고 `uiState.value`만 확인합니다(`QaViewModelTest`). `HistoryViewModelTest`는 `stateIn(viewModelScope, ...)`을 쓰므로 `setMain`이 필요합니다.
+- **ViewModel은 `setMain` 뒤에 만든다**: `viewModelScope`는 만들어질 때의 `Dispatchers.Main`을 잡습니다. 테스트 클래스의 프로퍼티로 바로 만들면 `@BeforeTest`의 `setMain`보다 먼저 만들어져 값이 흐르지 않습니다. `by lazy`나 함수로 만듭니다(`ReminderSettingsViewModelTest`).
 - **파일이 필요한 테스트는 jvmTest에**: DataStore 테스트는 테스트마다 빈 임시 폴더가 필요합니다. 가장 쉬운 방법이 `java.nio.file.Files.createTempDirectory`인데, commonTest에서는 `java.*`를 못 쓰므로 jvmTest에 둡니다(`CyclePreferencesRepositoryImplTest`).
 
 ### 프로젝트 운영

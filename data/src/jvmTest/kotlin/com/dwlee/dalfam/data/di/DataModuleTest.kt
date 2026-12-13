@@ -9,6 +9,8 @@ import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.cycle.model.CyclePreferences
 import com.dwlee.dalfam.domain.cycle.model.Period
+import com.dwlee.dalfam.domain.notification.ReminderSettingsRepository
+import com.dwlee.dalfam.domain.notification.model.ReminderSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import java.nio.file.Files
@@ -76,6 +78,18 @@ class DataModuleTest {
         repository.update(CyclePreferences(typicalCycleLength = 30))
 
         assertEquals(CyclePreferences(typicalCycleLength = 30), repository.observe().first())
+
+        koin.close()
+    }
+
+    @Test
+    fun Koin으로_꺼낸_알림_설정_Repository로_저장하고_조회한다() = runTest {
+        val koin = koinApplication<DataTestApp>().koin
+
+        val repository = koin.get<ReminderSettingsRepository>()
+        repository.update(ReminderSettings(isEnabled = true, daysBefore = 1))
+
+        assertEquals(ReminderSettings(isEnabled = true, daysBefore = 1), repository.observe().first())
 
         koin.close()
     }

@@ -1,6 +1,8 @@
 package com.dwlee.dalfam.di
 
 import com.dwlee.dalfam.domain.common.time.DateProvider
+import com.dwlee.dalfam.domain.common.time.DateTimeProvider
+import com.dwlee.dalfam.domain.common.time.SystemDateTimeProvider
 import com.dwlee.dalfam.domain.common.time.SystemDateProvider
 import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
@@ -14,6 +16,11 @@ import com.dwlee.dalfam.domain.cycle.usecase.PredictCycleUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodStartUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.TogglePeriodStartUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.UpdateCyclePreferencesUseCase
+import com.dwlee.dalfam.domain.notification.ReminderSettingsRepository
+import com.dwlee.dalfam.domain.notification.usecase.GetPeriodReminderUseCase
+import com.dwlee.dalfam.domain.notification.usecase.ObservePeriodReminderUseCase
+import com.dwlee.dalfam.domain.notification.usecase.ObserveReminderSettingsUseCase
+import com.dwlee.dalfam.domain.notification.usecase.UpdateReminderSettingsUseCase
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
@@ -33,6 +40,10 @@ class DomainModule {
 
     @Singleton
     fun dateProvider(): DateProvider = SystemDateProvider()
+
+    @Singleton
+    fun dateTimeProvider(): DateTimeProvider = SystemDateTimeProvider()
+
     @Factory
     fun calculateCycleStats() = CalculateCycleStatsUseCase()
 
@@ -100,4 +111,30 @@ class DomainModule {
         dateProvider = dateProvider,
         calculateStats = calculateStats,
     )
+
+    @Factory
+    fun getPeriodReminder(getCycleStatus: GetCycleStatusUseCase) = GetPeriodReminderUseCase(getCycleStatus = getCycleStatus)
+
+    @Factory
+    fun observePeriodReminder(
+        periodRepository: PeriodRepository,
+        preferencesRepository: CyclePreferencesRepository,
+        settingsRepository: ReminderSettingsRepository,
+        dateTimeProvider: DateTimeProvider,
+        getPeriodReminder: GetPeriodReminderUseCase,
+    ) = ObservePeriodReminderUseCase(
+        periodRepository = periodRepository,
+        preferencesRepository = preferencesRepository,
+        settingsRepository = settingsRepository,
+        dateTimeProvider = dateTimeProvider,
+        getPeriodReminder = getPeriodReminder,
+    )
+
+    @Factory
+    fun observeReminderSettings(repository: ReminderSettingsRepository) =
+        ObserveReminderSettingsUseCase(repository = repository)
+
+    @Factory
+    fun updateReminderSettings(repository: ReminderSettingsRepository) =
+        UpdateReminderSettingsUseCase(repository = repository)
 }

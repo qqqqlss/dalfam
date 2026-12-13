@@ -2,13 +2,16 @@ package com.dwlee.dalfam.di
 
 import com.dwlee.dalfam.InMemoryCyclePreferencesRepository
 import com.dwlee.dalfam.InMemoryPeriodRepository
+import com.dwlee.dalfam.InMemoryReminderSettingsRepository
 import com.dwlee.dalfam.calendar.CalendarViewModel
 import com.dwlee.dalfam.cyclesettings.CycleSettingsViewModel
 import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
+import com.dwlee.dalfam.domain.notification.ReminderSettingsRepository
 import com.dwlee.dalfam.history.HistoryViewModel
 import com.dwlee.dalfam.home.HomeViewModel
 import com.dwlee.dalfam.qa.QaViewModel
+import com.dwlee.dalfam.remindersettings.ReminderSettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -31,6 +34,9 @@ class InMemoryRepositoryModule {
 
     @Singleton
     fun cyclePreferencesRepository(): CyclePreferencesRepository = InMemoryCyclePreferencesRepository()
+
+    @Singleton
+    fun reminderSettingsRepository(): ReminderSettingsRepository = InMemoryReminderSettingsRepository()
 }
 
 /** 테스트용 시작점. data 모듈(`DataModule`) 대신 메모리 저장소를 쓴다. */
@@ -75,6 +81,7 @@ class AppModulesTest {
         koin.get<CalendarViewModel>()
         koin.get<QaViewModel>()
         koin.get<CycleSettingsViewModel>()
+        koin.get<ReminderSettingsViewModel>()
 
         koin.close()
     }

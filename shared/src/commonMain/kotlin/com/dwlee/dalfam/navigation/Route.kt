@@ -34,6 +34,10 @@ sealed interface Route : NavKey {
 
     @Serializable
     data object CycleSettings : Route
+
+    /** 예정일 알림 설정. */
+    @Serializable
+    data object ReminderSettings : Route
 }
 
 /**
