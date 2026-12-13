@@ -1,12 +1,18 @@
 package com.dwlee.dalfam.data.di
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.room3.RoomDatabase
 import com.dwlee.dalfam.data.cycle.PeriodDao
 import com.dwlee.dalfam.data.database.DalfamDatabase
 import com.dwlee.dalfam.data.database.buildDalfamDatabase
+import com.dwlee.dalfam.data.datastore.PreferencesFile
+import com.dwlee.dalfam.data.datastore.createPreferencesDataStore
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.SupervisorJob
 import org.koin.core.annotation.ComponentScan
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Qualifier
@@ -38,7 +44,7 @@ annotation class IoDispatcher
  * 공개 함수로는 내보낼 수 없다. 플러그인이 만드는 등록 코드도 같은 Gradle 모듈 안에 생기므로
  * `internal`이어도 호출할 수 있다. 밖에서는 클래스 이름(`DataModule`)만 보인다.
  *
- * DB를 만드는 플랫폼별 빌더(`RoomDatabase.Builder<DalfamDatabase>`)는
+ * DB를 만드는 플랫폼별 빌더(`RoomDatabase.Builder<DalfamDatabase>`)와 설정 파일 경로(`PreferencesFile`)는
  * androidMain / iosMain의 `DataPlatformModule`이 제공한다.
  */
 @Module
@@ -60,4 +66,13 @@ class DataModule {
 
     @Singleton
     internal fun periodDao(database: DalfamDatabase): PeriodDao = database.periodDao()
+
+    // 같은 파일에 DataStore가 둘이면 예외가 나므로 반드시 @Singleton.
+    // SupervisorJob: 이 scope 안의 작업 하나가 실패해도 scope 전체가 죽지 않게 한다.
+    // 앱이 살아 있는 동안 계속 쓰므로 따로 cancel하지 않는다(Room DB와 같다).
+    @Singleton
+    internal fun preferencesDataStore(
+        file: PreferencesFile,
+        @IoDispatcher ioDispatcher: CoroutineDispatcher,
+    ): DataStore<Preferences> = createPreferencesDataStore(file, CoroutineScope(SupervisorJob() + ioDispatcher))
 }

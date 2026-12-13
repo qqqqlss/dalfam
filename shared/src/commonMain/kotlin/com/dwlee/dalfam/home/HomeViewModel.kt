@@ -63,7 +63,7 @@ class HomeViewModel(
             HomeAction.RecordToday -> recordToday()
             HomeAction.MessageShown -> message.value = null
             // 화면 이동은 HomeScreen이 가로채므로 여기까지 오지 않는다.
-            HomeAction.OpenCalendar, HomeAction.OpenHistory -> Unit
+            HomeAction.OpenCalendar, HomeAction.OpenHistory, HomeAction.OpenCycleSettings -> Unit
         }
     }
 

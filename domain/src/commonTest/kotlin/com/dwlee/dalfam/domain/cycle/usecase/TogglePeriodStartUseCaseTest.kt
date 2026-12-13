@@ -1,6 +1,7 @@
 package com.dwlee.dalfam.domain.cycle.usecase
 
 import com.dwlee.dalfam.domain.common.time.DateProvider
+import com.dwlee.dalfam.domain.cycle.FakeCyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.FakePeriodRepository
 import com.dwlee.dalfam.domain.cycle.date
 import com.dwlee.dalfam.domain.cycle.model.Period
@@ -13,7 +14,7 @@ class TogglePeriodStartUseCaseTest {
     private val dateProvider = DateProvider { today }
 
     private fun toggle(repo: FakePeriodRepository) =
-        TogglePeriodStartUseCase(repo, RecordPeriodStartUseCase(repo, dateProvider))
+        TogglePeriodStartUseCase(repo, RecordPeriodStartUseCase(repo, FakeCyclePreferencesRepository(), dateProvider))
 
     @Test
     fun 기록이_없는_날을_누르면_시작일로_기록한다() = runTest {

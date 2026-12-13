@@ -55,8 +55,24 @@
     <string name="calendar_legend_fertile">가임기</string>
     <string name="calendar_prediction_note">가임기는 임신 가능성이 높은 때예요. 평균 주기로 계산한 예상이에요.</string>
 
+    <!-- 내 주기 설정 -->
+    <string name="home_open_cycle_settings">내 주기 설정</string>
+    <string name="cycle_settings_title">내 주기 설정</string>
+    <string name="cycle_settings_description">기록이 쌓이기 전까지 예정일 계산에 써요. 기록으로 주기를 계산할 수 있게 되면 기록을 우선해요.</string>
+    <string name="cycle_settings_cycle_label">평소 주기</string>
+    <string name="cycle_settings_cycle_help">생리 시작일부터 다음 시작일 전날까지</string>
+    <string name="cycle_settings_period_label">평소 생리 기간</string>
+    <string name="cycle_settings_period_help">생리가 보통 며칠 동안 이어지는지</string>
+    <plurals name="cycle_settings_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <string name="cycle_settings_unknown">잘 모르겠어요</string>
+    <string name="cycle_settings_decrease">하루 줄이기</string>
+    <string name="cycle_settings_increase">하루 늘리기</string>
+
     <!-- 공통 -->
     <string name="action_back">뒤로</string>
+    <string name="action_save">저장</string>
     <string name="home_cycle_day">주기 %1$d일차</string>
     <plurals name="home_days_until_next_period">
         <item quantity="other">다음 생리까지 %1$d일</item>

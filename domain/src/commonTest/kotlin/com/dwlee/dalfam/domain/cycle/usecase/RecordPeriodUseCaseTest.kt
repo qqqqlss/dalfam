@@ -1,8 +1,10 @@
 package com.dwlee.dalfam.domain.cycle.usecase
 
+import com.dwlee.dalfam.domain.cycle.FakeCyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.FakePeriodRepository
 import com.dwlee.dalfam.domain.cycle.date
 import com.dwlee.dalfam.domain.cycle.model.CyclePhase
+import com.dwlee.dalfam.domain.cycle.model.CyclePreferences
 import com.dwlee.dalfam.domain.cycle.model.Period
 import com.dwlee.dalfam.domain.common.time.DateProvider
 import kotlinx.coroutines.flow.first
@@ -16,7 +18,9 @@ class RecordPeriodUseCaseTest {
     private val today = date("2026-02-01")
     private val dateProvider = DateProvider { today }
 
-    private fun startUseCase(repo: FakePeriodRepository) = RecordPeriodStartUseCase(repo, dateProvider)
+    private val preferences = FakeCyclePreferencesRepository()
+
+    private fun startUseCase(repo: FakePeriodRepository) = RecordPeriodStartUseCase(repo, preferences, dateProvider)
 
     @Test
     fun 날짜를_안_주면_오늘로_기록() = runTest {
@@ -40,6 +44,16 @@ class RecordPeriodUseCaseTest {
 
         assertEquals(date("2026-01-08"), repo.periods.first().endDate) // 기본 5일
         assertNull(repo.periods.last().endDate)
+    }
+
+    @Test
+    fun 기록이_모자라면_설정한_생리_기간으로_자동_마감() = runTest {
+        val repo = FakePeriodRepository(listOf(Period(startDate = date("2026-01-04"))))
+        preferences.update(CyclePreferences(typicalPeriodLength = 7))
+
+        startUseCase(repo)()
+
+        assertEquals(date("2026-01-10"), repo.periods.first().endDate) // 1/4부터 7일
     }
 
     @Test
@@ -76,7 +90,7 @@ class RecordPeriodUseCaseTest {
     @Test
     fun 기록하면_상태_Flow가_갱신된다() = runTest {
         val repo = FakePeriodRepository()
-        val observe = ObserveCycleStatusUseCase(repo, dateProvider)
+        val observe = ObserveCycleStatusUseCase(repo, preferences, dateProvider)
 
         assertNull(observe().first())
 

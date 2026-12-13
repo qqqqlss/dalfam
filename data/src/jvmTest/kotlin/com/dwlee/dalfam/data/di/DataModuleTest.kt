@@ -3,9 +3,15 @@ package com.dwlee.dalfam.data.di
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import com.dwlee.dalfam.data.database.DalfamDatabase
+import com.dwlee.dalfam.data.datastore.PREFERENCES_FILE_NAME
+import com.dwlee.dalfam.data.datastore.PreferencesFile
+import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
+import com.dwlee.dalfam.domain.cycle.model.CyclePreferences
 import com.dwlee.dalfam.domain.cycle.model.Period
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import java.nio.file.Files
 import kotlinx.datetime.LocalDate
 import org.koin.core.annotation.KoinApplication
 import org.koin.core.annotation.Module
@@ -14,20 +20,24 @@ import org.koin.plugin.module.dsl.koinApplication
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** 테스트용 플랫폼 모듈. 파일 대신 메모리 DB 빌더를 준다. */
+/** 테스트용 플랫폼 모듈. 파일 대신 메모리 DB 빌더를, 설정은 임시 폴더의 파일을 준다. */
 @Module
-class InMemoryDatabaseModule {
+class TestPlatformModule {
 
     @Singleton
     internal fun databaseBuilder(): RoomDatabase.Builder<DalfamDatabase> =
         Room.inMemoryDatabaseBuilder<DalfamDatabase>()
+
+    @Singleton
+    internal fun preferencesFile(): PreferencesFile =
+        PreferencesFile(Files.createTempDirectory("dalfam-di").resolve(PREFERENCES_FILE_NAME).toString())
 }
 
 /**
  * 테스트용 시작점. 앱의 `DalfamKoinApp`처럼, 플러그인이 이 그래프를 **컴파일할 때** 검사한다.
  * 테스트 코드의 `koin.get<PeriodRepository>()`도 이 그래프에 있는지 확인한다.
  */
-@KoinApplication(modules = [DataModule::class, InMemoryDatabaseModule::class])
+@KoinApplication(modules = [DataModule::class, TestPlatformModule::class])
 object DataTestApp
 
 /**
@@ -55,6 +65,18 @@ class DataModuleTest {
         assertEquals(listOf(id), repository.getPeriods().map { it.id })
 
         koin.get<DalfamDatabase>().close()
+        koin.close()
+    }
+
+    @Test
+    fun Koin으로_꺼낸_설정_Repository로_저장하고_조회한다() = runTest {
+        val koin = koinApplication<DataTestApp>().koin
+
+        val repository = koin.get<CyclePreferencesRepository>()
+        repository.update(CyclePreferences(typicalCycleLength = 30))
+
+        assertEquals(CyclePreferences(typicalCycleLength = 30), repository.observe().first())
+
         koin.close()
     }
 }

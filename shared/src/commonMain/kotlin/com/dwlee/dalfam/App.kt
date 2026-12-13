@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.dwlee.dalfam.calendar.CalendarScreen
+import com.dwlee.dalfam.cyclesettings.CycleSettingsScreen
 import com.dwlee.dalfam.history.HistoryScreen
 import com.dwlee.dalfam.home.HomeScreen
 import com.dwlee.dalfam.navigation.Route
@@ -47,6 +48,7 @@ fun App() {
                     HomeScreen(
                         onOpenCalendar = { backStack.add(Route.Calendar) },
                         onOpenHistory = { backStack.add(Route.History) },
+                        onOpenCycleSettings = { backStack.add(Route.CycleSettings) },
                     )
                 }
                 entry<Route.History> {
@@ -54,6 +56,9 @@ fun App() {
                 }
                 entry<Route.Calendar> {
                     CalendarScreen(onBack = { backStack.removeLastOrNull() })
+                }
+                entry<Route.CycleSettings> {
+                    CycleSettingsScreen(onBack = { backStack.removeLastOrNull() })
                 }
             },
         )

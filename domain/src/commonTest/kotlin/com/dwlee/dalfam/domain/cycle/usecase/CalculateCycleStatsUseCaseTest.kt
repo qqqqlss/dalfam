@@ -1,6 +1,7 @@
 package com.dwlee.dalfam.domain.cycle.usecase
 
 import com.dwlee.dalfam.domain.cycle.date
+import com.dwlee.dalfam.domain.cycle.model.CyclePreferences
 import com.dwlee.dalfam.domain.cycle.model.CycleStats
 import com.dwlee.dalfam.domain.cycle.model.Period
 import kotlinx.datetime.DateTimeUnit
@@ -26,6 +27,41 @@ class CalculateCycleStatsUseCaseTest {
         assertEquals(28, stats.averageCycleLength)
         assertEquals(4, stats.averagePeriodLength)
         assertEquals(0, stats.sampleSize)
+    }
+
+    @Test
+    fun 기록이_모자라면_사용자_설정값을_쓴다() {
+        val preferences = CyclePreferences(typicalCycleLength = 35, typicalPeriodLength = 6)
+
+        val stats = calculate(listOf(Period(startDate = date("2026-01-01"))), preferences)
+
+        assertEquals(35, stats.averageCycleLength)
+        assertEquals(6, stats.averagePeriodLength)
+        assertTrue(stats.isDefault) // 기록으로 계산한 주기는 아직 없다
+    }
+
+    @Test
+    fun 기록으로_계산할_수_있으면_기록이_설정보다_우선이다() {
+        val preferences = CyclePreferences(typicalCycleLength = 35, typicalPeriodLength = 6)
+
+        val stats = calculate(
+            listOf(
+                Period(startDate = date("2026-01-01"), endDate = date("2026-01-04")), // 4일
+                Period(startDate = date("2026-01-29")), // 28일
+            ),
+            preferences,
+        )
+
+        assertEquals(28, stats.averageCycleLength)
+        assertEquals(4, stats.averagePeriodLength)
+    }
+
+    @Test
+    fun 설정이_하나만_있으면_나머지는_기본값() {
+        val stats = calculate(emptyList(), CyclePreferences(typicalCycleLength = 32))
+
+        assertEquals(32, stats.averageCycleLength)
+        assertEquals(CycleStats.DEFAULT_PERIOD_LENGTH, stats.averagePeriodLength)
     }
 
     @Test

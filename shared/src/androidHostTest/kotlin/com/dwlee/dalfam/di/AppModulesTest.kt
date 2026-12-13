@@ -1,7 +1,10 @@
 package com.dwlee.dalfam.di
 
+import com.dwlee.dalfam.InMemoryCyclePreferencesRepository
 import com.dwlee.dalfam.InMemoryPeriodRepository
 import com.dwlee.dalfam.calendar.CalendarViewModel
+import com.dwlee.dalfam.cyclesettings.CycleSettingsViewModel
+import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.history.HistoryViewModel
 import com.dwlee.dalfam.home.HomeViewModel
@@ -24,6 +27,9 @@ class InMemoryRepositoryModule {
 
     @Singleton
     fun periodRepository(): PeriodRepository = InMemoryPeriodRepository()
+
+    @Singleton
+    fun cyclePreferencesRepository(): CyclePreferencesRepository = InMemoryCyclePreferencesRepository()
 }
 
 /** 테스트용 시작점. data 모듈(`DataModule`) 대신 메모리 저장소를 쓴다. */
@@ -66,6 +72,7 @@ class AppModulesTest {
         koin.get<HomeViewModel>()
         koin.get<HistoryViewModel>()
         koin.get<CalendarViewModel>()
+        koin.get<CycleSettingsViewModel>()
 
         koin.close()
     }
