@@ -20,7 +20,7 @@
 - [x] 아키텍처·비동기·라이브러리 결정 (ADR 0006~0008)
 - [ ] GitHub 계정: Keep my email private, Block command line pushes that expose my email — **직접 설정**
 - [ ] GitHub 저장소: Secret scanning, Push protection 켜기 — **직접 설정**
-- [x] 커밋 메시지·PR 언어: 한국어 (2026-12-13, `CLAUDE.md` "커밋·PR")
+- [x] 커밋 메시지·PR 언어: 한국어 위주, 코드 이름·기술 용어만 영어 (2026-12-13, `CLAUDE.md` "커밋·PR")
 - [ ] 커밋 메시지 형식 정하기 (예: Conventional Commits 접두어 `feat:`·`fix:`)
 
 ## 2단계 — 첫 기능 코드를 쓰기 전
