@@ -1,18 +1,22 @@
 package com.dwlee.dalfam.calendar
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,8 +32,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,9 +46,15 @@ import com.dwlee.dalfam.domain.cycle.model.PeriodCalendar
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.action_back
 import dalfam.shared.generated.resources.calendar_hint
+import dalfam.shared.generated.resources.calendar_legend_fertile
+import dalfam.shared.generated.resources.calendar_legend_ovulation
+import dalfam.shared.generated.resources.calendar_legend_period
+import dalfam.shared.generated.resources.calendar_legend_predicted_period
+import dalfam.shared.generated.resources.calendar_legend_start
 import dalfam.shared.generated.resources.calendar_month_title
 import dalfam.shared.generated.resources.calendar_months
 import dalfam.shared.generated.resources.calendar_next_month
+import dalfam.shared.generated.resources.calendar_prediction_note
 import dalfam.shared.generated.resources.calendar_previous_month
 import dalfam.shared.generated.resources.calendar_title
 import dalfam.shared.generated.resources.calendar_weekdays
@@ -125,8 +138,14 @@ fun CalendarContent(
             return@Scaffold
         }
 
+        // 6주짜리 달에 범례까지 더하면 작은 화면에서 넘칠 수 있어 세로 스크롤을 둔다.
         Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
@@ -149,6 +168,7 @@ fun CalendarContent(
                     }
                 }
             }
+            Legend()
         }
     }
 }
@@ -200,38 +220,116 @@ private fun WeekdayRow() {
 
 /**
  * 날짜 한 칸.
- * - 시작일: 진한 원. 생리 기간(추정): 옅은 원. 오늘: 테두리. 미래: 흐리게, 누를 수 없음.
+ * - 칠하는 방식은 [DayMark] 하나로 정한다. 오늘은 테두리, 표시 없는 미래 날짜는 숫자를 흐리게.
  * - `toggleable`: 켜짐/꺼짐 상태를 가진 칸이라고 접근성 서비스(TalkBack)에 알린다. 누르면 상태가 뒤집힌다.
  */
 @Composable
 private fun DayCell(day: CalendarDay, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val background = when {
-        day.isStart -> colors.primary
-        day.isPeriod -> colors.primaryContainer
-        else -> null
-    }
-    val textColor = when {
-        day.isStart -> colors.onPrimary
-        day.isPeriod -> colors.onPrimaryContainer
-        else -> colors.onSurface
-    }
+    val mark = day.mark()
+    // 표시가 있는 미래 날짜까지 흐리면 진한 원(배란 예상) 위 숫자가 읽히지 않는다. 빈 칸만 흐린다.
+    val isDimmed = !day.isSelectable && mark == null
+    val textColor = mark.contentColor(colors).let { if (isDimmed) it.copy(alpha = DISABLED_ALPHA) else it }
 
     // Modifier는 순서대로 적용된다. 원으로 자르고(clip) → 색칠 → 테두리 → 누르기 순서여야
     // 누를 때 물결(ripple)이 색 위에 원 모양으로 보인다.
     var modifier = Modifier
         .fillMaxSize()
         .padding(2.dp)
-        .alpha(if (day.isSelectable) 1f else 0.38f)
         .clip(CircleShape)
-    if (background != null) modifier = modifier.background(background)
-    if (day.isToday) modifier = modifier.border(2.dp, colors.primary, CircleShape)
+        .dayMark(mark, colors)
+    if (day.isToday) modifier = modifier.border(2.dp, colors.onSurface, CircleShape)
     modifier = modifier.toggleable(value = day.isStart, enabled = day.isSelectable, role = Role.Checkbox) { onClick() }
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
         Text(day.date.day.toString(), color = textColor, style = MaterialTheme.typography.bodyLarge)
     }
 }
+
+/** 표시 종류마다 작은 원과 이름을 늘어놓는다. 칸이 모자라면 다음 줄로 넘어간다(FlowRow). */
+@Composable
+private fun Legend() {
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            DayMark.entries.forEach { mark ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(modifier = Modifier.size(14.dp).clip(CircleShape).dayMark(mark, colors))
+                    Text(stringResource(mark.labelRes()), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+        Text(
+            stringResource(Res.string.calendar_prediction_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
+    }
+}
+
+/**
+ * 한 칸에 보일 표시. 여러 개에 해당해도 하나만 보인다.
+ * 위에 있을수록 먼저다. 기록(사실)이 예측(추정)보다 앞선다.
+ */
+private enum class DayMark { START, PERIOD, PREDICTED_PERIOD, OVULATION, FERTILE }
+
+private fun CalendarDay.mark(): DayMark? = when {
+    isStart -> DayMark.START
+    isPeriod -> DayMark.PERIOD
+    isPredictedPeriod -> DayMark.PREDICTED_PERIOD
+    isOvulation -> DayMark.OVULATION
+    isFertile -> DayMark.FERTILE
+    else -> null
+}
+
+/** 칸과 범례가 같은 모양을 쓰도록 한곳에 둔다. 예정 기간은 아직 오지 않았다는 뜻으로 점선 원. */
+private fun Modifier.dayMark(mark: DayMark?, colors: ColorScheme): Modifier = when (mark) {
+    DayMark.START -> background(colors.primary)
+    DayMark.PERIOD -> background(colors.primaryContainer)
+    DayMark.PREDICTED_PERIOD -> dashedCircle(colors.primary)
+    DayMark.OVULATION -> background(colors.tertiary)
+    DayMark.FERTILE -> background(colors.tertiaryContainer)
+    null -> this
+}
+
+private fun DayMark?.contentColor(colors: ColorScheme): Color = when (this) {
+    DayMark.START -> colors.onPrimary
+    DayMark.PERIOD -> colors.onPrimaryContainer
+    DayMark.PREDICTED_PERIOD -> colors.primary
+    DayMark.OVULATION -> colors.onTertiary
+    DayMark.FERTILE -> colors.onTertiaryContainer
+    null -> colors.onSurface
+}
+
+private fun DayMark.labelRes(): StringResource = when (this) {
+    DayMark.START -> Res.string.calendar_legend_start
+    DayMark.PERIOD -> Res.string.calendar_legend_period
+    DayMark.PREDICTED_PERIOD -> Res.string.calendar_legend_predicted_period
+    DayMark.OVULATION -> Res.string.calendar_legend_ovulation
+    DayMark.FERTILE -> Res.string.calendar_legend_fertile
+}
+
+/**
+ * 점선 원. `border()`는 실선만 그리므로 `drawBehind`로 직접 그린다.
+ * `drawBehind` 안은 그리기 영역(DrawScope)이라 크기(size)와 dp→px 변환을 쓸 수 있다.
+ */
+private fun Modifier.dashedCircle(color: Color): Modifier = drawBehind {
+    val strokeWidth = 1.5.dp.toPx()
+    drawCircle(
+        color = color,
+        radius = size.minDimension / 2 - strokeWidth / 2,
+        style = Stroke(
+            width = strokeWidth,
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx())),
+        ),
+    )
+}
+
+/** Material 가이드의 비활성 내용 투명도. */
+private const val DISABLED_ALPHA = 0.38f
 
 private fun CalendarMessage.textRes(): StringResource = when (this) {
     CalendarMessage.PERIOD_STARTED -> Res.string.message_period_started
@@ -249,6 +347,9 @@ private fun CalendarContentPreview() {
         today = today,
         startDates = setOf(LocalDate(2026, 12, 3)),
         periodDays = (3..7).mapTo(mutableSetOf()) { LocalDate(2026, 12, it) },
+        predictedPeriodDays = setOf(LocalDate(2026, 12, 31)),
+        fertileDays = (10..20).mapTo(mutableSetOf()) { LocalDate(2026, 12, it) },
+        ovulationDays = (15..19).mapTo(mutableSetOf()) { LocalDate(2026, 12, it) },
     )
     val month = YearMonth(2026, 12)
     MaterialTheme {

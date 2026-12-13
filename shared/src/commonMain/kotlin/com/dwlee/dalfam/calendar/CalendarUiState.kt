@@ -11,7 +11,7 @@ import kotlinx.datetime.YearMonth
  * @property isLoading DB에서 첫 값을 받기 전.
  * @property month 보고 있는 달. 로딩 중에는 null.
  * @property weeks 일요일부터 시작하는 주 목록. 한 주는 7칸이고, 이 달이 아닌 칸은 null.
- * @property canGoToNextMonth 이번 달보다 뒤로는 갈 수 없다(미래는 기록할 수 없다).
+ * @property canGoToNextMonth 예측이 있는 마지막 달까지만 갈 수 있다. 예측이 없으면 이번 달까지.
  * @property message 한 번만 보여 줄 안내(스낵바).
  */
 data class CalendarUiState(
@@ -27,6 +27,9 @@ data class CalendarUiState(
  *
  * @property isStart 생리 시작일로 기록된 날. 누르면 지워진다.
  * @property isPeriod 생리 기간(추정 포함)에 드는 날.
+ * @property isPredictedPeriod 생리 예정 기간에 드는 날.
+ * @property isFertile 가임기에 드는 날(배란 예상 기간 포함).
+ * @property isOvulation 배란 예상 기간에 드는 날.
  * @property isSelectable 누를 수 있는 날. 오늘 이후는 누를 수 없다.
  */
 data class CalendarDay(
@@ -35,6 +38,9 @@ data class CalendarDay(
     val isPeriod: Boolean,
     val isToday: Boolean,
     val isSelectable: Boolean,
+    val isPredictedPeriod: Boolean = false,
+    val isFertile: Boolean = false,
+    val isOvulation: Boolean = false,
 )
 
 /** 날짜를 눌렀을 때의 결과 안내. 문구는 화면이 정한다. */

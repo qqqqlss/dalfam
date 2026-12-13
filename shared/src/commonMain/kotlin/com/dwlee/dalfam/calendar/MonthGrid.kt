@@ -23,6 +23,9 @@ fun buildMonthGrid(month: YearMonth, calendar: PeriodCalendar): List<List<Calend
             isPeriod = date in calendar.periodDays,
             isToday = date == calendar.today,
             isSelectable = date <= calendar.today,
+            isPredictedPeriod = date in calendar.predictedPeriodDays,
+            isFertile = date in calendar.fertileDays,
+            isOvulation = date in calendar.ovulationDays,
         )
     }
 

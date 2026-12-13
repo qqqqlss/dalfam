@@ -10,7 +10,7 @@ enum class CyclePhase {
     /** 생리 이후 ~ 배란 전 */
     FOLLICULAR,
 
-    /** 배란 예정일 전후 1일 */
+    /** 배란 예상 기간 */
     OVULATION,
 
     /** 배란 이후 ~ 다음 생리 전 */
@@ -24,7 +24,7 @@ enum class Fertility {
     /** 가임기 */
     HIGH,
 
-    /** 배란 예정일 */
+    /** 배란 예상 기간 */
     PEAK,
 }
 
