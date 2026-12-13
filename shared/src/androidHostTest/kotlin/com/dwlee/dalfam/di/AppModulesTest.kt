@@ -5,6 +5,7 @@ import com.dwlee.dalfam.calendar.CalendarViewModel
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.history.HistoryViewModel
 import com.dwlee.dalfam.home.HomeViewModel
+import com.dwlee.dalfam.qa.QaViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -66,6 +67,7 @@ class AppModulesTest {
         koin.get<HomeViewModel>()
         koin.get<HistoryViewModel>()
         koin.get<CalendarViewModel>()
+        koin.get<QaViewModel>()
 
         koin.close()
     }

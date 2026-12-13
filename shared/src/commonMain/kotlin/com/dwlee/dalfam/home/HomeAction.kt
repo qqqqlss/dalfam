@@ -23,4 +23,7 @@ sealed interface HomeAction {
 
     /** "지난 기록 보기" 버튼. [OpenCalendar]처럼 [HomeScreen]이 가로챈다. ViewModel은 백스택을 모른다. */
     data object OpenHistory : HomeAction
+
+    /** "궁금한 것" 버튼. 여성 건강 상식 Q&A로 간다. [OpenCalendar]처럼 [HomeScreen]이 가로챈다. */
+    data object OpenQa : HomeAction
 }

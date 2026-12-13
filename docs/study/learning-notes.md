@@ -74,6 +74,10 @@
 | 대안 | 기능별 묶음 클래스(`CycleInteractor`) | 클래스가 커지고 의존성이 늘어남 |
 | **선택** | **ViewModel은 항상 UseCase를 거침** | 기준이 단순함. 대신 값을 전달만 하는 UseCase도 생김 |
 
+- **가져올 데이터가 없으면 UseCase도 없다** (2026-12-13, `QaViewModel`): 이 규칙은 "데이터는 UseCase를 거쳐서만 가져온다(Repository를 직접 쓰지 않는다)"는 뜻입니다. 여성 건강 상식 Q&A는 앱에 들어 있는 고정 문구(문자열 리소스)이고, ViewModel이 들고 있는 건 "어떤 질문이 펼쳐졌나"라는 화면 상태뿐입니다. 그래서 `QaViewModel`은 아무것도 주입받지 않습니다.
+  - 질문 목록을 돌려주기만 하는 `GetQaTopicsUseCase`를 만들면 `domain`이 화면 문구 목록을 알게 됩니다. 규칙을 지키려다 계층이 섞이는 셈이라 만들지 않았습니다.
+  - 글을 서버나 DB에서 받게 되면 그때 `ObserveHealthArticlesUseCase` 같은 UseCase를 만들어 주입합니다. "단순 조회도 UseCase를 만든다"는 이때 적용됩니다.
+
 ### 1-4. 비동기 (ADR 0007)
 
 | 구분 | 방식 | 특징 / 고르지 않은 이유 |
@@ -283,6 +287,16 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
   | 백업 규칙, 지원 언어 목록(`locales_config`) | 아직 없음(체크리스트에 있음) |
 
   정리하면 **"화면을 그리는 XML"은 거의 필요 없고, "리소스·설정 XML"은 계속 씁니다.**
+- **펼침·접힘 같은 UI 상태는 어디에 두나 (아코디언, `QaScreen`)**: 세 곳이 가능합니다.
+
+  | 두는 곳 | 회전 | 다른 화면에 갔다 옴 | 앱이 백그라운드에서 죽었다 살아남 | 테스트 |
+  |---|---|---|---|---|
+  | 부품 안 `remember { }` | 사라짐 | 사라짐 | 사라짐 | Compose UI 테스트 필요 |
+  | 부품 안 `rememberSaveable { }` | 남음 | 남음(데코레이터 덕분) | 남음 | Compose UI 테스트 필요 |
+  | **ViewModel `StateFlow` (달팸)** | 남음 | 남음 | 사라짐(`SavedStateHandle`을 쓰면 남음) | 일반 단위 테스트로 됨 |
+
+  달팸은 "화면 상태는 `XxxUiState` 하나"(ADR 0007)에 맞춰 ViewModel에 `expanded: Set<QaTopic>`을 둡니다. 카드(`QaItem`)는 펼침 여부를 기억하지 않고 `expanded`를 받아서 그리기만 합니다(상태 끌어올리기, state hoisting). 덕분에 `QaViewModelTest`가 화면 없이 펼침·접힘을 검사합니다. 펼친 질문 몇 개는 앱이 죽었다 살아날 때 잃어도 괜찮아서 `SavedStateHandle`은 쓰지 않았습니다.
+- **ViewModel은 문구 대신 키를 든다**: `QaTopic` enum만 들고, 질문·답 문구는 화면이 `when`으로 문자열 리소스를 고릅니다(`HomeMessage`와 같은 방식). 질문을 추가하면 `when`이 빠진 곳을 컴파일러가 알려 줍니다.
 
 ### KMP
 
@@ -304,6 +318,7 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 - **Fake 객체**: `FakePeriodRepository`, `InMemoryPeriodRepository`처럼 인터페이스를 메모리로 구현해 씁니다. mock 라이브러리 없이도 됩니다.
 - **`DateProvider`**: "오늘"을 주입받게 해서 테스트에서 날짜를 고정합니다.
 - 코루틴은 `runTest`, Flow는 Turbine으로 검증합니다.
+- **코루틴을 안 쓰는 ViewModel은 더 간단하게 테스트한다**: `QaViewModel`은 `viewModelScope`도 Flow 변환도 없이 `MutableStateFlow`를 바로 바꿉니다. 그래서 `Dispatchers.setMain`·`runTest`·Turbine 없이 `onAction()`을 부르고 `uiState.value`만 확인합니다(`QaViewModelTest`). `HistoryViewModelTest`는 `stateIn(viewModelScope, ...)`을 쓰므로 `setMain`이 필요합니다.
 
 ### 프로젝트 운영
 
@@ -333,6 +348,7 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 |---|---|---|---|
 | ViewModel 이벤트 받기 | `sealed interface XxxAction` + `onAction(action)` 하나 (0007) | ✅ 일치 (2026-11-26 함수 여러 개 → `HomeAction` + `onAction()`) | 처음엔 버튼이 적어 함수로 짰으나, 규칙과 코드가 갈리지 않게 ADR 쪽으로 맞춤. 비교는 [UDF와 ViewModel](#udf와-viewmodel) |
 | DI | Koin + **Compiler Plugin** (0008) | ✅ 일치 (2026-11-23 DSL → Annotations 전환) | DSL을 먼저 익힌 뒤 바꿨음. 플러그인 버그로 Koin 조립 테스트 2개는 `commonTest` 밖에 있음 |
+| ViewModel 주입 | UseCase만 주입받는다 (0006) | `QaViewModel`은 아무것도 주입받지 않음 (2026-12-13) | 가져올 데이터가 없는 화면이라 규칙과 어긋나지 않는다고 판단. 이유는 [1-3](#1-3-usecase를-어떻게-쓰나-adr-0006) |
 
 ---
 
@@ -352,6 +368,8 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 | 2026-11-29 | ViewModel은 보통 몇 개 두는 거야? | [UDF와 ViewModel](#udf와-viewmodel) |
 | 2026-11-29 | "incompatible version (AGP 9.5.1)" 경고, Rabbit으로 옮겨야 해? | [프로젝트 운영](#프로젝트-운영) |
 | 2026-11-29 | Android Studio는 버전업 때마다 새로 설치해야 해? | [프로젝트 운영](#프로젝트-운영) |
+| 2026-12-13 | 고정 글만 보여 주는 Q&A 화면에도 UseCase가 필요해? ViewModel이 아무것도 주입받지 않아도 돼? | [1-3. UseCase를 어떻게 쓰나](#1-3-usecase를-어떻게-쓰나-adr-0006) |
+| 2026-12-13 | 아코디언의 펼침 상태는 `rememberSaveable`과 ViewModel 중 어디에 둬? | [Compose 화면 구조](#compose-화면-구조) |
 
 <!-- 새 질문은 표 맨 아래에 한 줄 추가: | YYYY-MM-DD | 질문 한 줄 | [섹션 이름](#앵커) | -->
 

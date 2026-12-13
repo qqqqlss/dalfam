@@ -12,6 +12,7 @@ import com.dwlee.dalfam.history.HistoryScreen
 import com.dwlee.dalfam.home.HomeScreen
 import com.dwlee.dalfam.navigation.Route
 import com.dwlee.dalfam.navigation.routeSavedStateConfiguration
+import com.dwlee.dalfam.qa.QaScreen
 
 /**
  * Android·iOS 공통 최상위 화면. 화면 이동(Navigation 3)을 여기서 한다.
@@ -47,6 +48,7 @@ fun App() {
                     HomeScreen(
                         onOpenCalendar = { backStack.add(Route.Calendar) },
                         onOpenHistory = { backStack.add(Route.History) },
+                        onOpenQa = { backStack.add(Route.Qa) },
                     )
                 }
                 entry<Route.History> {
@@ -54,6 +56,9 @@ fun App() {
                 }
                 entry<Route.Calendar> {
                     CalendarScreen(onBack = { backStack.removeLastOrNull() })
+                }
+                entry<Route.Qa> {
+                    QaScreen(onBack = { backStack.removeLastOrNull() })
                 }
             },
         )
