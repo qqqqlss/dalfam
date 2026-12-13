@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room3.RoomDatabase
 import com.dwlee.dalfam.data.database.DalfamDatabase
 import com.dwlee.dalfam.data.database.dalfamDatabaseBuilder
+import com.dwlee.dalfam.data.datastore.PREFERENCES_FILE_NAME
+import com.dwlee.dalfam.data.datastore.PreferencesFile
 import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
@@ -25,4 +27,9 @@ class DataPlatformModule {
     @Singleton
     internal fun databaseBuilder(context: Context): RoomDatabase.Builder<DalfamDatabase> =
         dalfamDatabaseBuilder(context)
+
+    /** 앱 전용 내부 저장소(`/data/data/<패키지>/files`). 다른 앱은 읽을 수 없다. */
+    @Singleton
+    internal fun preferencesFile(context: Context): PreferencesFile =
+        PreferencesFile(context.filesDir.resolve(PREFERENCES_FILE_NAME).absolutePath)
 }

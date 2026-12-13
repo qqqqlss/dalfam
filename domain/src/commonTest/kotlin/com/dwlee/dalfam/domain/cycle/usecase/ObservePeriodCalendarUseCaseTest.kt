@@ -1,8 +1,10 @@
 package com.dwlee.dalfam.domain.cycle.usecase
 
 import com.dwlee.dalfam.domain.common.time.DateProvider
+import com.dwlee.dalfam.domain.cycle.FakeCyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.FakePeriodRepository
 import com.dwlee.dalfam.domain.cycle.date
+import com.dwlee.dalfam.domain.cycle.model.CyclePreferences
 import com.dwlee.dalfam.domain.cycle.model.Period
 import com.dwlee.dalfam.domain.cycle.model.PeriodCalendar
 import kotlinx.coroutines.flow.first
@@ -19,7 +21,11 @@ class ObservePeriodCalendarUseCaseTest {
     )
 
     private suspend fun observe(today: String, periods: List<Period> = this.periods): PeriodCalendar =
-        ObservePeriodCalendarUseCase(FakePeriodRepository(periods), DateProvider { date(today) })().first()
+        ObservePeriodCalendarUseCase(
+            FakePeriodRepository(periods),
+            FakeCyclePreferencesRepository(),
+            DateProvider { date(today) },
+        )().first()
 
     @Test
     fun 시작일과_생리_기간을_흘려보낸다() = runTest {
@@ -63,6 +69,25 @@ class ObservePeriodCalendarUseCaseTest {
             calendar.predictedPeriodDays,
         )
         assertEquals(days("2026-03-13", "2026-03-17") + days("2026-04-10", "2026-04-14"), calendar.ovulationDays)
+    }
+
+    @Test
+    fun 기록이_모자랄_때_평소_주기를_바꾸면_예정일이_다시_계산된다() = runTest {
+        // 기록이 하나뿐이라 주기를 계산할 수 없다 → 설정값(없으면 28일)을 쓴다.
+        val preferences = FakeCyclePreferencesRepository()
+        val useCase = ObservePeriodCalendarUseCase(
+            FakePeriodRepository(listOf(Period(startDate = date("2026-02-01")))),
+            preferences,
+            DateProvider { date("2026-02-03") },
+        )
+
+        assertEquals(true, date("2026-03-01") in useCase().first().predictedPeriodDays) // 기본 28일
+
+        preferences.update(CyclePreferences(typicalCycleLength = 35))
+
+        val calendar = useCase().first()
+        assertEquals(false, date("2026-03-01") in calendar.predictedPeriodDays)
+        assertEquals(true, date("2026-03-08") in calendar.predictedPeriodDays) // 2/1 + 35일
     }
 
     @Test

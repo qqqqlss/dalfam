@@ -1,8 +1,10 @@
 package com.dwlee.dalfam.domain.cycle.usecase
 
-import com.dwlee.dalfam.domain.cycle.model.Period
-import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.common.time.DateProvider
+import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
+import com.dwlee.dalfam.domain.cycle.PeriodRepository
+import com.dwlee.dalfam.domain.cycle.model.Period
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -36,6 +38,7 @@ sealed interface RecordPeriodStartResult {
  */
 class RecordPeriodStartUseCase(
     private val repository: PeriodRepository,
+    private val preferencesRepository: CyclePreferencesRepository,
     private val dateProvider: DateProvider,
     private val calculateStats: CalculateCycleStatsUseCase = CalculateCycleStatsUseCase(),
 ) {
@@ -44,7 +47,9 @@ class RecordPeriodStartUseCase(
         if (date > dateProvider.today()) return RecordPeriodStartResult.FutureDate
 
         val periods = repository.getPeriods()
-        val averagePeriodLength = calculateStats(periods).averagePeriodLength
+        // 계속 지켜볼 필요 없이 지금 값 하나만 필요하므로 first()로 한 번 받는다.
+        val preferences = preferencesRepository.observe().first()
+        val averagePeriodLength = calculateStats(periods, preferences).averagePeriodLength
 
         // 같은 날을 또 누른 것은 "겹침"보다 구체적인 안내가 맞으므로 먼저 따로 본다.
         if (periods.any { it.startDate == date }) return RecordPeriodStartResult.AlreadyRecorded

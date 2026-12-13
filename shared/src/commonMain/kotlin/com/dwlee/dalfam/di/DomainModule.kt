@@ -2,15 +2,18 @@ package com.dwlee.dalfam.di
 
 import com.dwlee.dalfam.domain.common.time.DateProvider
 import com.dwlee.dalfam.domain.common.time.SystemDateProvider
+import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.cycle.usecase.CalculateCycleStatsUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.GetCycleStatusUseCase
+import com.dwlee.dalfam.domain.cycle.usecase.ObserveCyclePreferencesUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.ObserveCycleStatusUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.ObservePeriodCalendarUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.ObservePeriodHistoryUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.PredictCycleUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.RecordPeriodStartUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.TogglePeriodStartUseCase
+import com.dwlee.dalfam.domain.cycle.usecase.UpdateCyclePreferencesUseCase
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
@@ -45,9 +48,23 @@ class DomainModule {
     @Factory
     fun observeCycleStatus(
         repository: PeriodRepository,
+        preferencesRepository: CyclePreferencesRepository,
         dateProvider: DateProvider,
         getCycleStatus: GetCycleStatusUseCase,
-    ) = ObserveCycleStatusUseCase(repository = repository, dateProvider = dateProvider, getCycleStatus = getCycleStatus)
+    ) = ObserveCycleStatusUseCase(
+        repository = repository,
+        preferencesRepository = preferencesRepository,
+        dateProvider = dateProvider,
+        getCycleStatus = getCycleStatus,
+    )
+
+    @Factory
+    fun observeCyclePreferences(repository: CyclePreferencesRepository) =
+        ObserveCyclePreferencesUseCase(repository = repository)
+
+    @Factory
+    fun updateCyclePreferences(repository: CyclePreferencesRepository) =
+        UpdateCyclePreferencesUseCase(repository = repository)
 
     @Factory
     fun observePeriodHistory(repository: PeriodRepository) = ObservePeriodHistoryUseCase(repository = repository)
@@ -55,9 +72,15 @@ class DomainModule {
     @Factory
     fun recordPeriodStart(
         repository: PeriodRepository,
+        preferencesRepository: CyclePreferencesRepository,
         dateProvider: DateProvider,
         calculateStats: CalculateCycleStatsUseCase,
-    ) = RecordPeriodStartUseCase(repository = repository, dateProvider = dateProvider, calculateStats = calculateStats)
+    ) = RecordPeriodStartUseCase(
+        repository = repository,
+        preferencesRepository = preferencesRepository,
+        dateProvider = dateProvider,
+        calculateStats = calculateStats,
+    )
 
     @Factory
     fun togglePeriodStart(
@@ -68,7 +91,13 @@ class DomainModule {
     @Factory
     fun observePeriodCalendar(
         repository: PeriodRepository,
+        preferencesRepository: CyclePreferencesRepository,
         dateProvider: DateProvider,
         calculateStats: CalculateCycleStatsUseCase,
-    ) = ObservePeriodCalendarUseCase(repository = repository, dateProvider = dateProvider, calculateStats = calculateStats)
+    ) = ObservePeriodCalendarUseCase(
+        repository = repository,
+        preferencesRepository = preferencesRepository,
+        dateProvider = dateProvider,
+        calculateStats = calculateStats,
+    )
 }

@@ -55,8 +55,25 @@
     <string name="calendar_legend_fertile">Fertile window</string>
     <string name="calendar_prediction_note">Pregnancy is most likely during the fertile window. Dates are estimated from your average cycle.</string>
 
+    <!-- My cycle settings -->
+    <string name="home_open_cycle_settings">My cycle</string>
+    <string name="cycle_settings_title">My cycle</string>
+    <string name="cycle_settings_description">Used to estimate dates until you have enough records. Once your records show a full cycle, the records take priority.</string>
+    <string name="cycle_settings_cycle_label">Usual cycle length</string>
+    <string name="cycle_settings_cycle_help">From the first day of one period to the day before the next</string>
+    <string name="cycle_settings_period_label">Usual period length</string>
+    <string name="cycle_settings_period_help">How many days your period usually lasts</string>
+    <plurals name="cycle_settings_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="cycle_settings_unknown">I\'m not sure</string>
+    <string name="cycle_settings_decrease">One day less</string>
+    <string name="cycle_settings_increase">One day more</string>
+
     <!-- Common -->
     <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
     <string name="home_cycle_day">Cycle day %1$d</string>
     <plurals name="home_days_until_next_period">
         <item quantity="one">%1$d day until your next period</item>

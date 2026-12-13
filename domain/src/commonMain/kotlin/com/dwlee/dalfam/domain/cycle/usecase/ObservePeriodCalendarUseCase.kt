@@ -1,19 +1,20 @@
 package com.dwlee.dalfam.domain.cycle.usecase
 
 import com.dwlee.dalfam.domain.common.time.DateProvider
+import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.cycle.model.CyclePrediction
 import com.dwlee.dalfam.domain.cycle.model.CycleStats
 import com.dwlee.dalfam.domain.cycle.model.Period
 import com.dwlee.dalfam.domain.cycle.model.PeriodCalendar
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
 /**
- * 기록이 바뀔 때마다 달력에 칠할 날짜를 다시 계산해 흘려보낸다.
+ * 기록이나 평소 주기 설정이 바뀔 때마다 달력에 칠할 날짜를 다시 계산해 흘려보낸다.
  *
  * - 기록: 진행 중인 기록(종료일 없음)은 평균 기간만큼 이어진다고 본다.
  *   홈 화면이 "생리 중"을 판단하는 방식([GetCycleStatusUseCase])과 같다.
@@ -25,14 +26,15 @@ import kotlinx.datetime.plus
  */
 class ObservePeriodCalendarUseCase(
     private val repository: PeriodRepository,
+    private val preferencesRepository: CyclePreferencesRepository,
     private val dateProvider: DateProvider,
     private val calculateStats: CalculateCycleStatsUseCase = CalculateCycleStatsUseCase(),
     private val predictCycle: PredictCycleUseCase = PredictCycleUseCase(),
 ) {
     operator fun invoke(): Flow<PeriodCalendar> =
-        repository.observePeriods().map { periods ->
+        combine(repository.observePeriods(), preferencesRepository.observe()) { periods, preferences ->
             val today = dateProvider.today()
-            val stats = calculateStats(periods)
+            val stats = calculateStats(periods, preferences)
             val periodDays = periods.flatMapTo(mutableSetOf()) { period ->
                 val end = period.endDate ?: period.startDate.plusDays(stats.averagePeriodLength - 1)
                 period.startDate..end

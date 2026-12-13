@@ -2,6 +2,7 @@ package com.dwlee.dalfam.home
 
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
+import com.dwlee.dalfam.InMemoryCyclePreferencesRepository
 import com.dwlee.dalfam.InMemoryPeriodRepository
 import com.dwlee.dalfam.domain.cycle.model.CyclePhase
 import com.dwlee.dalfam.domain.common.time.DateProvider
@@ -42,9 +43,11 @@ class HomeViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private val preferences = InMemoryCyclePreferencesRepository()
+
     private fun createViewModel() = HomeViewModel(
-        observeCycleStatus = ObserveCycleStatusUseCase(repository, dateProvider),
-        recordPeriodStart = RecordPeriodStartUseCase(repository, dateProvider),
+        observeCycleStatus = ObserveCycleStatusUseCase(repository, preferences, dateProvider),
+        recordPeriodStart = RecordPeriodStartUseCase(repository, preferences, dateProvider),
     )
 
     @Test

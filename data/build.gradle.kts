@@ -34,6 +34,8 @@ kotlin {
             implementation(project(":domain"))
             implementation(libs.room3.runtime)
             implementation(libs.sqlite.bundled)
+            // 설정값 저장(키-값). Android 전용 SharedPreferences를 대신하는 KMP 지원 라이브러리.
+            implementation(libs.datastore.preferences.core)
             implementation(libs.koin.core)
             implementation(libs.koin.annotations)
         }
