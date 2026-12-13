@@ -20,3 +20,4 @@
 | [0007](0007-coroutines-udf.md) | 비동기는 코루틴, UI 상태는 단방향 데이터 흐름(UDF) | 채택 |
 | [0008](0008-libraries-and-tech-policy.md) | 라이브러리 선택과 최신 기술 도입 기준 | 채택 |
 | [0009](0009-period-reminder-scheduling.md) | 예정일 알림: 시각을 정해 예약하고, 바뀌면 다시 예약 | 채택 |
+| [0010](0010-ai-cycle-status-chat.md) | AI 주기 상태 요약 대화: 요약만 보내고, 하루 횟수를 서버가 센다 | 채택 |
