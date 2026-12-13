@@ -29,4 +29,7 @@ sealed interface HomeAction {
 
     /** 상단 설정 아이콘. "내 주기 설정"으로 간다. [HomeScreen]이 가로챈다. */
     data object OpenCycleSettings : HomeAction
+
+    /** 상단 종 아이콘. "예정일 알림"으로 간다. [HomeScreen]이 가로챈다. */
+    data object OpenReminderSettings : HomeAction
 }

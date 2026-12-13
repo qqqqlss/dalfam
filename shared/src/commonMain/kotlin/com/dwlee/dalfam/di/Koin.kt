@@ -1,6 +1,7 @@
 package com.dwlee.dalfam.di
 
 import com.dwlee.dalfam.data.di.DataModule
+import com.dwlee.dalfam.notification.PeriodReminderSync
 import org.koin.core.annotation.KoinApplication
 import org.koin.core.annotation.Module
 import org.koin.dsl.KoinAppDeclaration
@@ -13,7 +14,7 @@ import org.koin.plugin.module.dsl.startKoin
  * 플랫폼별 모듈(`DataPlatformModule`)은 여기 없다. 공통 코드에서는 플랫폼마다 다른 클래스를
  * 이름으로 부를 수 없어서, 그 모듈에 `@Configuration`을 붙여 자동으로 찾게 했다.
  */
-@Module(includes = [DataModule::class, DomainModule::class, PresentationModule::class])
+@Module(includes = [DataModule::class, DomainModule::class, PresentationModule::class, NotificationModule::class])
 class AppModule
 
 /**
@@ -32,10 +33,14 @@ object DalfamKoinApp
 /**
  * Koin을 시작한다. 앱이 켜질 때 **한 번만** 호출한다.
  *
+ * Koin을 시작한 뒤 예정일 알림 동기화도 켠다. 앱 프로세스가 뜰 때마다(화면을 열 때, 알람·재부팅 리시버가 깨울 때)
+ * 최신 기록으로 다시 예약된다(ADR 0009).
+ *
  * @param appDeclaration 플랫폼별 추가 설정. Android는 여기서 `androidContext(...)`를 넘긴다.
  */
 fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
-    startKoin<DalfamKoinApp> {
+    val koin = startKoin<DalfamKoinApp> {
         appDeclaration()
-    }
+    }.koin
+    koin.get<PeriodReminderSync>().start()
 }

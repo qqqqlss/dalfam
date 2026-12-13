@@ -43,6 +43,10 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
+            // 예정일 알림: NotificationCompat(알림), 알림 권한 요청 창(ActivityResult), Context 주입
+            implementation(libs.androidx.core.ktx)
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.koin.android)
         }
         commonMain.dependencies {
             implementation(project(":domain"))

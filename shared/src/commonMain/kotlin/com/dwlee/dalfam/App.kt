@@ -14,6 +14,7 @@ import com.dwlee.dalfam.home.HomeScreen
 import com.dwlee.dalfam.navigation.Route
 import com.dwlee.dalfam.navigation.routeSavedStateConfiguration
 import com.dwlee.dalfam.qa.QaScreen
+import com.dwlee.dalfam.remindersettings.ReminderSettingsScreen
 
 /**
  * Android·iOS 공통 최상위 화면. 화면 이동(Navigation 3)을 여기서 한다.
@@ -51,6 +52,7 @@ fun App() {
                         onOpenHistory = { backStack.add(Route.History) },
                         onOpenQa = { backStack.add(Route.Qa) },
                         onOpenCycleSettings = { backStack.add(Route.CycleSettings) },
+                        onOpenReminderSettings = { backStack.add(Route.ReminderSettings) },
                     )
                 }
                 entry<Route.History> {
@@ -64,6 +66,9 @@ fun App() {
                 }
                 entry<Route.CycleSettings> {
                     CycleSettingsScreen(onBack = { backStack.removeLastOrNull() })
+                }
+                entry<Route.ReminderSettings> {
+                    ReminderSettingsScreen(onBack = { backStack.removeLastOrNull() })
                 }
             },
         )

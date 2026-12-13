@@ -42,6 +42,8 @@ import dalfam.shared.generated.resources.home_days_late
 import dalfam.shared.generated.resources.home_days_until_next_period
 import dalfam.shared.generated.resources.home_empty
 import dalfam.shared.generated.resources.home_open_cycle_settings
+import dalfam.shared.generated.resources.home_open_reminder_settings
+import dalfam.shared.generated.resources.ic_notifications
 import dalfam.shared.generated.resources.ic_settings
 import dalfam.shared.generated.resources.message_already_ongoing
 import dalfam.shared.generated.resources.message_already_recorded
@@ -69,6 +71,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param onOpenHistory 기록 목록으로 가는 일.
  * @param onOpenQa 여성 건강 상식 Q&A로 가는 일.
  * @param onOpenCycleSettings 내 주기 설정으로 가는 일.
+ * @param onOpenReminderSettings 예정일 알림 설정으로 가는 일.
  */
 @Composable
 fun HomeScreen(
@@ -76,6 +79,7 @@ fun HomeScreen(
     onOpenHistory: () -> Unit,
     onOpenQa: () -> Unit,
     onOpenCycleSettings: () -> Unit,
+    onOpenReminderSettings: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     // 화면이 보일 때만 수집한다(백그라운드로 가면 멈춘다).
@@ -90,6 +94,7 @@ fun HomeScreen(
                 HomeAction.OpenHistory -> onOpenHistory()
                 HomeAction.OpenQa -> onOpenQa()
                 HomeAction.OpenCycleSettings -> onOpenCycleSettings()
+                HomeAction.OpenReminderSettings -> onOpenReminderSettings()
                 else -> viewModel.onAction(action)
             }
         },
@@ -124,6 +129,12 @@ fun HomeContent(
             TopAppBar(
                 title = {},
                 actions = {
+                    IconButton(onClick = { onAction(HomeAction.OpenReminderSettings) }) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_notifications),
+                            contentDescription = stringResource(Res.string.home_open_reminder_settings),
+                        )
+                    }
                     IconButton(onClick = { onAction(HomeAction.OpenCycleSettings) }) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_settings),

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    shared 라이브러리의 매니페스트. 빌드할 때 앱(androidApp) 매니페스트에 합쳐진다.
+    예정일 알림의 리시버를 예약 코드(AlarmReminderScheduler)와 같은 모듈에 두기 위해 여기 선언한다(ADR 0009).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android 13+ 알림 표시. 사용자가 알림을 켤 때 화면에서 요청한다. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 재부팅하면 AlarmManager 예약이 사라지므로 부팅 완료를 받아 다시 예약한다. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application>
+        <!-- 예약한 시각에 AlarmManager가 깨운다. 우리 앱만 보내므로 exported="false". -->
+        <receiver
+            android:name="com.dwlee.dalfam.notification.ReminderAlarmReceiver"
+            android:exported="false" />
+
+        <!--
+            알람을 다시 예약해야 하는 시스템 이벤트. 시스템이 보내는 방송은 exported="false"여도 받는다.
+            TIME_SET·TIMEZONE_CHANGED: 알람은 UTC 기준 시각으로 저장되므로 시간대가 바뀌면 "오전 9시"가 어긋난다.
+        -->
+        <receiver
+            android:name="com.dwlee.dalfam.notification.ReminderRescheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>
