@@ -39,11 +39,14 @@ class CalendarViewModel(
         combine(observePeriodCalendar(), selectedMonth, message) { calendar, selected, message ->
             val currentMonth = calendar.today.yearMonth
             val month = selected ?: currentMonth
+            // 미래 달은 예정일을 보러 가는 곳이다. 볼 예측이 남아 있는 달까지만 넘길 수 있다.
+            val lastMonth = calendar.predictedPeriodDays.maxOrNull()?.yearMonth?.let { maxOf(it, currentMonth) }
+                ?: currentMonth
             CalendarUiState(
                 isLoading = false,
                 month = month,
                 weeks = buildMonthGrid(month, calendar),
-                canGoToNextMonth = month < currentMonth,
+                canGoToNextMonth = month < lastMonth,
                 message = message,
             )
         }.stateIn(

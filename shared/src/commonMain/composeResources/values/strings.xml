@@ -48,6 +48,12 @@
         <item>F</item>
         <item>S</item>
     </string-array>
+    <string name="calendar_legend_start">Start day</string>
+    <string name="calendar_legend_period">Period</string>
+    <string name="calendar_legend_predicted_period">Expected period</string>
+    <string name="calendar_legend_ovulation">Likely ovulation</string>
+    <string name="calendar_legend_fertile">Fertile window</string>
+    <string name="calendar_prediction_note">Pregnancy is most likely during the fertile window. Dates are estimated from your average cycle.</string>
 
     <!-- Common -->
     <string name="action_back">Back</string>
@@ -70,6 +76,7 @@
     <!-- Home messages (snackbar) -->
     <string name="message_period_started">Period start saved</string>
     <string name="message_period_removed">Record removed</string>
+    <string name="message_already_recorded">You already logged today</string>
     <string name="message_already_ongoing">A period is already in progress</string>
     <string name="message_overlaps">This overlaps another record</string>
     <string name="message_future_date">You cannot record a future date</string>

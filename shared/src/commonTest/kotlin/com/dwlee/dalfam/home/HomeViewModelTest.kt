@@ -90,7 +90,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun 오늘_기록을_두_번_누르면_기록은_하나고_안내만_뜬다() = runTest {
+    fun 오늘_기록을_두_번_누르면_기록은_하나고_이미_기록했다고_안내한다() = runTest {
         val viewModel = createViewModel()
         viewModel.uiState.test {
             viewModel.onAction(HomeAction.RecordToday)
@@ -100,7 +100,7 @@ class HomeViewModelTest {
 
             viewModel.onAction(HomeAction.RecordToday)
 
-            awaitUntil { it.message != null && it.message != HomeMessage.PERIOD_STARTED }
+            awaitUntil { it.message == HomeMessage.ALREADY_RECORDED }
             assertEquals(1, repository.getPeriods().size)
         }
     }

@@ -45,4 +45,19 @@ class MonthGridTest {
         assertEquals(CalendarDay(today, isStart = false, isPeriod = false, isToday = true, isSelectable = true), days[12])
         assertEquals(false, days[13]?.isSelectable)
     }
+
+    @Test
+    fun 예정_기간_가임기_배란일을_표시한다() {
+        val calendar = emptyCalendar.copy(
+            predictedPeriodDays = setOf(LocalDate(2026, 12, 30)),
+            fertileDays = setOf(LocalDate(2026, 12, 15), LocalDate(2026, 12, 16)),
+            ovulationDays = setOf(LocalDate(2026, 12, 16)),
+        )
+        val days = buildMonthGrid(YearMonth(2026, 12), calendar).flatten().filterNotNull().associateBy { it.date.day }
+
+        assertTrue(days.getValue(30).isPredictedPeriod)
+        assertTrue(days.getValue(15).isFertile)
+        assertEquals(false, days.getValue(15).isOvulation)
+        assertTrue(days.getValue(16).isFertile && days.getValue(16).isOvulation)
+    }
 }
