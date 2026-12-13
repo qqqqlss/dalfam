@@ -40,6 +40,9 @@ class TogglePeriodStartUseCase(
 
         return when (recordPeriodStart(date)) {
             is RecordPeriodStartResult.Success -> TogglePeriodStartResult.Added
+            // 같은 날짜는 위에서 지우므로 보통 오지 않는다. 빠르게 두 번 눌러 다른 요청이 먼저
+            // 같은 날을 기록한 경우에만 온다. 결과적으로 그 날은 기록돼 있으니 Added로 본다.
+            RecordPeriodStartResult.AlreadyRecorded -> TogglePeriodStartResult.Added
             RecordPeriodStartResult.FutureDate -> TogglePeriodStartResult.FutureDate
             RecordPeriodStartResult.AlreadyOngoing -> TogglePeriodStartResult.AlreadyOngoing
             RecordPeriodStartResult.Overlaps -> TogglePeriodStartResult.Overlaps

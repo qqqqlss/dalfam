@@ -49,6 +49,15 @@ class RecordPeriodUseCaseTest {
     }
 
     @Test
+    fun 같은_날을_두_번_기록하면_이미_기록했다고_알린다() = runTest {
+        val repo = FakePeriodRepository()
+        startUseCase(repo)()
+
+        assertEquals(RecordPeriodStartResult.AlreadyRecorded, startUseCase(repo)())
+        assertEquals(1, repo.periods.size)
+    }
+
+    @Test
     fun 기존_기간과_겹치면_막는다() = runTest {
         val repo = FakePeriodRepository(listOf(Period(startDate = date("2026-01-04"), endDate = date("2026-01-08"))))
         assertEquals(RecordPeriodStartResult.Overlaps, startUseCase(repo)(date("2026-01-06")))

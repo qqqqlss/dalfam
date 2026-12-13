@@ -95,6 +95,31 @@ class CalendarViewModelTest {
     }
 
     @Test
+    fun 예측이_있으면_예정일이_든_달까지_넘겨_볼_수_있다() = runTest {
+        // 3월 1일 시작, 기본값(주기 28일·기간 5일)으로 예정일은 3/29, 4/26, 5/24.
+        val repository = InMemoryPeriodRepository(listOf(Period(id = 1, startDate = LocalDate(2026, 3, 1))))
+        val viewModel = createViewModel(repository)
+
+        viewModel.uiState.test {
+            val march = awaitUntil { !it.isLoading }
+            assertTrue(march.canGoToNextMonth)
+            assertTrue(march.day(LocalDate(2026, 3, 29)).isPredictedPeriod)
+
+            viewModel.onAction(CalendarAction.NextMonth)
+            awaitUntil { it.month == YearMonth(2026, 4) }
+            viewModel.onAction(CalendarAction.NextMonth)
+            val may = awaitUntil { it.month == YearMonth(2026, 5) }
+            assertTrue(may.day(LocalDate(2026, 5, 28)).isPredictedPeriod)
+            assertFalse(may.day(LocalDate(2026, 5, 28)).isSelectable)
+
+            // 마지막 예정 기간(5/24~28)이 든 5월에서 멈춘다.
+            assertFalse(may.canGoToNextMonth)
+            viewModel.onAction(CalendarAction.NextMonth)
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun 다른_기록과_겹치는_날을_누르면_안내만_뜬다() = runTest {
         val repository = InMemoryPeriodRepository(
             listOf(Period(id = 1, startDate = LocalDate(2026, 2, 1), endDate = LocalDate(2026, 2, 5))),

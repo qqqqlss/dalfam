@@ -49,6 +49,12 @@
         <item>금</item>
         <item>토</item>
     </string-array>
+    <string name="calendar_legend_start">시작일</string>
+    <string name="calendar_legend_period">생리 기간</string>
+    <string name="calendar_legend_predicted_period">생리 예정</string>
+    <string name="calendar_legend_ovulation">배란 예상</string>
+    <string name="calendar_legend_fertile">가임기</string>
+    <string name="calendar_prediction_note">가임기는 임신 가능성이 높은 때예요. 평균 주기로 계산한 예상이에요.</string>
 
     <!--
         여성 건강 상식 Q&A.
@@ -90,6 +96,7 @@
     <!-- 홈 안내 (스낵바) -->
     <string name="message_period_started">시작일을 기록했어요</string>
     <string name="message_period_removed">기록을 지웠어요</string>
+    <string name="message_already_recorded">오늘은 이미 기록했어요</string>
     <string name="message_already_ongoing">이미 진행 중인 기록이 있어요</string>
     <string name="message_overlaps">다른 기록과 기간이 겹쳐요</string>
     <string name="message_future_date">미래 날짜는 기록할 수 없어요</string>

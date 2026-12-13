@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 /**
  * 기본 28일 주기, 1/1 시작 기준:
- * - 다음 예정일 1/29, 배란 예정일 1/15, 가임기 1/10 ~ 1/16
+ * - 다음 예정일 1/29, 배란 예상 기간 1/13 ~ 1/17, 가임기 1/8 ~ 1/18
  */
 class GetCycleStatusUseCaseTest {
     private val getStatus = GetCycleStatusUseCase()
@@ -28,8 +28,8 @@ class GetCycleStatusUseCaseTest {
         val prediction = getStatus(periods, date("2026-01-01"))!!.prediction
 
         assertEquals(date("2026-01-29"), prediction.nextPeriodStart)
-        assertEquals(date("2026-01-15"), prediction.ovulationDate)
-        assertEquals(date("2026-01-10")..date("2026-01-16"), prediction.fertileWindow)
+        assertEquals(date("2026-01-13")..date("2026-01-17"), prediction.ovulationWindow)
+        assertEquals(date("2026-01-08")..date("2026-01-18"), prediction.fertileWindow)
     }
 
     @Test
@@ -40,7 +40,7 @@ class GetCycleStatusUseCaseTest {
         assertEquals(CyclePhase.MENSTRUAL, status.phase)
         assertEquals(Fertility.LOW, status.fertility)
         assertEquals(26, status.daysUntilNextPeriod)
-        assertEquals(7, status.daysUntilFertileWindow)
+        assertEquals(5, status.daysUntilFertileWindow)
     }
 
     @Test
@@ -53,7 +53,7 @@ class GetCycleStatusUseCaseTest {
 
     @Test
     fun 난포기_가임기_시작() {
-        val status = getStatus(periods, date("2026-01-10"))!!
+        val status = getStatus(periods, date("2026-01-08"))!!
 
         assertEquals(CyclePhase.FOLLICULAR, status.phase)
         assertEquals(Fertility.HIGH, status.fertility)
@@ -61,7 +61,7 @@ class GetCycleStatusUseCaseTest {
     }
 
     @Test
-    fun 배란_예정일() {
+    fun 배란_예상_기간() {
         val status = getStatus(periods, date("2026-01-15"))!!
 
         assertEquals(CyclePhase.OVULATION, status.phase)
@@ -69,10 +69,14 @@ class GetCycleStatusUseCaseTest {
     }
 
     @Test
-    fun 배란기는_예정일_전후_1일() {
-        assertEquals(CyclePhase.OVULATION, getStatus(periods, date("2026-01-14"))!!.phase)
-        assertEquals(CyclePhase.OVULATION, getStatus(periods, date("2026-01-16"))!!.phase)
-        assertEquals(CyclePhase.LUTEAL, getStatus(periods, date("2026-01-17"))!!.phase)
+    fun 배란기는_예정일_16일_전부터_12일_전까지() {
+        assertEquals(CyclePhase.FOLLICULAR, getStatus(periods, date("2026-01-12"))!!.phase)
+        assertEquals(CyclePhase.OVULATION, getStatus(periods, date("2026-01-13"))!!.phase)
+        assertEquals(CyclePhase.OVULATION, getStatus(periods, date("2026-01-17"))!!.phase)
+        assertEquals(CyclePhase.LUTEAL, getStatus(periods, date("2026-01-18"))!!.phase)
+        // 배란기가 끝나도 하루는 가임기다(난자가 살아 있을 수 있다).
+        assertEquals(Fertility.HIGH, getStatus(periods, date("2026-01-18"))!!.fertility)
+        assertEquals(Fertility.LOW, getStatus(periods, date("2026-01-19"))!!.fertility)
     }
 
     @Test

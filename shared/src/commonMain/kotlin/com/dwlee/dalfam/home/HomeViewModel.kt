@@ -72,6 +72,7 @@ class HomeViewModel(
         viewModelScope.launch {
             message.value = when (recordPeriodStart()) {
                 is RecordPeriodStartResult.Success -> HomeMessage.PERIOD_STARTED
+                RecordPeriodStartResult.AlreadyRecorded -> HomeMessage.ALREADY_RECORDED
                 RecordPeriodStartResult.AlreadyOngoing -> HomeMessage.ALREADY_ONGOING
                 RecordPeriodStartResult.Overlaps -> HomeMessage.OVERLAPS
                 RecordPeriodStartResult.FutureDate -> HomeMessage.FUTURE_DATE

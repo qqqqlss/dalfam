@@ -9,7 +9,6 @@ import com.dwlee.dalfam.domain.cycle.model.Fertility
 import com.dwlee.dalfam.domain.cycle.model.Period
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
-import kotlin.math.abs
 
 /**
  * 기록과 오늘 날짜로 "오늘의 상태"를 계산한다. 순수 함수라 UI·DB 없이 테스트할 수 있다.
@@ -55,18 +54,17 @@ class GetCycleStatusUseCase(
         val isMenstrual = current.endDate
             ?.let { today <= it }
             ?: (current.startDate.daysUntil(today) < stats.averagePeriodLength)
-        val daysFromOvulation = prediction.ovulationDate.daysUntil(today)
 
         return when {
             isMenstrual -> CyclePhase.MENSTRUAL
-            abs(daysFromOvulation) <= OVULATION_PHASE_RANGE -> CyclePhase.OVULATION
-            daysFromOvulation < 0 -> CyclePhase.FOLLICULAR
+            today in prediction.ovulationWindow -> CyclePhase.OVULATION
+            today < prediction.ovulationWindow.start -> CyclePhase.FOLLICULAR
             else -> CyclePhase.LUTEAL
         }
     }
 
     private fun fertilityOf(today: LocalDate, prediction: CyclePrediction): Fertility = when {
-        today == prediction.ovulationDate -> Fertility.PEAK
+        today in prediction.ovulationWindow -> Fertility.PEAK
         today in prediction.fertileWindow -> Fertility.HIGH
         else -> Fertility.LOW
     }
@@ -80,7 +78,6 @@ class GetCycleStatusUseCase(
     }
 
     companion object {
-        const val OVULATION_PHASE_RANGE = 1
         const val MIN_SAMPLES_FOR_ALERT = 2
         const val SHORT_CYCLE_THRESHOLD = 21
         const val LONG_CYCLE_THRESHOLD = 35

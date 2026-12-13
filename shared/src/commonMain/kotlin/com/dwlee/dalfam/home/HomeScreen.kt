@@ -38,6 +38,7 @@ import dalfam.shared.generated.resources.home_days_late
 import dalfam.shared.generated.resources.home_days_until_next_period
 import dalfam.shared.generated.resources.home_empty
 import dalfam.shared.generated.resources.message_already_ongoing
+import dalfam.shared.generated.resources.message_already_recorded
 import dalfam.shared.generated.resources.message_future_date
 import dalfam.shared.generated.resources.message_overlaps
 import dalfam.shared.generated.resources.message_period_started
@@ -175,6 +176,7 @@ private fun CyclePhase.labelRes(): StringResource = when (this) {
 
 private fun HomeMessage.textRes(): StringResource = when (this) {
     HomeMessage.PERIOD_STARTED -> Res.string.message_period_started
+    HomeMessage.ALREADY_RECORDED -> Res.string.message_already_recorded
     HomeMessage.ALREADY_ONGOING -> Res.string.message_already_ongoing
     HomeMessage.OVERLAPS -> Res.string.message_overlaps
     HomeMessage.FUTURE_DATE -> Res.string.message_future_date

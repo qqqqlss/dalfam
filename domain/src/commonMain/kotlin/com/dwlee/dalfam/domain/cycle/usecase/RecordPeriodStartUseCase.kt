@@ -15,6 +15,9 @@ sealed interface RecordPeriodStartResult {
     /** 미래 날짜는 기록할 수 없다. */
     data object FutureDate : RecordPeriodStartResult
 
+    /** 그 날짜를 시작일로 이미 기록했다 (예: 홈에서 "오늘 기록"을 두 번 누름). */
+    data object AlreadyRecorded : RecordPeriodStartResult
+
     /** 진행 중인 생리가 이미 있다 (시작한 지 얼마 안 됨). */
     data object AlreadyOngoing : RecordPeriodStartResult
 
@@ -43,7 +46,9 @@ class RecordPeriodStartUseCase(
         val periods = repository.getPeriods()
         val averagePeriodLength = calculateStats(periods).averagePeriodLength
 
-        if (periods.any { it.startDate == date || it.endDate?.let { end -> date in it.startDate..end } == true }) {
+        // 같은 날을 또 누른 것은 "겹침"보다 구체적인 안내가 맞으므로 먼저 따로 본다.
+        if (periods.any { it.startDate == date }) return RecordPeriodStartResult.AlreadyRecorded
+        if (periods.any { it.endDate?.let { end -> date in it.startDate..end } == true }) {
             return RecordPeriodStartResult.Overlaps
         }
 
