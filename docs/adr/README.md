@@ -13,7 +13,7 @@
 |---|---|---|
 | [0001](0001-kotlin-multiplatform.md) | Kotlin Multiplatform + Compose Multiplatform, Android 우선 | 채택 |
 | [0002](0002-local-only-health-data.md) | 생리 기록은 기기 로컬에만 저장 | 채택 |
-| [0003](0003-monorepo-shared-dto.md) | 모노레포와 공유 DTO | 채택 |
+| [0003](0003-monorepo-shared-dto.md) | 모노레포와 공유 DTO | 채택 (공유 DTO는 0011로 대체) |
 | [0004](0004-public-repo-secrets.md) | public 저장소 운영과 비밀값 관리 | 채택 |
 | [0005](0005-git-flow.md) | 브랜치 전략: Git Flow | 채택 |
 | [0006](0006-clean-architecture-modules.md) | 클린 아키텍처: 계층별 Gradle 모듈과 UseCase | 채택 |
@@ -21,3 +21,4 @@
 | [0008](0008-libraries-and-tech-policy.md) | 라이브러리 선택과 최신 기술 도입 기준 | 채택 |
 | [0009](0009-period-reminder-scheduling.md) | 예정일 알림: 시각을 정해 예약하고, 바뀌면 다시 예약 | 채택 |
 | [0010](0010-ai-cycle-status-chat.md) | AI 주기 상태 요약 대화: 요약만 보내고, 하루 횟수를 서버가 센다 | 채택 |
+| [0011](0011-server-spring-boot-setup.md) | 서버 구성: 일반적인 Spring Boot 프로젝트로 따로 둔다 | 채택 |
