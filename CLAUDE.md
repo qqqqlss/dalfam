@@ -15,7 +15,7 @@
 | `domain/` | 도메인 모델, Repository 인터페이스, UseCase. 순수 Kotlin |
 | `data/` | Room·DataStore·Ktor, Repository 구현, 모델 변환 |
 | `build-logic/` | (예정) 모듈 공통 빌드 설정(Convention Plugin) |
-| `server/` | (예정) Kotlin + Spring Boot. 루트와 별개인 독립 Gradle 빌드(ADR 0011) |
+| `server/` | Kotlin + Spring Boot. 루트와 별개인 독립 Gradle 빌드(ADR 0011). 규칙은 `server/CLAUDE.md` |
 
 의존 방향: `androidApp → shared → domain`, `shared → data → domain`. `domain`은 아무것도 의존하지 않는다.
 `server/`는 앱 모듈과 코드를 공유하지 않는다. 아래 "공통 코드"·"아키텍처" 규칙은 앱에만 적용하고, 서버 규칙은 `server/CLAUDE.md`에 둔다.
@@ -63,6 +63,7 @@
 ./gradlew :androidApp:assembleDebug        # Android 디버그 빌드
 ./gradlew :domain:jvmTest :data:jvmTest    # 도메인·DB 테스트(JVM)
 ./gradlew :shared:testAndroidHostTest      # shared 테스트(JVM 호스트)
+cd server; ./gradlew test                  # 서버 테스트(독립 빌드, server/CLAUDE.md)
 ```
 
 CI(`.github/workflows/ci.yml`)는 위 명령에 더해 macOS에서 iOS 시뮬레이터 테스트와 `Shared` 프레임워크 빌드를 돌린다. iOS 코드는 로컬에서 확인할 수 없으므로 CI 결과로 확인한다.

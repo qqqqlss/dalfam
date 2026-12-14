@@ -1,0 +1,15 @@
+# 비밀값은 여기에 쓰지 않는다. 로컬 전용 값은 커밋하지 않는 application-local.yml에 둔다(ADR 0011).
+spring:
+  application:
+    name: dalfam-server
+  threads:
+    virtual:
+      # 요청마다 가상 스레드를 쓴다. AI 답을 기다리는 동안 OS 스레드를 붙잡지 않는다.
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 상태 확인(/actuator/health)만 밖에 연다.
+        include: health

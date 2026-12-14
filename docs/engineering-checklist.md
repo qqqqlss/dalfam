@@ -71,8 +71,11 @@
 | 항목 | 내용 | 결과물 |
 |---|---|---|
 | [ ] 서버 동기화 결정 | 동의 절차, 암호화, 보관·파기 정책 | ADR (0002 대체) |
-| [ ] `server/` 프로젝트 | 독립 Gradle 빌드, Spring Boot 4.2 + MVC + 가상 스레드, Jackson | ADR 0011 + 코드 |
+| [ ] `server/` 프로젝트 | 독립 Gradle 빌드, Spring Boot 4.2 + MVC + 가상 스레드, Jackson. 골격·상태 확인 완료(2026-12-14), 다음은 `/ai/chat` | ADR 0011 + 코드 |
 | [x] DTO 공유 여부 | 공유하지 않고 앱(`data`)·서버가 각자 정의, JSON 예시 테스트로 검사 | ADR 0011 |
-| [ ] 서버 CI | Ubuntu에서 `cd server; ./gradlew test` | `.github/workflows/` |
+| [x] 서버 CI | Ubuntu에서 `cd server; ./gradlew test` (Java 21) | `.github/workflows/ci.yml` |
+| [x] 서버 규칙 문서 | 패키지, DTO, 민감정보, 명령 | `server/CLAUDE.md` |
+| [ ] AI 모델 결정 | 실제 Claude 연결 단계에서 가짜 스냅샷 평가 세트(10~20개)로 Haiku 5.5(effort low)·Sonnet 5.5·Opus 5.5를 비교. 안전 규칙(진단 안 함, "안전한 날" 금지, 경고 신호 시 진료 권유, 범위 밖 거절)을 통과하는 가장 싼 모델. 첫 글자까지 시간·전체 시간도 함께 잰다 | ADR (0010의 모델 부분 대체) |
+| [ ] AI 비용 안전장치 | 서버 전체 하루 예산 차단기, IP별 요청 제한, 제공사 콘솔 월 한도·알림, 자동 분석을 "기록이 바뀔 때만"으로 바꿀지 | ADR |
 | [ ] 서버 비밀값 | DB 비밀번호·AWS 키는 `application-local.yml`과 환경변수로 | `server/CLAUDE.md` |
 | [ ] 인프라 | AWS 서울 리전(ap-northeast-2) | ADR |
