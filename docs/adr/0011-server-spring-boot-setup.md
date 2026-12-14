@@ -19,7 +19,7 @@ ADR 0010으로 `/ai/chat` 서버가 처음 필요해졌다. ADR 0003은 서버�
   버전 카탈로그(`server/gradle/libs.versions.toml`)가 있다. 루트 빌드는 `server`를 포함하지 않는다.
 - `server/` 폴더를 앱과 다른 창으로 따로 연다(Android Studio의 File → Open). 특정 IDE에 기대지 않도록 실행과
   테스트는 터미널의 `cd server; ./gradlew bootRun`, `./gradlew test`를 기준으로 한다.
-- Spring Boot 4.2.0, Kotlin(JVM), JDK 25(CI와 같다). 라이브러리 버전은 Spring Boot BOM을 따르고
+- Spring Boot 4.2.0, Kotlin(JVM), Java toolchain 21(LTS). 라이브러리 버전은 Spring Boot BOM을 따르고
   (`io.spring.dependency-management`), BOM에 없는 것과 플러그인만 서버 카탈로그에 적는다.
 
 **웹: Spring MVC + 가상 스레드**
@@ -72,6 +72,9 @@ ADR 0010으로 `/ai/chat` 서버가 처음 필요해졌다. ADR 0003은 서버�
 - 서버도 kotlinx-serialization — 0003의 원래 계획이지만, Spring 자료와 기능(Actuator 등)은 Jackson이 기본이다.
 
 ## 결과
+
+- 2026-12-14 수정: 처음에는 JDK 25로 적었으나, 골격을 만들며 Java toolchain 21로 바꿨다. 이 PC의 `JAVA_HOME`이
+  JDK 21이라 터미널 `./gradlew`가 바로 돌고, Spring Initializr 기본값과도 같다. 가상 스레드는 21부터 정식이다.
 
 - 서버의 Kotlin 버전은 앱과 따로 관리한다. 한쪽을 올릴 때 다른 쪽도 확인한다.
 - 0003은 "모노레포"는 그대로, "공유 DTO"만 이 ADR로 대체한다. `CLAUDE.md`의 DTO 규칙도 바꾼다.
