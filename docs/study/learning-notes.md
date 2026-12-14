@@ -562,7 +562,12 @@ DTO는 앱과 서버가 주고받는 JSON의 모양입니다(예: `ChatRequest`)
 
 **서버 코드는 어떤 IDE로?**
 
-- **Android Studio**: IntelliJ IDEA를 바탕으로 만든 IDE라 Android가 아닌 Kotlin·Gradle 프로젝트도 열 수 있습니다. `server/`를 File → Open으로 따로 열면 Kotlin 편집, 자동 완성, 테스트 실행이 됩니다. Spring 전용 기능(빈 사이 이동, `application.yml` 자동 완성 등)은 없습니다.
+- **Android Studio**: IntelliJ IDEA(무료 판)에 Android 기능을 더한 IDE라 Android가 아닌 Kotlin·Gradle 프로젝트도 열 수 있습니다. `server/`를 File → Open으로 따로 열면 Kotlin 편집, 자동 완성, 테스트 실행이 됩니다. Spring 전용 기능(빈 사이 이동, `application.yml` 자동 완성 등)은 없습니다.
+    - **왜 되나**: IDE가 하는 일은 Kotlin 파일 편집과 Gradle 실행입니다. 서버는 Android가 아니라 PC의 JVM에서 도는 평범한 Kotlin 프로그램(`fun main`)이라 에뮬레이터도, Android 플러그인도 필요 없습니다.
+    - **이미 해 본 것과 같다**: `:domain:jvmTest`도 에뮬레이터 없이 PC의 JVM에서 돕니다. 서버는 그런 JVM 프로그램이 끝나지 않고 8080 포트에서 요청을 계속 기다리는 것입니다.
+    - **실행하면**: `fun main` 옆 ▶ 또는 `./gradlew bootRun` → Run 창에 `Tomcat started on port 8080` → 브라우저에서 `http://localhost:8080/...`으로 확인합니다. 멈추려면 ■(빨간 네모)를 누릅니다.
+    - **앱에서 부를 때**: 에뮬레이터 안의 `localhost`는 에뮬레이터 자신입니다. PC에서 도는 서버는 `http://10.0.2.2:8080`으로 부릅니다.
+    - 앱 프로젝트와 서버 프로젝트는 창 두 개로 따로 엽니다. 서버 창에서는 앱 쪽 Gradle 동기화가 돌지 않습니다.
 - **VS Code**: Kotlin 지원이 JetBrains IDE보다 약합니다. Android Studio에서 막힐 때의 대안입니다.
 - **IntelliJ IDEA**: 실무 백엔드 개발자가 가장 많이 씁니다. 기본 기능은 무료 판으로도 쓸 수 있고, Spring 전용 도구는 유료(Ultimate)입니다. 정확한 무료 범위는 JetBrains 안내를 확인합니다.
 - 어느 IDE든 실행·테스트는 터미널의 `./gradlew bootRun`, `./gradlew test`가 기준입니다. IDE는 편집을 돕는 도구일 뿐이라, 서버를 독립 빌드로 두면 IDE를 바꿔도 프로젝트는 그대로입니다.
@@ -604,7 +609,7 @@ DTO는 앱과 서버가 주고받는 JSON의 모양입니다(예: `ChatRequest`)
 | 2026-12-14 | 서버 웹 스택(MVC vs WebFlux), DTO 위치, Gradle 구성을 더 설명해 줘 | [서버 (Spring Boot)](#서버-spring-boot) |
 | 2026-12-14 | 프로젝트가 커질수록 DTO는 따로 둬? 서버를 공부하기에는 뭐가 나아? | [서버 (Spring Boot)](#서버-spring-boot) (DTO: 공유할까, 따로 둘까) |
 | 2026-12-14 | 서버에 대해 조금 더 설명해 줘 (요청 흐름, Spring 구조, SSE, 한도) | [서버 (Spring Boot)](#서버-spring-boot) |
-| 2026-12-14 | IntelliJ는 유료라던데, 서버도 Android Studio나 VS Code로 할 수 있어? | [서버 (Spring Boot)](#서버-spring-boot) (서버 코드는 어떤 IDE로?) |
+| 2026-12-14 | IntelliJ는 유료라던데, 서버도 Android Studio나 VS Code로 할 수 있어? Android Studio에서 서버 작업이 된다는 게 이해가 안 가 | [서버 (Spring Boot)](#서버-spring-boot) (서버 코드는 어떤 IDE로?) |
 
 <!-- 새 질문은 표 맨 아래에 한 줄 추가: | YYYY-MM-DD | 질문 한 줄 | [섹션 이름](#앵커) | -->
 
