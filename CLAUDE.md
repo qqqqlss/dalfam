@@ -15,9 +15,10 @@
 | `domain/` | 도메인 모델, Repository 인터페이스, UseCase. 순수 Kotlin |
 | `data/` | Room·DataStore·Ktor, Repository 구현, 모델 변환 |
 | `build-logic/` | (예정) 모듈 공통 빌드 설정(Convention Plugin) |
-| `server/` | (예정) Kotlin + Spring Boot |
+| `server/` | (예정) Kotlin + Spring Boot. 루트와 별개인 독립 Gradle 빌드(ADR 0011) |
 
 의존 방향: `androidApp → shared → domain`, `shared → data → domain`. `domain`은 아무것도 의존하지 않는다.
+`server/`는 앱 모듈과 코드를 공유하지 않는다. 아래 "공통 코드"·"아키텍처" 규칙은 앱에만 적용하고, 서버 규칙은 `server/CLAUDE.md`에 둔다.
 
 ## 반드시 지킬 것
 
@@ -25,7 +26,7 @@
 - `commonMain`은 순수 Kotlin만 쓴다. `java.*`, `android.*` import 금지 — iOS에서 컴파일되지 않고, 순수 Kotlin 학습이 목적이다.
 - 날짜·시간은 `kotlinx-datetime`만 쓴다(`java.time` 금지). 생리일은 시각이 아닌 날짜이므로 `LocalDate`를 기본으로 한다.
 - 플랫폼 기능이 필요하면 `expect`/`actual` 또는 인터페이스 + Koin 주입으로 분리한다.
-- 서버와 주고받을 DTO는 `shared`에 `@Serializable`로 둔다. DTO와 DB 엔티티·도메인 모델은 섞지 않는다.
+- 서버와 주고받을 DTO는 앱의 `data`에 `@Serializable`로 두고, 서버는 자기 DTO를 따로 둔다(ADR 0011). 필드는 추가만 하고 이름 바꾸기·삭제는 하지 않는다. DTO와 DB 엔티티·도메인 모델은 섞지 않는다.
 
 ### 아키텍처 (ADR 0006)
 - `domain`은 `kotlinx-coroutines-core`, `kotlinx-datetime` 외의 라이브러리에 의존하지 않는다. Room·Compose·Koin·Ktor 금지.

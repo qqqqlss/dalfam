@@ -71,7 +71,8 @@
 | 항목 | 내용 | 결과물 |
 |---|---|---|
 | [ ] 서버 동기화 결정 | 동의 절차, 암호화, 보관·파기 정책 | ADR (0002 대체) |
-| [ ] `server/` 모듈 | Spring Boot + kotlinx-serialization | 모듈 |
-| [ ] DTO 모듈 분리 여부 | `shared`의 UI 의존성과 DTO 분리 | ADR (0003 후속) |
+| [ ] `server/` 프로젝트 | 독립 Gradle 빌드, Spring Boot 4.2 + MVC + 가상 스레드, Jackson | ADR 0011 + 코드 |
+| [x] DTO 공유 여부 | 공유하지 않고 앱(`data`)·서버가 각자 정의, JSON 예시 테스트로 검사 | ADR 0011 |
+| [ ] 서버 CI | Ubuntu에서 `cd server; ./gradlew test` | `.github/workflows/` |
 | [ ] 서버 비밀값 | DB 비밀번호·AWS 키는 `application-local.yml`과 환경변수로 | `server/CLAUDE.md` |
 | [ ] 인프라 | AWS 서울 리전(ap-northeast-2) | ADR |

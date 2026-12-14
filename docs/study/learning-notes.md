@@ -26,7 +26,7 @@
    - [1-7. 협업과 운영](#1-7-협업과-운영-adr-0003-0004-0005)
 2. [개념 정리](#2-개념-정리)
    - [아키텍처](#아키텍처) · [코루틴](#코루틴) · [UDF와 ViewModel](#udf와-viewmodel) · [Koin (DSL)](#koin-dsl) · [Koin Annotations](#koin-annotations-compiler-plugin) · [Navigation 3](#navigation-3) · [Compose 화면 구조](#compose-화면-구조)
-   - [주기 예측과 피임](#주기-예측과-피임) · [KMP](#kmp) · [Room 3](#room-3) · [DataStore](#datastore) · [예정일 알림](#예정일-알림) · [테스트](#테스트) · [프로젝트 운영](#프로젝트-운영)
+   - [주기 예측과 피임](#주기-예측과-피임) · [KMP](#kmp) · [Room 3](#room-3) · [DataStore](#datastore) · [예정일 알림](#예정일-알림) · [테스트](#테스트) · [프로젝트 운영](#프로젝트-운영) · [서버 (Spring Boot)](#서버-spring-boot)
 3. [ADR과 실제 코드가 다른 점](#3-adr과-실제-코드가-다른-점)
 4. [질문 기록](#4-질문-기록)
 5. [다음에 비교해 볼 것](#5-다음에-비교해-볼-것)
@@ -114,7 +114,9 @@
 |---|---|---|---|
 | 브랜치 전략 | GitHub Flow(단순), Trunk-based(feature flag 관리 비용) | **Git Flow** | 스토어 심사 중 병행 개발, 출시 버전 핫픽스를 브랜치로 구분 |
 | 머지 방식 | — | `feature/*` → `develop`은 **Squash**, `release`/`hotfix` → `main`은 **Merge commit** | release를 Squash하면 `main`과 `develop` 이력이 어긋나 다음 머지에서 충돌 |
-| 저장소 구성 | 앱·서버 분리, OpenAPI 코드 생성 | **모노레포 + 공유 DTO** | DTO를 바꾸면 앱·서버가 같은 커밋에서 같이 컴파일되어 불일치를 바로 발견 |
+| 저장소 구성 | 앱·서버 저장소 분리 | **모노레포** (0003) | 혼자 개발하는 규모라 저장소 하나가 관리하기 쉬움 |
+| 앱·서버 DTO | 공유 KMP 모듈(0003의 처음 계획), OpenAPI 코드 생성 | **각자 정의 + JSON 예시 테스트** (0011) | 서버를 실무 Spring 방식(Jackson)으로 공부. 공유 모듈은 옛 앱과의 호환을 못 잡음. 자세히는 [서버 (Spring Boot)](#서버-spring-boot) |
+| 서버 프로젝트 | 루트 빌드에 `include(":server")` | **독립 Gradle 빌드** (0011) | Spring Initializr로 만든 일반 프로젝트와 같은 모양. Android Studio에서 `server/`만 따로 연다 |
 | 데이터 저장 위치 | 처음부터 서버 동기화 | **기기 로컬만** | 건강 정보는 민감정보. 서버에 두면 동의·암호화·파기·유출 대응 책임이 생김 |
 
 ---
@@ -470,6 +472,106 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
   - SDK·에뮬레이터·Gradle 캐시(`~/.gradle`)는 Android Studio 밖에 있어서 업데이트와 상관없이 남습니다.
 - **public 저장소**: 비밀값은 첫날부터 `.gitignore`로 막고 `local.properties`·환경변수로 넣습니다. 커밋 이메일은 GitHub noreply 주소를 씁니다.
 
+### 서버 (Spring Boot)
+
+AI 요약 대화(ADR 0010)를 위해 처음 서버를 붙이며 정리한 것입니다. 결정은 ADR 0011에 남깁니다.
+
+**요청 하나가 지나가는 길 (`POST /ai/chat`)**
+
+1. **Controller**가 JSON을 DTO로 바꾸고 `@Valid`로 검사합니다(질문 300자, 대화 턴 수). 틀리면 `400`.
+2. **QuotaService**가 `설치 ID + 한국 날짜 + 종류`의 한도에서 한 칸을 **예약**합니다. 남은 칸이 없으면 `429 DAILY_LIMIT_REACHED`.
+3. **ChatService**가 시스템 프롬프트 + 요약 스냅샷 + 앱이 보낸 대화 기록으로 Claude 요청을 만듭니다.
+4. **AiClient**(Claude SDK)가 스트리밍으로 부르고, 받은 조각을 바로 **SSE**로 앱에 흘려보냅니다.
+5. 답이 끝까지 오면 예약을 **확정**하고, 오류·시간 초과면 **돌려줍니다**. 마지막 이벤트에 남은 횟수를 담습니다.
+
+**Spring을 앱 구조에 빗대기**
+
+| Spring | 앱에서 비슷한 것 | 하는 일 |
+|---|---|---|
+| `@RestController` | 화면이 행동을 받아 ViewModel에 넘기는 입구 | HTTP 요청을 받아 Service에 넘기고 응답을 만든다 |
+| `@Service` | UseCase | 업무 규칙(한도 판정, 프롬프트 조립) |
+| 저장소(`QuotaStore`) | Repository | 데이터를 어디에 두는지 숨긴다 |
+| Spring DI(생성자 주입, 빈은 기본 싱글턴) | Koin(`@Singleton`, `@Factory`) | 객체를 만들어 필요한 곳에 넣어 준다 |
+| `application.yml` + 프로필(`local`) | `local.properties`, 빌드 설정 | 환경마다 다른 값 |
+| `@RestControllerAdvice` | 오류를 화면 메시지로 바꾸는 곳 | 예외를 HTTP 오류 응답으로 한 곳에서 바꾼다 |
+
+차이도 있습니다. 앱은 `domain`·`data`를 Gradle 모듈로 나눴지만, 서버는 한 모듈 안에서 패키지로만 나누는 것이 Spring에서 흔합니다.
+
+**SSE(Server-Sent Events)**
+
+- 보통 HTTP는 답을 한 번에 보냅니다. SSE는 연결을 열어 둔 채 `data: ...` 줄을 여러 번 보냅니다. 채팅 AI의 글자가 흘러나오는 방식입니다.
+- 서버 → 앱 한 방향이면 충분해서 WebSocket(양방향)보다 단순합니다. 그냥 HTTP라 프록시·로드밸런서도 그대로 통과합니다.
+
+**한도는 왜 "예약 → 확정"인가**
+
+- 남은 횟수가 1일 때 요청 두 개가 동시에 오면, 둘 다 "1회 남음"을 보고 통과할 수 있습니다(경쟁 상태, race condition).
+- 그래서 확인과 차감을 한 번의 원자적 연산으로 묶어 먼저 칸을 잡습니다(메모리 구현은 `ConcurrentHashMap.compute`). 실패하면 칸을 돌려줘서 사용자가 손해 보지 않게 합니다.
+
+**서버는 상태를 갖지 않는다(stateless)**
+
+- 대화 기록은 앱이 매번 보냅니다. 그래서 서버를 여러 대로 늘려도 어느 서버가 받든 같은 답을 만듭니다.
+- 예외는 한도 횟수입니다. 메모리에 두면 서버 한 대일 때만 맞습니다. 배포할 때 외부 저장소(예: TTL이 있는 DB)가 필요한 이유입니다.
+
+**웹 스택: MVC + 가상 스레드 vs WebFlux + 코루틴**
+
+- 문제는 **오래 기다리는 요청**입니다. `/ai/chat` 요청 하나는 Claude 답이 끝날 때까지 10~30초 연결을 붙잡습니다.
+- **MVC(서블릿)**: 요청 하나에 스레드 하나를 붙입니다. 일반 스레드는 무거워서 보통 200개 정도만 둡니다. 30초씩 기다리는 요청이 200개면 다음 요청은 줄을 섭니다.
+- **가상 스레드(JDK 21+)**: JVM이 만드는 아주 가벼운 스레드입니다. 기다리는 동안에는 실제 OS 스레드를 놓아줘서 수만 개를 띄워도 됩니다. 코드는 평범한 블로킹으로 씁니다. 코루틴이 하는 일을 JVM이 대신 해 준다고 보면 됩니다. Spring Boot는 `spring.threads.virtual.enabled=true` 한 줄로 켭니다.
+- **WebFlux**: 적은 수의 이벤트 루프 스레드가 모든 요청을 돌려 가며 처리합니다. 대신 그 스레드를 **절대 막으면 안 됩니다.** Android의 "메인 스레드에서 네트워크 금지"가 서버 전체에 걸리는 셈입니다. 블로킹 코드가 하나 섞이면 서버 전체가 느려집니다.
+- Spring MVC도 컨트롤러에서 `suspend` 함수와 `Flow` 반환을 받습니다. MVC를 고른다고 코루틴 문법을 버리는 것은 아닙니다.
+
+**앱과 서버의 DTO: 공유할까, 따로 둘까**
+
+DTO는 앱과 서버가 주고받는 JSON의 모양입니다(예: `ChatRequest`).
+
+| | 공유 모듈 (KMP, serialization만) | 서버·앱이 각자 정의 |
+|---|---|---|
+| 앱 쪽 필드 이름을 바꾸면 | 서버 코드가 **컴파일 에러** | 컴파일은 되고, 요청을 보내 봐야 파싱 오류 |
+| 서버 JSON 라이브러리 | kotlinx-serialization (앱과 같음) | Spring 기본인 Jackson 3도 가능 |
+| 어긋남을 잡는 방법 | 컴파일러 | JSON 예시를 넣은 테스트, 계약 테스트 |
+
+**프로젝트가 커질수록 따로 두나?** "손으로 두 번 쓰기"로 가는 것이 아니라, **계약(스키마)을 한 곳에 두고 양쪽이 거기서 코드를 만들거나 검사**하는 쪽으로 갑니다.
+
+- 스키마 우선: REST는 OpenAPI 스펙 파일 하나에서 앱·서버 코드를 생성합니다. gRPC(Protocol Buffers), GraphQL 스키마도 같은 생각입니다. 코드는 따로지만 원본은 하나라서 사실상 공유입니다.
+- 따로 두게 되는 이유는 팀, 저장소, 언어, 배포 주기가 갈라지기 때문입니다. 서버가 Kotlin이 아니거나 Swift 앱, 웹 같은 클라이언트가 늘면 Kotlin 공유 모듈로는 묶을 수 없습니다.
+- 커질수록 더 중요해지는 것은 **이미 깔린 옛 앱 버전**입니다. 서버는 한 번에 바뀌지만, 앱은 사용자가 업데이트할 때까지 몇 달씩 옛 버전이 남습니다. 공유 모듈은 "같은 커밋의 앱과 서버"만 검사하므로 옛 앱과의 호환은 잡지 못합니다. 그래서 DTO를 공개 계약으로 다루고 규칙을 둡니다.
+    - 필드는 추가만 하고, 새 필드는 기본값이 있는 선택 필드로 둡니다.
+    - 이름 바꾸기·삭제는 하지 않습니다. 크게 바꿀 때는 `/v2` 같은 새 경로를 엽니다.
+    - 받는 쪽은 모르는 필드를 무시합니다(kotlinx-serialization의 `ignoreUnknownKeys = true`).
+
+| 상황 | 흔한 방식 |
+|---|---|
+| 혼자·작은 팀, 앱과 서버가 모두 Kotlin | 공유 KMP 모듈, 또는 각자 정의 + JSON 예시 테스트 |
+| 앱팀·서버팀과 저장소가 나뉨 | 각자 정의 + 계약 테스트(Pact 등), 또는 OpenAPI 생성 |
+| 클라이언트·언어가 여럿 | 스키마 우선(OpenAPI, protobuf)에서 코드 생성 |
+
+달팸은 엔드포인트 하나, 개발자 한 명, 앱·서버 모두 Kotlin이라 어느 방식이든 무리가 없습니다. 어느 쪽을 고르든 **옛 앱 호환 규칙은 필요합니다.**
+
+**서버를 공부하는 게 목적이면 각자 정의가 낫습니다.**
+
+- 실무의 Spring 서버는 대부분 DTO를 서버 안에 두고 Jackson으로 읽습니다. 자료, 예제, 다른 사람의 코드가 거의 다 이 모양입니다.
+- 요청 검증(`@Valid`, Bean Validation), Jackson 설정, 오류 응답 형식처럼 서버 개발자가 매일 다루는 일을 직접 하게 됩니다. 공유 모듈을 쓰면 이 부분이 KMP 쪽 문제로 바뀝니다.
+- "옛 앱이 보내는 JSON도 받아야 한다"는 API 호환을 컴파일러에 기대지 않고 직접 설계하게 됩니다. 저장소가 나뉜 팀에서 일할 때 그대로 쓰는 감각입니다.
+- 공유 모듈은 KMP를 더 깊게 배우는 길입니다. 이 프로젝트의 앱 쪽에서는 이미 충분히 하고 있습니다.
+- 비용은 DTO를 두 번 쓰는 것입니다. 지금은 클래스 몇 개라 작고, JSON 예시 테스트로 어긋남을 잡습니다.
+
+**Gradle: 같은 빌드 vs 별도 빌드**
+
+- 같은 빌드(`include(":server")`): `./gradlew` 하나로 앱과 서버를 함께 빌드하고, `libs.versions.toml` 하나로 Kotlin 버전이 맞춰집니다. Android 플러그인과 Spring 플러그인이 한 빌드에 같이 들어오고, 설정 시간이 조금 늘어납니다.
+- 별도 빌드(`server/settings.gradle.kts`): 서버가 독립 프로젝트가 됩니다. 버전 카탈로그를 공유하려면 `from(files("../gradle/libs.versions.toml"))`로 따로 연결합니다.
+
+**서버 코드는 어떤 IDE로?**
+
+- **Android Studio**: IntelliJ IDEA(무료 판)에 Android 기능을 더한 IDE라 Android가 아닌 Kotlin·Gradle 프로젝트도 열 수 있습니다. `server/`를 File → Open으로 따로 열면 Kotlin 편집, 자동 완성, 테스트 실행이 됩니다. Spring 전용 기능(빈 사이 이동, `application.yml` 자동 완성 등)은 없습니다.
+    - **왜 되나**: IDE가 하는 일은 Kotlin 파일 편집과 Gradle 실행입니다. 서버는 Android가 아니라 PC의 JVM에서 도는 평범한 Kotlin 프로그램(`fun main`)이라 에뮬레이터도, Android 플러그인도 필요 없습니다.
+    - **이미 해 본 것과 같다**: `:domain:jvmTest`도 에뮬레이터 없이 PC의 JVM에서 돕니다. 서버는 그런 JVM 프로그램이 끝나지 않고 8080 포트에서 요청을 계속 기다리는 것입니다.
+    - **실행하면**: `fun main` 옆 ▶ 또는 `./gradlew bootRun` → Run 창에 `Tomcat started on port 8080` → 브라우저에서 `http://localhost:8080/...`으로 확인합니다. 멈추려면 ■(빨간 네모)를 누릅니다.
+    - **앱에서 부를 때**: 에뮬레이터 안의 `localhost`는 에뮬레이터 자신입니다. PC에서 도는 서버는 `http://10.0.2.2:8080`으로 부릅니다.
+    - 앱 프로젝트와 서버 프로젝트는 창 두 개로 따로 엽니다. 서버 창에서는 앱 쪽 Gradle 동기화가 돌지 않습니다.
+- **VS Code**: Kotlin 지원이 JetBrains IDE보다 약합니다. Android Studio에서 막힐 때의 대안입니다.
+- **IntelliJ IDEA**: 실무 백엔드 개발자가 가장 많이 씁니다. 기본 기능은 무료 판으로도 쓸 수 있고, Spring 전용 도구는 유료(Ultimate)입니다. 정확한 무료 범위는 JetBrains 안내를 확인합니다.
+- 어느 IDE든 실행·테스트는 터미널의 `./gradlew bootRun`, `./gradlew test`가 기준입니다. IDE는 편집을 돕는 도구일 뿐이라, 서버를 독립 빌드로 두면 IDE를 바꿔도 프로젝트는 그대로입니다.
+
 ---
 
 ## 3. ADR과 실제 코드가 다른 점
@@ -504,6 +606,10 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 | 2026-12-13 | 고정 글만 보여 주는 Q&A 화면에도 UseCase가 필요해? ViewModel이 아무것도 주입받지 않아도 돼? | [1-3. UseCase를 어떻게 쓰나](#1-3-usecase를-어떻게-쓰나-adr-0006) |
 | 2026-12-13 | 아코디언의 펼침 상태는 `rememberSaveable`과 ViewModel 중 어디에 둬? | [Compose 화면 구조](#compose-화면-구조) |
 | 2026-12-13 | 사람마다 주기가 다르니 평균 주기 입력칸도 넣어야 해? | [DataStore](#datastore) (기록이 설정보다 우선) |
+| 2026-12-14 | 서버 웹 스택(MVC vs WebFlux), DTO 위치, Gradle 구성을 더 설명해 줘 | [서버 (Spring Boot)](#서버-spring-boot) |
+| 2026-12-14 | 프로젝트가 커질수록 DTO는 따로 둬? 서버를 공부하기에는 뭐가 나아? | [서버 (Spring Boot)](#서버-spring-boot) (DTO: 공유할까, 따로 둘까) |
+| 2026-12-14 | 서버에 대해 조금 더 설명해 줘 (요청 흐름, Spring 구조, SSE, 한도) | [서버 (Spring Boot)](#서버-spring-boot) |
+| 2026-12-14 | IntelliJ는 유료라던데, 서버도 Android Studio나 VS Code로 할 수 있어? Android Studio에서 서버 작업이 된다는 게 이해가 안 가 | [서버 (Spring Boot)](#서버-spring-boot) (서버 코드는 어떤 IDE로?) |
 
 <!-- 새 질문은 표 맨 아래에 한 줄 추가: | YYYY-MM-DD | 질문 한 줄 | [섹션 이름](#앵커) | -->
 
@@ -512,10 +618,11 @@ DSL로 짜던 등록을 어노테이션으로 바꿨습니다(ADR 0008). 예전 
 
 ## 5. 다음에 비교해 볼 것
 
-학습 순서: Koin DSL ✅ → ViewModel·상태 ✅ → 다국어 ✅ → Koin Annotations ✅ → Navigation 3 ✅ → DataStore ✅ → **알림**
+학습 순서: Koin DSL ✅ → ViewModel·상태 ✅ → 다국어 ✅ → Koin Annotations ✅ → Navigation 3 ✅ → DataStore ✅ → 알림 ✅ → **서버(Spring Boot)**
 
 | 다음 단계 | 무엇과 비교하나 |
 |---|---|
 | Navigation 3 | Fragment + Navigation XML, Navigation Compose 2.x |
 | DataStore ✅ | `SharedPreferences` → [DataStore](#datastore) |
-| 예정일 알림 | `AlarmManager` vs `WorkManager`, Android 13+ 알림 권한, iOS `UNUserNotificationCenter` |
+| 예정일 알림 ✅ | `AlarmManager` vs `WorkManager`, Android 13+ 알림 권한, iOS `UNUserNotificationCenter` |
+| 서버 | Spring MVC + 가상 스레드 vs WebFlux, Jackson vs kotlinx-serialization, Spring Boot vs Ktor Server ([서버 (Spring Boot)](#서버-spring-boot)) |
