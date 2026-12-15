@@ -16,7 +16,8 @@ import java.time.LocalDate
  * @property cycleDay 현재 주기의 몇 번째 날인지(시작일 = 1).
  * @property daysUntilNextPeriod 다음 예정일까지 남은 일수. 지났으면 0.
  * @property daysLate 예정일이 지난 일수. 지나지 않았으면 0.
- * @property fertility 임신 가능성 추정치. LOW도 임신이 안 된다는 뜻이 아니다.
+ * @property fertility 오늘 임신될 가능성의 추정치. 이미 임신했는지는 알려 주지 않는다. LOW도 임신이 안 된다는
+ *   뜻이 아니다.
  * @property recordedCycleCount 평균을 내는 데 쓴 주기 수. 0이면 평균이 기록이 아니라 설정값이나 기본값이다.
  * @property alerts 앱이 규칙으로 찾은 진료 상담 신호. AI가 판단하지 않는다.
  */
@@ -52,7 +53,7 @@ data class CycleSnapshot(
 /** 주기 단계. 앱 domain의 CyclePhase와 이름을 맞춘다. */
 enum class CyclePhase { MENSTRUAL, FOLLICULAR, OVULATION, LUTEAL }
 
-/** 임신 가능성 추정치. 앱 domain의 Fertility와 이름을 맞춘다. */
+/** 오늘 임신될 가능성의 추정치. 앱 domain의 Fertility와 이름을 맞춘다. */
 enum class Fertility { LOW, HIGH, PEAK }
 
 /** 진료 상담을 권할 만한 신호. 앱 domain의 CycleAlert와 이름을 맞춘다. */
