@@ -1,6 +1,6 @@
 # 달팸 서버 규칙
 
-AI 주기 상태 요약 대화(ADR 0010)를 중계하는 Spring Boot 서버. 구성의 이유는 ADR 0011에 있다.
+AI 주기 상태 요약(ADR 0010)을 중계하는 Spring Boot 서버. 출시 전에는 추가 질문 없이 `/ai/status`만 만든다(ADR 0012). 구성의 이유는 ADR 0011에 있다.
 루트 `CLAUDE.md`의 건강 데이터·비밀값·브랜치·커밋 규칙은 여기에도 그대로 적용한다. "공통 코드"·"아키텍처" 규칙은 앱 전용이다.
 
 ## 프로젝트
@@ -9,7 +9,7 @@ AI 주기 상태 요약 대화(ADR 0010)를 중계하는 Spring Boot 서버. 구
 - Java toolchain은 21이다. Kotlin 버전은 앱과 맞춰 함께 올린다.
 
 ## 코드
-- 패키지는 기능 먼저(`chat/`, `quota/`), 그 안은 `XxxController` → `XxxService` → 저장소.
+- 패키지는 기능 먼저(`status/`, `quota/`), 그 안은 `XxxController` → `XxxService` → 저장소.
 - 앱과 코드를 공유하지 않는다. DTO는 서버에 따로 두고 Jackson으로 읽는다. 요청 검증은 `@Valid`.
 - API는 공개 계약이다. 필드는 추가만 하고(기본값 있는 선택 필드), 이름 바꾸기·삭제는 하지 않는다.
 - 오류 응답은 `@RestControllerAdvice` 한 곳에서 만든다.
