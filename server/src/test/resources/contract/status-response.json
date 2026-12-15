@@ -1,7 +1,14 @@
 {
-  "summary": "예정일이 이틀 지났어요.",
+  "summary": "예정일이 이틀 지났지만, 지금까지 기록한 주기 안에 있어요.",
   "observations": ["평균 주기는 28일이에요."],
-  "consultReasons": ["주기 길이가 들쭉날쭉해서 진료를 받아 보는 것이 좋아요."],
+  "possibilities": [
+    {
+      "title": "이번 주기가 조금 길어졌을 가능성",
+      "likelihood": "LIKELY",
+      "reason": "기록한 주기가 24~32일로 달라졌고, 지금은 31일째예요."
+    }
+  ],
+  "consultReasons": ["최근 주기 길이가 7일 넘게 달라졌어요."],
   "quota": {
     "auto": { "remaining": 2, "limit": 2 },
     "manual": { "remaining": 2, "limit": 3 }

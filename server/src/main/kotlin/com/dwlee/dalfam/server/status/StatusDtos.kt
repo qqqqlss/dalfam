@@ -1,6 +1,7 @@
 package com.dwlee.dalfam.server.status
 
 import com.dwlee.dalfam.server.ai.CycleSnapshot
+import com.dwlee.dalfam.server.ai.Likelihood
 import com.dwlee.dalfam.server.quota.QuotaKind
 import com.dwlee.dalfam.server.quota.QuotaResponse
 import com.dwlee.dalfam.server.quota.toResponse
@@ -24,13 +25,21 @@ data class StatusRequest(
 data class StatusResponse(
     val summary: String,
     val observations: List<String>,
+    val possibilities: List<PossibilityResponse>,
     val consultReasons: List<String>,
     val quota: QuotaResponse,
+)
+
+data class PossibilityResponse(
+    val title: String,
+    val likelihood: Likelihood,
+    val reason: String,
 )
 
 fun StatusResult.toResponse() = StatusResponse(
     summary = analysis.summary,
     observations = analysis.observations,
+    possibilities = analysis.possibilities.map { PossibilityResponse(it.title, it.likelihood, it.reason) },
     consultReasons = analysis.consultReasons,
     quota = quota.toResponse(),
 )
