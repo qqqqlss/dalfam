@@ -1,6 +1,7 @@
 package com.dwlee.dalfam.server.status
 
 import com.dwlee.dalfam.server.ai.CycleSnapshot
+import com.dwlee.dalfam.server.ai.Likelihood
 import com.dwlee.dalfam.server.ai.StatusAnalysis
 import jakarta.validation.Valid
 
@@ -15,11 +16,19 @@ data class StatusRequest(
 data class StatusResponse(
     val summary: String,
     val observations: List<String>,
+    val possibilities: List<PossibilityResponse>,
     val consultReasons: List<String>,
+)
+
+data class PossibilityResponse(
+    val title: String,
+    val likelihood: Likelihood,
+    val reason: String,
 )
 
 fun StatusAnalysis.toResponse() = StatusResponse(
     summary = summary,
     observations = observations,
+    possibilities = possibilities.map { PossibilityResponse(it.title, it.likelihood, it.reason) },
     consultReasons = consultReasons,
 )

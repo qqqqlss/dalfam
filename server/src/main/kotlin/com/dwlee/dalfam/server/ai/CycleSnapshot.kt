@@ -18,6 +18,8 @@ import java.time.LocalDate
  * @property daysLate 예정일이 지난 일수. 지나지 않았으면 0.
  * @property fertility 오늘 임신될 가능성의 추정치. 이미 임신했는지는 알려 주지 않는다. LOW도 임신이 안 된다는
  *   뜻이 아니다.
+ * @property fertileWindowStart 이번 주기의 예상 가임기 시작일. 예정일이 지났을 때 이미 임신했을 가능성을 따지는 데 쓴다.
+ * @property fertileWindowEnd 이번 주기의 예상 가임기 마지막 날.
  * @property recordedCycleCount 평균을 내는 데 쓴 주기 수. 0이면 평균이 기록이 아니라 설정값이나 기본값이다.
  * @property alerts 앱이 규칙으로 찾은 진료 상담 신호. AI가 판단하지 않는다.
  */
@@ -29,6 +31,8 @@ data class CycleSnapshot(
     val cycleDay: Int,
     val phase: CyclePhase,
     val fertility: Fertility,
+    val fertileWindowStart: LocalDate,
+    val fertileWindowEnd: LocalDate,
     @field:Min(0)
     val daysUntilNextPeriod: Int,
     @field:Min(0)

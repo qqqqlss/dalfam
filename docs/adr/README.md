@@ -23,4 +23,4 @@
 | [0010](0010-ai-cycle-status-chat.md) | AI 주기 상태 요약 대화: 요약만 보내고, 하루 횟수를 서버가 센다 | 채택 (만드는 순서는 0012, 보내는 데이터는 0013) |
 | [0011](0011-server-spring-boot-setup.md) | 서버 구성: 일반적인 Spring Boot 프로젝트로 따로 둔다 | 채택 |
 | [0012](0012-ai-status-only-before-release.md) | AI 기능 순서: 출시 전 테스트는 상태 요약만, 끝나면 대화형으로 | 채택 |
-| [0013](0013-send-start-dates-to-ai.md) | AI 상태 요약은 걱정을 덜어 주는 것이 목적이고, 시작일과 임신 가능성도 본다 | 채택 |
+| [0013](0013-send-start-dates-to-ai.md) | AI 상태 요약: 기록으로 가능성을 따져 걱정을 덜어 준다 | 채택 |

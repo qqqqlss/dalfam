@@ -5,6 +5,8 @@
     "cycleDay": 31,
     "phase": "LUTEAL",
     "fertility": "LOW",
+    "fertileWindowStart": "2026-11-22",
+    "fertileWindowEnd": "2026-12-02",
     "daysUntilNextPeriod": 0,
     "daysLate": 2,
     "averageCycleLength": 28,

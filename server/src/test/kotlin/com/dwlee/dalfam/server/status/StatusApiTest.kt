@@ -5,6 +5,8 @@ import com.dwlee.dalfam.server.ai.CycleAlert
 import com.dwlee.dalfam.server.ai.CyclePhase
 import com.dwlee.dalfam.server.ai.CycleSnapshot
 import com.dwlee.dalfam.server.ai.Fertility
+import com.dwlee.dalfam.server.ai.Likelihood
+import com.dwlee.dalfam.server.ai.Possibility
 import com.dwlee.dalfam.server.ai.StatusAnalysis
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.extension.ExtendWith
@@ -67,6 +69,8 @@ class StatusApiTest(
                 cycleDay = 31,
                 phase = CyclePhase.LUTEAL,
                 fertility = Fertility.LOW,
+                fertileWindowStart = LocalDate.of(2026, 11, 22),
+                fertileWindowEnd = LocalDate.of(2026, 12, 2),
                 daysUntilNextPeriod = 0,
                 daysLate = 2,
                 averageCycleLength = 28,
@@ -161,9 +165,16 @@ class StatusApiTest(
         override fun analyzeStatus(snapshot: CycleSnapshot): StatusAnalysis {
             received = snapshot
             return StatusAnalysis(
-                summary = "예정일이 이틀 지났어요.",
+                summary = "예정일이 이틀 지났지만, 지금까지 기록한 주기 안에 있어요.",
                 observations = listOf("평균 주기는 28일이에요."),
-                consultReasons = listOf("주기 길이가 들쭉날쭉해서 진료를 받아 보는 것이 좋아요."),
+                possibilities = listOf(
+                    Possibility(
+                        title = "이번 주기가 조금 길어졌을 가능성",
+                        likelihood = Likelihood.LIKELY,
+                        reason = "기록한 주기가 24~32일로 달라졌고, 지금은 31일째예요.",
+                    ),
+                ),
+                consultReasons = listOf("최근 주기 길이가 7일 넘게 달라졌어요."),
             )
         }
     }
