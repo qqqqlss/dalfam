@@ -8,5 +8,9 @@
       "reason": "기록한 주기가 24~32일로 달라졌고, 지금은 31일째예요."
     }
   ],
-  "consultReasons": ["최근 주기 길이가 7일 넘게 달라졌어요."]
+  "consultReasons": ["최근 주기 길이가 7일 넘게 달라졌어요."],
+  "quota": {
+    "auto": { "remaining": 2, "limit": 2 },
+    "manual": { "remaining": 2, "limit": 3 }
+  }
 }

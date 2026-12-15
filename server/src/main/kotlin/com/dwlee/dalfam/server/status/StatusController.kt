@@ -12,5 +12,5 @@ class StatusController(
 ) {
     @PostMapping("/ai/status")
     fun analyze(@Valid @RequestBody request: StatusRequest): StatusResponse =
-        statusService.analyze(request.snapshot).toResponse()
+        statusService.analyze(request.installId, request.kind, request.snapshot).toResponse()
 }

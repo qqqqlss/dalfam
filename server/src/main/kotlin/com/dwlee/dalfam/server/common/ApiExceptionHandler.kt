@@ -1,5 +1,8 @@
 package com.dwlee.dalfam.server.common
 
+import com.dwlee.dalfam.server.quota.DailyLimitReachedException
+import com.dwlee.dalfam.server.quota.QuotaResponse
+import com.dwlee.dalfam.server.quota.toResponse
 import org.springframework.http.HttpStatus
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.MethodArgumentNotValidException
@@ -9,6 +12,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice
 
 /** 오류 응답. 앱은 [code]를 보고 화면 문구를 고른다. */
 data class ErrorResponse(val code: String)
+
+/** 하루 한도를 넘었을 때의 오류 응답. 앱이 남은 횟수를 맞출 수 있게 한도 상태를 함께 보낸다. */
+data class LimitReachedResponse(val code: String, val quota: QuotaResponse)
 
 /** 예외를 오류 응답으로 바꾸는 유일한 곳(ADR 0011). */
 @RestControllerAdvice
@@ -23,4 +29,9 @@ class ApiExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException::class, HttpMessageNotReadableException::class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     fun handleInvalidRequest() = ErrorResponse(code = "INVALID_REQUEST")
+
+    @ExceptionHandler(DailyLimitReachedException::class)
+    @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
+    fun handleDailyLimitReached(e: DailyLimitReachedException) =
+        LimitReachedResponse(code = "DAILY_LIMIT_REACHED", quota = e.quota.toResponse())
 }
