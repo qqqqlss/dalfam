@@ -1,0 +1,26 @@
+package com.dwlee.dalfam.server.common
+
+import org.springframework.http.HttpStatus
+import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.ResponseStatus
+import org.springframework.web.bind.annotation.RestControllerAdvice
+
+/** 오류 응답. 앱은 [code]를 보고 화면 문구를 고른다. */
+data class ErrorResponse(val code: String)
+
+/** 예외를 오류 응답으로 바꾸는 유일한 곳(ADR 0011). */
+@RestControllerAdvice
+class ApiExceptionHandler {
+
+    /**
+     * 요청 JSON을 읽을 수 없거나(필드 누락, 모르는 값) 값이 허용 범위를 벗어났다.
+     *
+     * 예외 메시지에는 앱이 보낸 건강 정보가 들어 있다. 로그에도 응답에도 싣지 않는다. 여기서 받지 않으면
+     * Spring이 그 메시지를 WARN 로그로 남긴다.
+     */
+    @ExceptionHandler(MethodArgumentNotValidException::class, HttpMessageNotReadableException::class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    fun handleInvalidRequest() = ErrorResponse(code = "INVALID_REQUEST")
+}

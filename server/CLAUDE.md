@@ -9,14 +9,14 @@ AI 주기 상태 요약(ADR 0010)을 중계하는 Spring Boot 서버. 출시 전
 - Java toolchain은 21이다. Kotlin 버전은 앱과 맞춰 함께 올린다.
 
 ## 코드
-- 패키지는 기능 먼저(`status/`, `quota/`), 그 안은 `XxxController` → `XxxService` → 저장소.
+- 패키지는 기능 먼저(`status/`, `quota/`), 그 안은 `XxxController` → `XxxService` → 저장소. AI 호출은 `ai/`, 여러 기능이 쓰는 코드는 `common/`.
 - 앱과 코드를 공유하지 않는다. DTO는 서버에 따로 두고 Jackson으로 읽는다. 요청 검증은 `@Valid`.
-- API는 공개 계약이다. 필드는 추가만 하고(기본값 있는 선택 필드), 이름 바꾸기·삭제는 하지 않는다.
+- API는 공개 계약이다. 필드는 추가만 하고(기본값 있는 선택 필드), 이름 바꾸기·삭제는 하지 않는다. 요청·응답 예시는 `src/test/resources/contract/`에 두고 테스트로 검사한다.
 - 오류 응답은 `@RestControllerAdvice` 한 곳에서 만든다.
 - Claude 호출은 인터페이스 뒤에 둔다. 테스트에서 실제 API를 부르지 않는다.
 
 ## 민감정보
-- 스냅샷, 질문, 답을 로그·예외 메시지에 넣지 않는다. 남기는 것은 설치 ID, 종류, 토큰 수, 응답 시간, 결과 코드뿐이다.
+- 스냅샷, 질문, 답을 로그·예외 메시지에 넣지 않는다. Spring이 처리하지 못한 요청 오류는 받은 값까지 로그에 남기므로 `ApiExceptionHandler`에서 받는다. 남기는 것은 설치 ID, 종류, 토큰 수, 응답 시간, 결과 코드뿐이다.
 - API 키는 환경변수 `ANTHROPIC_API_KEY`로만 받는다. `application.yml`에 비밀값을 쓰지 않는다.
 
 ## 명령
