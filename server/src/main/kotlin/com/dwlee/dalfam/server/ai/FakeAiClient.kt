@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component
 class FakeAiClient : AiClient {
 
     override fun analyzeStatus(snapshot: CycleSnapshot) = StatusAnalysis(
-        summary = "[예시] 지금은 주기 ${snapshot.cycleDay}일째예요.",
+        summary = "[예시] 기록한 시작일 ${snapshot.recentStartDates.size}개를 보면 지금은 주기 ${snapshot.cycleDay}일째예요.",
         observations = listOf(
             if (snapshot.daysLate > 0) {
                 "예정일이 ${snapshot.daysLate}일 지났어요."
@@ -18,6 +18,12 @@ class FakeAiClient : AiClient {
                 "다음 예정일까지 ${snapshot.daysUntilNextPeriod}일 남았어요."
             },
             "평균 주기는 ${snapshot.averageCycleLength}일이에요.",
+            when (snapshot.fertility) {
+                Fertility.PEAK -> "배란이 예상되는 때라 임신 가능성이 가장 높아요."
+                Fertility.HIGH -> "가임기로 예상되는 때라 임신 가능성이 높아요."
+                // 가임기가 아니어도 임신할 수 있다. "안전한 날"로 읽힐 문구를 쓰지 않는다.
+                Fertility.LOW -> "예상 가임기는 아니지만, 예상은 빗나갈 수 있어 임신 가능성이 없는 것은 아니에요."
+            },
         ),
         consultReasons = snapshot.alerts.map { alert ->
             when (alert) {

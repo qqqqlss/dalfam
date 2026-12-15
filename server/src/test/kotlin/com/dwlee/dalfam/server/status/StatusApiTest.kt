@@ -4,6 +4,7 @@ import com.dwlee.dalfam.server.ai.AiClient
 import com.dwlee.dalfam.server.ai.CycleAlert
 import com.dwlee.dalfam.server.ai.CyclePhase
 import com.dwlee.dalfam.server.ai.CycleSnapshot
+import com.dwlee.dalfam.server.ai.Fertility
 import com.dwlee.dalfam.server.ai.StatusAnalysis
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.extension.ExtendWith
@@ -21,6 +22,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.post
+import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -54,8 +56,17 @@ class StatusApiTest(
 
         assertEquals(
             CycleSnapshot(
+                today = LocalDate.of(2026, 12, 15),
+                recentStartDates = listOf(
+                    LocalDate.of(2026, 7, 28),
+                    LocalDate.of(2026, 8, 21),
+                    LocalDate.of(2026, 9, 22),
+                    LocalDate.of(2026, 10, 17),
+                    LocalDate.of(2026, 11, 15),
+                ),
                 cycleDay = 31,
                 phase = CyclePhase.LUTEAL,
+                fertility = Fertility.LOW,
                 daysUntilNextPeriod = 0,
                 daysLate = 2,
                 averageCycleLength = 28,
@@ -96,6 +107,8 @@ class StatusApiTest(
             "\"phase\": \"LUTEAL\"       | \"phase\": \"UNKNOWN\"",
             "\"cycleDay\": 31,           | ''",
             "\"phase\": \"LUTEAL\",      | ''",
+            "\"fertility\": \"LOW\",     | ''",
+            "\"2026-07-28\"              | \"2026-13-28\"",
         ],
     )
     fun `잘못된 요청은 AI를 부르지 않고 400으로 답한다`(from: String, to: String) {
@@ -107,13 +120,25 @@ class StatusApiTest(
         assertNull(aiClient.received)
     }
 
+    @ParameterizedTest(name = "시작일 {0}개 → {1}")
+    @CsvSource("0, 400", "1, 200", "13, 200", "14, 400")
+    fun `시작일은 1개부터 13개까지 받는다`(count: Int, expectedStatus: Int) {
+        val dates = List(count) { "\"${LocalDate.of(2025, 12, 1).plusDays(28L * it)}\"" }
+
+        postStatus(requestJson.replaceOnce(Regex("""(?<="recentStartDates": \[)[^]]*"""), dates.joinToString())).andExpect {
+            status { isEqualTo(expectedStatus) }
+        }
+    }
+
     @Test
     fun `잘못된 요청의 건강 정보를 로그에 남기지 않는다`(output: CapturedOutput) {
         postStatus(requestJson.replaceOnce(Regex.fromLiteral("\"averageCycleLength\": 28"), "\"averageCycleLength\": 98765"))
         postStatus(requestJson.replaceOnce(Regex.fromLiteral("\"LUTEAL\""), "\"SECRET_PHASE\""))
+        postStatus(requestJson.replaceOnce(Regex.fromLiteral("\"2026-07-28\""), "\"SECRET_DATE\""))
 
         assertFalse("98765" in output.all)
         assertFalse("SECRET_PHASE" in output.all)
+        assertFalse("SECRET_DATE" in output.all)
     }
 
     private fun postStatus(body: String) = mockMvc.post("/ai/status") {
