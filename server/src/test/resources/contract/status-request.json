@@ -1,0 +1,12 @@
+{
+  "snapshot": {
+    "cycleDay": 31,
+    "phase": "LUTEAL",
+    "daysUntilNextPeriod": 0,
+    "daysLate": 2,
+    "averageCycleLength": 28,
+    "averagePeriodLength": 5,
+    "recordedCycleCount": 4,
+    "alerts": ["IRREGULAR"]
+  }
+}

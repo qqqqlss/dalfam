@@ -1,0 +1,151 @@
+package com.dwlee.dalfam.server.status
+
+import com.dwlee.dalfam.server.ai.AiClient
+import com.dwlee.dalfam.server.ai.CycleAlert
+import com.dwlee.dalfam.server.ai.CyclePhase
+import com.dwlee.dalfam.server.ai.CycleSnapshot
+import com.dwlee.dalfam.server.ai.StatusAnalysis
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.TestConfiguration
+import org.springframework.boot.test.system.CapturedOutput
+import org.springframework.boot.test.system.OutputCaptureExtension
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
+import org.springframework.core.io.ClassPathResource
+import org.springframework.http.MediaType
+import org.springframework.test.json.JsonCompareMode
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.post
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+
+/**
+ * 앱과 약속한 JSON 모양(contract/)을 지키는지 본다. 앱 쪽 DTO 테스트도 같은 예시를 쓴다(ADR 0011).
+ *
+ * @WebMvcTest는 웹 계층만 띄운다. 서비스와 AiClient는 자동으로 올라오지 않아 직접 넣는다.
+ */
+@WebMvcTest(StatusController::class)
+@Import(StatusService::class, StatusApiTest.Config::class)
+@ExtendWith(OutputCaptureExtension::class)
+class StatusApiTest(
+    @Autowired private val mockMvc: MockMvc,
+    @Autowired private val aiClient: RecordingAiClient,
+) {
+    private val requestJson = contract("status-request.json")
+
+    @BeforeEach
+    fun reset() {
+        aiClient.received = null
+    }
+
+    @Test
+    fun `요청 예시를 읽어 AI에 넘기고 응답 예시 모양으로 답한다`() {
+        postStatus(requestJson).andExpect {
+            status { isOk() }
+            content { json(contract("status-response.json"), JsonCompareMode.STRICT) }
+        }
+
+        assertEquals(
+            CycleSnapshot(
+                cycleDay = 31,
+                phase = CyclePhase.LUTEAL,
+                daysUntilNextPeriod = 0,
+                daysLate = 2,
+                averageCycleLength = 28,
+                averagePeriodLength = 5,
+                recordedCycleCount = 4,
+                alerts = setOf(CycleAlert.IRREGULAR),
+            ),
+            aiClient.received,
+        )
+    }
+
+    @Test
+    fun `선택 필드인 alerts가 없으면 빈 목록으로 읽는다`() {
+        postStatus(requestJson.replaceOnce(Regex(""",\s*"alerts": \["IRREGULAR"]"""), "")).andExpect {
+            status { isOk() }
+        }
+
+        assertEquals(emptySet(), aiClient.received?.alerts)
+    }
+
+    @Test
+    fun `새 버전 앱이 보낸 모르는 필드는 무시한다`() {
+        postStatus(requestJson.replaceOnce(Regex("\"cycleDay\""), "\"newField\": true, \"cycleDay\"")).andExpect {
+            status { isOk() }
+        }
+    }
+
+    @ParameterizedTest(name = "{0} → {1}")
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            // 허용 범위 밖
+            "\"cycleDay\": 31            | \"cycleDay\": 0",
+            "\"daysLate\": 2             | \"daysLate\": -1",
+            "\"averageCycleLength\": 28  | \"averageCycleLength\": 61",
+            "\"averagePeriodLength\": 5  | \"averagePeriodLength\": 15",
+            // 모르는 값, 필수 필드 누락
+            "\"phase\": \"LUTEAL\"       | \"phase\": \"UNKNOWN\"",
+            "\"cycleDay\": 31,           | ''",
+            "\"phase\": \"LUTEAL\",      | ''",
+        ],
+    )
+    fun `잘못된 요청은 AI를 부르지 않고 400으로 답한다`(from: String, to: String) {
+        postStatus(requestJson.replaceOnce(Regex.fromLiteral(from), to)).andExpect {
+            status { isBadRequest() }
+            content { json(contract("error-response.json"), JsonCompareMode.STRICT) }
+        }
+
+        assertNull(aiClient.received)
+    }
+
+    @Test
+    fun `잘못된 요청의 건강 정보를 로그에 남기지 않는다`(output: CapturedOutput) {
+        postStatus(requestJson.replaceOnce(Regex.fromLiteral("\"averageCycleLength\": 28"), "\"averageCycleLength\": 98765"))
+        postStatus(requestJson.replaceOnce(Regex.fromLiteral("\"LUTEAL\""), "\"SECRET_PHASE\""))
+
+        assertFalse("98765" in output.all)
+        assertFalse("SECRET_PHASE" in output.all)
+    }
+
+    private fun postStatus(body: String) = mockMvc.post("/ai/status") {
+        contentType = MediaType.APPLICATION_JSON
+        content = body
+    }
+
+    private fun contract(name: String) = ClassPathResource("contract/$name").getContentAsString(Charsets.UTF_8)
+
+    /** 예시 JSON이 바뀌어 바꿀 곳을 못 찾으면, 조용히 통과하지 않고 실패하게 한다. */
+    private fun String.replaceOnce(from: Regex, to: String): String {
+        check(from.findAll(this).count() == 1) { "예시 JSON에서 '$from'을 하나만 찾아야 한다" }
+        return replace(from, Regex.escapeReplacement(to))
+    }
+
+    /** 받은 스냅샷을 기억하고, 응답 예시와 같은 값을 돌려준다. */
+    class RecordingAiClient : AiClient {
+        var received: CycleSnapshot? = null
+
+        override fun analyzeStatus(snapshot: CycleSnapshot): StatusAnalysis {
+            received = snapshot
+            return StatusAnalysis(
+                summary = "예정일이 이틀 지났어요.",
+                observations = listOf("평균 주기는 28일이에요."),
+                consultReasons = listOf("주기 길이가 들쭉날쭉해서 진료를 받아 보는 것이 좋아요."),
+            )
+        }
+    }
+
+    @TestConfiguration
+    class Config {
+        @Bean
+        fun aiClient() = RecordingAiClient()
+    }
+}
