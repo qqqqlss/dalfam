@@ -1,0 +1,7 @@
+{
+  "code": "DAILY_LIMIT_REACHED",
+  "quota": {
+    "auto": { "remaining": 2, "limit": 2 },
+    "manual": { "remaining": 0, "limit": 3 }
+  }
+}

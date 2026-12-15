@@ -5,11 +5,16 @@ import com.dwlee.dalfam.server.ai.CycleAlert
 import com.dwlee.dalfam.server.ai.CyclePhase
 import com.dwlee.dalfam.server.ai.CycleSnapshot
 import com.dwlee.dalfam.server.ai.StatusAnalysis
+import com.dwlee.dalfam.server.common.TimeConfig
+import com.dwlee.dalfam.server.quota.InMemoryQuotaStore
+import com.dwlee.dalfam.server.quota.QuotaProperties
+import com.dwlee.dalfam.server.quota.QuotaService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
@@ -21,6 +26,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.post
+import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -32,13 +38,22 @@ import kotlin.test.assertNull
  * @WebMvcTest는 웹 계층만 띄운다. 서비스와 AiClient는 자동으로 올라오지 않아 직접 넣는다.
  */
 @WebMvcTest(StatusController::class)
-@Import(StatusService::class, StatusApiTest.Config::class)
+@Import(
+    StatusService::class,
+    QuotaService::class,
+    InMemoryQuotaStore::class,
+    TimeConfig::class,
+    StatusApiTest.Config::class,
+)
+@EnableConfigurationProperties(QuotaProperties::class)
 @ExtendWith(OutputCaptureExtension::class)
 class StatusApiTest(
     @Autowired private val mockMvc: MockMvc,
     @Autowired private val aiClient: RecordingAiClient,
 ) {
+    // 횟수 저장소는 테스트끼리 같이 쓴다. 테스트마다 다른 설치로 보내 서로의 횟수에 영향을 주지 않게 한다.
     private val requestJson = contract("status-request.json")
+        .replaceOnce(Regex.fromLiteral("3f0c6b1e-8a52-4d7f-9b1a-2c5d7e90ab34"), UUID.randomUUID().toString())
 
     @BeforeEach
     fun reset() {
@@ -96,6 +111,9 @@ class StatusApiTest(
             "\"phase\": \"LUTEAL\"       | \"phase\": \"UNKNOWN\"",
             "\"cycleDay\": 31,           | ''",
             "\"phase\": \"LUTEAL\",      | ''",
+            "\"kind\": \"MANUAL\"        | \"kind\": \"FREE\"",
+            "\"kind\": \"MANUAL\",       | ''",
+            "\"installId\": \"           | \"installId\": \"x",
         ],
     )
     fun `잘못된 요청은 AI를 부르지 않고 400으로 답한다`(from: String, to: String) {
@@ -105,6 +123,30 @@ class StatusApiTest(
         }
 
         assertNull(aiClient.received)
+    }
+
+    @Test
+    fun `하루 한도를 넘으면 AI를 부르지 않고 429로 답한다`() {
+        repeat(3) { postStatus(requestJson).andExpect { status { isOk() } } }
+        aiClient.received = null
+
+        postStatus(requestJson).andExpect {
+            status { isTooManyRequests() }
+            content { json(contract("limit-reached-response.json"), JsonCompareMode.STRICT) }
+        }
+
+        assertNull(aiClient.received)
+    }
+
+    @Test
+    fun `잘못된 요청은 횟수를 쓰지 않는다`() {
+        val invalid = requestJson.replaceOnce(Regex.fromLiteral("\"cycleDay\": 31"), "\"cycleDay\": 0")
+        repeat(3) { postStatus(invalid).andExpect { status { isBadRequest() } } }
+
+        postStatus(requestJson).andExpect {
+            status { isOk() }
+            jsonPath("$.quota.manual.remaining") { value(2) }
+        }
     }
 
     @Test
