@@ -71,7 +71,7 @@
 | 항목 | 내용 | 결과물 |
 |---|---|---|
 | [ ] 서버 동기화 결정 | 동의 절차, 암호화, 보관·파기 정책 | ADR (0002 대체) |
-| [ ] `server/` 프로젝트 | 독립 Gradle 빌드, Spring Boot 4.2 + MVC + 가상 스레드, Jackson. 골격·상태 확인(2026-12-14), 가짜 AI로 답하는 `/ai/status` 완료(2026-12-15), 다음은 하루 한도 → 실제 Claude 연결, 출시 전 테스트가 끝나면 `/ai/chat`(대화형) | ADR 0011·0012 + 코드 |
+| [ ] `server/` 프로젝트 | 독립 Gradle 빌드, Spring Boot 4.2 + MVC + 가상 스레드, Jackson. 골격·상태 확인(2026-12-14), 가짜 AI로 답하는 `/ai/status`·하루 한도 완료(2026-12-15), 다음은 실제 Claude 연결, 출시 전 테스트가 끝나면 `/ai/chat`(대화형) | ADR 0011·0012 + 코드 |
 | [x] DTO 공유 여부 | 공유하지 않고 앱(`data`)·서버가 각자 정의, JSON 예시 테스트로 검사 | ADR 0011 |
 | [x] 서버 CI | Ubuntu에서 `cd server; ./gradlew test` (Java 21) | `.github/workflows/ci.yml` |
 | [x] 서버 규칙 문서 | 패키지, DTO, 민감정보, 명령 | `server/CLAUDE.md` |

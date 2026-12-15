@@ -7,6 +7,13 @@ spring:
       # 요청마다 가상 스레드를 쓴다. AI 답을 기다리는 동안 OS 스레드를 붙잡지 않는다.
       enabled: true
 
+dalfam:
+  quota:
+    # 하루에 AI를 부를 수 있는 횟수(ADR 0010). auto는 화면 진입, manual은 새로고침.
+    free:
+      auto: 2
+      manual: 3
+
 management:
   endpoints:
     web:
