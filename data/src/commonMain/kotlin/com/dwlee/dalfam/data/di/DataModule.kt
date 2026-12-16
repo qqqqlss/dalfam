@@ -8,6 +8,9 @@ import com.dwlee.dalfam.data.database.DalfamDatabase
 import com.dwlee.dalfam.data.database.buildDalfamDatabase
 import com.dwlee.dalfam.data.datastore.PreferencesFile
 import com.dwlee.dalfam.data.datastore.createPreferencesDataStore
+import com.dwlee.dalfam.data.network.createHttpClient
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,8 +47,8 @@ annotation class IoDispatcher
  * 공개 함수로는 내보낼 수 없다. 플러그인이 만드는 등록 코드도 같은 Gradle 모듈 안에 생기므로
  * `internal`이어도 호출할 수 있다. 밖에서는 클래스 이름(`DataModule`)만 보인다.
  *
- * DB를 만드는 플랫폼별 빌더(`RoomDatabase.Builder<DalfamDatabase>`)와 설정 파일 경로(`PreferencesFile`)는
- * androidMain / iosMain의 `DataPlatformModule`이 제공한다.
+ * 플랫폼마다 다른 것(DB 빌더 `RoomDatabase.Builder<DalfamDatabase>`, 설정 파일 경로 `PreferencesFile`,
+ * 통신 엔진 `HttpClientEngine`, 서버 주소 `ServerUrl`)은 androidMain / iosMain의 `DataPlatformModule`이 제공한다.
  */
 @Module
 @ComponentScan("com.dwlee.dalfam.data")
@@ -75,4 +78,8 @@ class DataModule {
         file: PreferencesFile,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): DataStore<Preferences> = createPreferencesDataStore(file, CoroutineScope(SupervisorJob() + ioDispatcher))
+
+    // 연결을 재사용하도록 앱 전체에 하나만 둔다.
+    @Singleton
+    internal fun httpClient(engine: HttpClientEngine): HttpClient = createHttpClient(engine)
 }

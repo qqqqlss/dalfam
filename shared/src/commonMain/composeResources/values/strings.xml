@@ -113,6 +113,46 @@
     </plurals>
     <string name="reminder_notification_public_body">You have a new reminder.</string>
 
+    <!--
+        AI status summary. The consent text must match what is sent (CycleSnapshot, InstallIdStore).
+        If that changes, update the text and raise CONSENT_VERSION in AiConsentRepositoryImpl.
+    -->
+    <string name="home_button_ai_status">See AI summary</string>
+    <string name="ai_status_title">AI summary</string>
+    <string name="ai_consent_heading">AI looks at your records and explains where you are now</string>
+    <string name="ai_consent_intro">To write the explanation, the information below has to leave your phone. Nothing is sent until you agree. The explanation is written in Korean.</string>
+    <string name="ai_consent_what_title">What is sent</string>
+    <string name="ai_consent_what_body">• Period start dates you logged (up to the latest 13) and today’s date\n• Values the app calculates: cycle day, cycle phase, average cycle and period length, days until or past the expected date, whether your cycle is irregular\n• Today’s estimated chance of pregnancy and this cycle’s expected fertile window\n• A random number used to count daily requests. It goes only to the Dalfam server.</string>
+    <string name="ai_consent_where_title">Who receives it</string>
+    <string name="ai_consent_where_body">• Dalfam server: passes the health information on and does not store it. It keeps only the random number and usage records (count, time).\n• Anthropic (USA): the company that makes the AI “Claude”. It may keep the information for a period under its own policy.</string>
+    <string name="ai_consent_why_title">Why</string>
+    <string name="ai_consent_why_body">To write an explanation of your current cycle.</string>
+    <string name="ai_consent_optional_note">You can use everything else in Dalfam without agreeing. You can also withdraw at any time on this screen.</string>
+    <string name="ai_consent_agree">Agree and start</string>
+    <string name="ai_consent_decline">Don’t agree</string>
+    <string name="ai_consent_withdraw">Withdraw consent</string>
+    <string name="ai_status_no_records">No records yet. Log a period start date to see this.</string>
+    <string name="ai_status_requesting">AI is looking at your records. Please wait a moment.</string>
+    <string name="ai_status_outdated">The date or your records changed after this explanation, so it may no longer fit.</string>
+    <string name="ai_status_observations_title">From your records</string>
+    <string name="ai_status_possibilities_title">What it could be</string>
+    <string name="ai_status_likelihood_likely">Likely</string>
+    <string name="ai_status_likelihood_possible">Possible</string>
+    <string name="ai_status_likelihood_unlikely">Unlikely</string>
+    <string name="ai_status_consult_title">Talking to a doctor may help</string>
+    <string name="ai_status_disclaimer">AI wrote this from your records alone, so it can be wrong. It does not replace medical care.</string>
+    <string name="ai_status_refresh">Refresh</string>
+    <string name="ai_status_quota">Refreshes left today: %1$d/%2$d</string>
+    <string name="ai_status_quota_used_up">No refreshes left today. You can try again tomorrow.</string>
+    <string name="ai_status_refresh_confirm_title">Get a new explanation?</string>
+    <string name="ai_status_refresh_confirm_body">Refreshes left today will go from %1$d to %2$d.</string>
+    <string name="ai_status_refresh_confirm_body_unknown">This uses one of today’s refreshes.</string>
+    <string name="ai_status_failure_no_connection">Couldn’t connect. Check your internet connection and try again.</string>
+    <string name="ai_status_failure_unavailable">Couldn’t write an explanation right now. Please try again later. This did not use a refresh.</string>
+    <string name="ai_status_failure_auto_limit">Today’s automatic explanations are used up.</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_cancel">Cancel</string>
+
     <!-- Common -->
     <string name="action_back">Back</string>
     <string name="action_save">Save</string>

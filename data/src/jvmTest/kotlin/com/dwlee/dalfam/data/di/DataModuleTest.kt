@@ -5,12 +5,19 @@ import androidx.room3.RoomDatabase
 import com.dwlee.dalfam.data.database.DalfamDatabase
 import com.dwlee.dalfam.data.datastore.PREFERENCES_FILE_NAME
 import com.dwlee.dalfam.data.datastore.PreferencesFile
+import com.dwlee.dalfam.data.network.ServerUrl
+import com.dwlee.dalfam.domain.aistatus.AiConsentRepository
+import com.dwlee.dalfam.domain.aistatus.AiStatusRepository
 import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.cycle.model.CyclePreferences
 import com.dwlee.dalfam.domain.cycle.model.Period
 import com.dwlee.dalfam.domain.notification.ReminderSettingsRepository
 import com.dwlee.dalfam.domain.notification.model.ReminderSettings
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respondError
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import java.nio.file.Files
@@ -33,6 +40,12 @@ class TestPlatformModule {
     @Singleton
     internal fun preferencesFile(): PreferencesFile =
         PreferencesFile(Files.createTempDirectory("dalfam-di").resolve(PREFERENCES_FILE_NAME).toString())
+
+    @Singleton
+    internal fun httpClientEngine(): HttpClientEngine = MockEngine { respondError(HttpStatusCode.ServiceUnavailable) }
+
+    @Singleton
+    internal fun serverUrl(): ServerUrl = ServerUrl("http://server.test")
 }
 
 /**
@@ -90,6 +103,16 @@ class DataModuleTest {
         repository.update(ReminderSettings(isEnabled = true, daysBefore = 1))
 
         assertEquals(ReminderSettings(isEnabled = true, daysBefore = 1), repository.observe().first())
+
+        koin.close()
+    }
+
+    @Test
+    fun Koin으로_AI_상태_요약_Repository를_꺼낸다() = runTest {
+        val koin = koinApplication<DataTestApp>().koin
+
+        assertEquals(null, koin.get<AiStatusRepository>().observeSaved().first())
+        assertEquals(false, koin.get<AiConsentRepository>().observe().first())
 
         koin.close()
     }

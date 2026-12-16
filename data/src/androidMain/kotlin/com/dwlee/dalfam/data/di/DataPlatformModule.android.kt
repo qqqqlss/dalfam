@@ -6,6 +6,9 @@ import com.dwlee.dalfam.data.database.DalfamDatabase
 import com.dwlee.dalfam.data.database.dalfamDatabaseBuilder
 import com.dwlee.dalfam.data.datastore.PREFERENCES_FILE_NAME
 import com.dwlee.dalfam.data.datastore.PreferencesFile
+import com.dwlee.dalfam.data.network.ServerUrl
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.engine.okhttp.OkHttp
 import org.koin.core.annotation.Configuration
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
@@ -32,4 +35,18 @@ class DataPlatformModule {
     @Singleton
     internal fun preferencesFile(context: Context): PreferencesFile =
         PreferencesFile(context.filesDir.resolve(PREFERENCES_FILE_NAME).absolutePath)
+
+    /** 서버와 실제로 통신하는 엔진. Android는 OkHttp를 쓴다. */
+    @Singleton
+    internal fun httpClientEngine(): HttpClientEngine = OkHttp.create()
+
+    /**
+     * 달팸 서버 주소. 아직 배포한 서버가 없어서 개발 PC의 로컬 서버(`server/`의 bootRun)를 본다.
+     * 휴대폰의 localhost를 PC로 이어 주려면 `adb reverse tcp:8080 tcp:8080`을 한 번 실행한다(다시 연결하면 다시).
+     * 에뮬레이터용 주소 10.0.2.2는 쓸 수 없다. Android 17(targetSdk 37)은 앱이 로컬 네트워크에 붙는 것을 막는다.
+     * http는 디버그 빌드에서만 허용한다(androidApp의 network_security_config).
+     * TODO 서버를 배포하면 https 주소로 바꾼다.
+     */
+    @Singleton
+    internal fun serverUrl(): ServerUrl = ServerUrl("http://localhost:8080")
 }

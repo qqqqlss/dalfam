@@ -32,4 +32,7 @@ cd server
 
 # 실제 Claude로 실행(호출마다 비용이 든다). 먼저 server/.env에 ANTHROPIC_API_KEY=... 한 줄을 적는다.
 ./gradlew bootRun --args='--dalfam.ai.provider=claude'
+
+# 앱(디버그 빌드)에서 로컬 서버를 부르려면 휴대폰·에뮬레이터의 localhost를 PC로 잇는다. 기기를 다시 연결하면 다시 한다.
+adb reverse tcp:8080 tcp:8080
 ```

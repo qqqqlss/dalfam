@@ -110,6 +110,46 @@
     </plurals>
     <string name="reminder_notification_public_body">새 알림이 있어요.</string>
 
+    <!--
+        AI 상태 요약. 동의 문구는 보내는 값(CycleSnapshot, InstallIdStore)과 똑같아야 한다.
+        보내는 것이 바뀌면 문구를 고치고 AiConsentRepositoryImpl의 CONSENT_VERSION을 올린다.
+    -->
+    <string name="home_button_ai_status">AI 상태 요약 보기</string>
+    <string name="ai_status_title">AI 상태 요약</string>
+    <string name="ai_consent_heading">AI가 기록을 보고 지금 상태를 설명해 드려요</string>
+    <string name="ai_consent_intro">설명을 만들려면 아래 정보를 휴대폰 밖으로 보내야 해요. 동의하기 전에는 아무것도 보내지 않아요.</string>
+    <string name="ai_consent_what_title">보내는 정보</string>
+    <string name="ai_consent_what_body">• 기록한 생리 시작일(최근 13개까지)과 오늘 날짜\n• 앱이 계산한 값: 주기 며칠째인지, 주기 단계, 평균 주기와 생리 기간, 예정일까지 남거나 지난 날수, 주기가 불규칙한지\n• 오늘의 임신 가능성 추정치와 이번 주기의 예상 가임기\n• 하루 사용 횟수를 세기 위한 무작위 번호. 달팸 서버까지만 가요.</string>
+    <string name="ai_consent_where_title">받는 곳</string>
+    <string name="ai_consent_where_body">• 달팸 서버: 건강 정보는 전달만 하고 저장하지 않아요. 무작위 번호와 사용 기록(횟수, 시각)만 남겨요.\n• Anthropic(미국): AI ‘Claude’를 만든 회사예요. 자체 정책에 따라 일정 기간 보관할 수 있어요.</string>
+    <string name="ai_consent_why_title">쓰는 목적</string>
+    <string name="ai_consent_why_body">지금 주기 상태를 설명하는 글을 만드는 데 써요.</string>
+    <string name="ai_consent_optional_note">동의하지 않아도 달팸의 다른 기능은 그대로 쓸 수 있어요. 동의한 뒤에도 이 화면에서 언제든 철회할 수 있어요.</string>
+    <string name="ai_consent_agree">동의하고 시작하기</string>
+    <string name="ai_consent_decline">동의하지 않기</string>
+    <string name="ai_consent_withdraw">동의 철회하기</string>
+    <string name="ai_status_no_records">아직 기록이 없어요. 생리 시작일을 기록하면 볼 수 있어요.</string>
+    <string name="ai_status_requesting">AI가 기록을 살펴보고 있어요. 잠시만 기다려 주세요.</string>
+    <string name="ai_status_outdated">이 설명을 받은 뒤 날짜나 기록이 바뀌었어요. 지금과 다를 수 있어요.</string>
+    <string name="ai_status_observations_title">기록에서 본 점</string>
+    <string name="ai_status_possibilities_title">생각해 볼 수 있는 가능성</string>
+    <string name="ai_status_likelihood_likely">그럴듯해요</string>
+    <string name="ai_status_likelihood_possible">있을 수 있어요</string>
+    <string name="ai_status_likelihood_unlikely">가능성이 낮아요</string>
+    <string name="ai_status_consult_title">진료 상담이 도움이 될 수 있어요</string>
+    <string name="ai_status_disclaimer">AI가 기록만 보고 쓴 설명이라 틀릴 수 있어요. 진료를 대신하지 않아요.</string>
+    <string name="ai_status_refresh">새로고침</string>
+    <string name="ai_status_quota">오늘 남은 새로고침 %1$d/%2$d</string>
+    <string name="ai_status_quota_used_up">오늘 새로고침을 다 썼어요. 내일 다시 할 수 있어요.</string>
+    <string name="ai_status_refresh_confirm_title">다시 설명을 받을까요?</string>
+    <string name="ai_status_refresh_confirm_body">오늘 남은 횟수가 %1$d회에서 %2$d회로 줄어요.</string>
+    <string name="ai_status_refresh_confirm_body_unknown">오늘 남은 횟수가 1회 줄어요.</string>
+    <string name="ai_status_failure_no_connection">연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</string>
+    <string name="ai_status_failure_unavailable">지금은 설명을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요. 횟수는 줄지 않았어요.</string>
+    <string name="ai_status_failure_auto_limit">오늘 자동으로 받을 수 있는 설명을 다 썼어요.</string>
+    <string name="action_retry">다시 시도</string>
+    <string name="action_cancel">취소</string>
+
     <!-- 공통 -->
     <string name="action_back">뒤로</string>
     <string name="action_save">저장</string>

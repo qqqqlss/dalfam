@@ -1,10 +1,15 @@
 package com.dwlee.dalfam.di
 
+import com.dwlee.dalfam.InMemoryAiConsentRepository
+import com.dwlee.dalfam.InMemoryAiStatusRepository
 import com.dwlee.dalfam.InMemoryCyclePreferencesRepository
 import com.dwlee.dalfam.InMemoryPeriodRepository
 import com.dwlee.dalfam.InMemoryReminderSettingsRepository
+import com.dwlee.dalfam.aistatus.AiStatusViewModel
 import com.dwlee.dalfam.calendar.CalendarViewModel
 import com.dwlee.dalfam.cyclesettings.CycleSettingsViewModel
+import com.dwlee.dalfam.domain.aistatus.AiConsentRepository
+import com.dwlee.dalfam.domain.aistatus.AiStatusRepository
 import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.notification.ReminderSettingsRepository
@@ -37,6 +42,12 @@ class InMemoryRepositoryModule {
 
     @Singleton
     fun reminderSettingsRepository(): ReminderSettingsRepository = InMemoryReminderSettingsRepository()
+
+    @Singleton
+    fun aiConsentRepository(): AiConsentRepository = InMemoryAiConsentRepository()
+
+    @Singleton
+    fun aiStatusRepository(): AiStatusRepository = InMemoryAiStatusRepository()
 }
 
 /** 테스트용 시작점. data 모듈(`DataModule`) 대신 메모리 저장소를 쓴다. */
@@ -82,6 +93,7 @@ class AppModulesTest {
         koin.get<QaViewModel>()
         koin.get<CycleSettingsViewModel>()
         koin.get<ReminderSettingsViewModel>()
+        koin.get<AiStatusViewModel>()
 
         koin.close()
     }

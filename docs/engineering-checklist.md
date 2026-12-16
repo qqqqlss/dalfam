@@ -64,6 +64,7 @@
 |---|---|---|
 | [ ] Apple Team ID 관리 | `Config.xcconfig`에 직접 쓰지 않고 커밋 안 되는 로컬 파일로 분리 | `.gitignore` + xcconfig |
 | [ ] iOS 빌드·테스트 | `:shared:iosSimulatorArm64Test` 통과 확인 | — |
+| [ ] iOS에서 로컬 서버 호출 | http를 막는 ATS 때문에 개발용 예외가 필요한지 시뮬레이터에서 확인 | `Info.plist` |
 | [ ] Swift 연동 | Swift에서 Kotlin 코루틴을 직접 호출해야 하면 SKIE 또는 Swift export(정식 출시 후) 검토 | ADR |
 
 ## 6단계 — 서버를 붙일 때
@@ -71,11 +72,13 @@
 | 항목 | 내용 | 결과물 |
 |---|---|---|
 | [ ] 서버 동기화 결정 | 동의 절차, 암호화, 보관·파기 정책 | ADR (0002 대체) |
-| [ ] `server/` 프로젝트 | 독립 Gradle 빌드, Spring Boot 4.2 + MVC + 가상 스레드, Jackson. 골격·상태 확인(2026-12-14), 가짜 AI로 답하는 `/ai/status`·하루 한도 완료(2026-12-15), 실제 Claude 연결 코드(2026-12-16, 기본은 가짜 AI), 다음은 API 키로 실제 답 확인과 평가, 출시 전 테스트가 끝나면 `/ai/chat`(대화형) | ADR 0011·0012 + 코드 |
+| [ ] `server/` 프로젝트 | 독립 Gradle 빌드, Spring Boot 4.2 + MVC + 가상 스레드, Jackson. 골격·상태 확인(2026-12-14), 가짜 AI로 답하는 `/ai/status`·하루 한도 완료(2026-12-15), 실제 Claude 연결 코드(2026-12-16, 기본은 가짜 AI), API 키로 실제 답 1건 확인, 앱의 동의·상태 요약 화면(2026-12-16), 다음은 평가 세트, 출시 전 테스트가 끝나면 `/ai/chat`(대화형) | ADR 0011·0012 + 코드 |
 | [x] DTO 공유 여부 | 공유하지 않고 앱(`data`)·서버가 각자 정의, JSON 예시 테스트로 검사 | ADR 0011 |
 | [x] 서버 CI | Ubuntu에서 `cd server; ./gradlew test` (Java 21) | `.github/workflows/ci.yml` |
 | [x] 서버 규칙 문서 | 패키지, DTO, 민감정보, 명령 | `server/CLAUDE.md` |
 | [ ] AI 답 평가 | 모델은 Haiku 5.5(effort low)로 정함(2026-12-16). 가상 스냅샷 평가 세트(10~20개)로 안전 규칙(진단 안 함, "안전한 날" 금지, 근거 없이 안심시키지 않음, 진료 이야기 안 함)을 지키는지 확인하고 응답 시간도 잰다. 범위 밖 거절은 대화형 단계에서 더한다 | ADR 0014 |
+| [ ] 앱의 서버 주소 | 지금은 개발 PC의 로컬 서버(`DataPlatformModule`의 `serverUrl`)다. 서버를 배포하면 https 주소로 바꾼다. 그전의 출시 빌드는 AI 요약에 연결하지 못한다 | 코드 |
+| [ ] 동의 문구 검토 | 출시 전에 Anthropic의 최신 보관 정책과 민감정보·국외 이전 동의 요건에 맞는지 확인한다 | 문구 |
 | [ ] AI 비용 안전장치 | 서버 전체 하루 예산 차단기, IP별 요청 제한, 제공사 콘솔 월 한도·알림, 자동 분석을 "기록이 바뀔 때만"으로 바꿀지 | ADR |
 | [ ] 서버 비밀값 | DB 비밀번호·AWS 키는 `application-local.yml`과 환경변수로 | `server/CLAUDE.md` |
 | [ ] 인프라 | AWS 서울 리전(ap-northeast-2) | ADR |

@@ -32,4 +32,7 @@ sealed interface HomeAction {
 
     /** 상단 종 아이콘. "예정일 알림"으로 간다. [HomeScreen]이 가로챈다. */
     data object OpenReminderSettings : HomeAction
+
+    /** 상태 카드의 "AI 상태 요약 보기". [HomeScreen]이 가로챈다. */
+    data object OpenAiStatus : HomeAction
 }

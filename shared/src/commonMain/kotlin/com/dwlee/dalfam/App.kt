@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.dwlee.dalfam.aistatus.AiStatusScreen
 import com.dwlee.dalfam.calendar.CalendarScreen
 import com.dwlee.dalfam.cyclesettings.CycleSettingsScreen
 import com.dwlee.dalfam.history.HistoryScreen
@@ -53,6 +54,7 @@ fun App() {
                         onOpenQa = { backStack.add(Route.Qa) },
                         onOpenCycleSettings = { backStack.add(Route.CycleSettings) },
                         onOpenReminderSettings = { backStack.add(Route.ReminderSettings) },
+                        onOpenAiStatus = { backStack.add(Route.AiStatus) },
                     )
                 }
                 entry<Route.History> {
@@ -69,6 +71,9 @@ fun App() {
                 }
                 entry<Route.ReminderSettings> {
                     ReminderSettingsScreen(onBack = { backStack.removeLastOrNull() })
+                }
+                entry<Route.AiStatus> {
+                    AiStatusScreen(onBack = { backStack.removeLastOrNull() })
                 }
             },
         )

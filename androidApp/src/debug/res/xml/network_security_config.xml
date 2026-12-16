@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 개발 PC의 로컬 서버(http)를 부를 수 있게 한다. `adb reverse tcp:8080 tcp:8080`이 휴대폰의 localhost를 PC로 잇는다. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

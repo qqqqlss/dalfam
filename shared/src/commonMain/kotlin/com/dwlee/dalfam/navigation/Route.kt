@@ -38,6 +38,10 @@ sealed interface Route : NavKey {
     /** 예정일 알림 설정. */
     @Serializable
     data object ReminderSettings : Route
+
+    /** AI 상태 요약. 동의 화면도 이 안에서 보여 준다. */
+    @Serializable
+    data object AiStatus : Route
 }
 
 /**
