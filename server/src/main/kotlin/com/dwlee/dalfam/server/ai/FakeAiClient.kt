@@ -1,14 +1,12 @@
 package com.dwlee.dalfam.server.ai
 
-import org.springframework.stereotype.Component
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /**
  * 실제 AI를 부르지 않고 정해진 문장을 돌려준다. API 키와 비용 없이 앱과 서버를 이어 보기 위한 것이다.
- * 실제 Claude를 연결할 때 이 자리를 바꾼다.
+ * 실제 Claude는 [ClaudeAiClient]이고, 어느 쪽을 쓸지는 [AiConfig]가 고른다.
  */
-@Component
 class FakeAiClient : AiClient {
 
     override fun analyzeStatus(snapshot: CycleSnapshot) = StatusAnalysis(
@@ -22,7 +20,7 @@ class FakeAiClient : AiClient {
             },
         ),
         possibilities = if (snapshot.daysLate > 0) latePossibilities(snapshot) else listOf(todayFertility(snapshot)),
-        consultReasons = consultReasons(snapshot),
+        consultReasons = snapshot.consultReasons(),
     )
 
     /** 예정일이 지났을 때 궁금한 것은 "왜 늦지, 혹시 임신일까"다. */
@@ -61,22 +59,5 @@ class FakeAiClient : AiClient {
         )
     }
 
-    private fun consultReasons(snapshot: CycleSnapshot): List<String> = buildList {
-        snapshot.alerts.forEach { alert ->
-            add(
-                when (alert) {
-                    CycleAlert.SHORT_CYCLE -> "평균 주기가 21일보다 짧아요."
-                    CycleAlert.LONG_CYCLE -> "평균 주기가 35일보다 길어요."
-                    CycleAlert.IRREGULAR -> "최근 주기 길이가 7일 넘게 달라졌어요."
-                },
-            )
-        }
-        if (snapshot.cycleDay > LONG_ABSENCE_DAYS) add("${LONG_ABSENCE_DAYS}일 넘게 생리가 없었어요.")
-    }
-
     private fun LocalDate.toKorean() = "${monthValue}월 ${dayOfMonth}일"
-
-    private companion object {
-        const val LONG_ABSENCE_DAYS = 90
-    }
 }

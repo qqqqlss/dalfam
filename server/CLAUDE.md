@@ -13,11 +13,14 @@ AI 주기 상태 요약(ADR 0010)을 중계하는 Spring Boot 서버. 출시 전
 - 앱과 코드를 공유하지 않는다. DTO는 서버에 따로 두고 Jackson으로 읽는다. 요청 검증은 `@Valid`.
 - API는 공개 계약이다. 필드는 추가만 하고(기본값 있는 선택 필드), 이름 바꾸기·삭제는 하지 않는다. 요청·응답 예시는 `src/test/resources/contract/`에 두고 테스트로 검사한다.
 - 오류 응답은 `@RestControllerAdvice` 한 곳에서 만든다.
-- Claude 호출은 인터페이스 뒤에 둔다. 테스트에서 실제 API를 부르지 않는다.
+- Claude 호출은 인터페이스(`AiClient`) 뒤에 둔다. 테스트에서 실제 API를 부르지 않는다. SDK가 만드는 요청은 로컬 가짜 HTTP 서버로 확인한다(`ClaudeAiClientTest`).
+- 어떤 AI를 쓸지는 `dalfam.ai.provider`가 정한다. 기본은 `fake`(키·비용 없음), 실제 Claude는 `claude`. 모델과 effort도 설정에 있다.
+- AI 지시문은 `src/main/resources/prompts/`에 둔다. 진료 상담 이유처럼 틀리면 안 되는 것은 AI에 맡기지 않고 코드로 만든다.
 
 ## 민감정보
 - 스냅샷, 질문, 답을 로그·예외 메시지에 넣지 않는다. Spring이 처리하지 못한 요청 오류는 받은 값까지 로그에 남기므로 `ApiExceptionHandler`에서 받는다. 남기는 것은 설치 ID, 종류, 토큰 수, 응답 시간, 결과 코드뿐이다.
-- API 키는 환경변수 `ANTHROPIC_API_KEY`로만 받는다. `application.yml`에 비밀값을 쓰지 않는다.
+- SDK 예외의 메시지에는 주고받은 내용이 들어 있을 수 있다. 원인 예외로 이어 붙이지 않고 결과 코드만 남긴다.
+- API 키는 환경변수 `ANTHROPIC_API_KEY`로만 받는다. `application.yml`에 비밀값을 쓰지 않는다. 로컬에서는 커밋되지 않는 `server/.env`에 적고, `bootRun`이 서버 프로세스에만 넣는다. PC 전체 환경변수로 두면 같은 이름을 읽는 다른 도구(Claude Code 등)도 그 키를 쓸 수 있다.
 
 ## 명령
 
@@ -26,4 +29,7 @@ cd server
 ./gradlew test       # 테스트
 ./gradlew bootRun    # 로컬 서버(http://localhost:8080, 상태 확인: /actuator/health)
 ./gradlew build      # 실행 jar: build/libs/
+
+# 실제 Claude로 실행(호출마다 비용이 든다). 먼저 server/.env에 ANTHROPIC_API_KEY=... 한 줄을 적는다.
+./gradlew bootRun --args='--dalfam.ai.provider=claude'
 ```

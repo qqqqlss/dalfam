@@ -1,6 +1,7 @@
 package com.dwlee.dalfam.server.status
 
 import com.dwlee.dalfam.server.ai.AiClient
+import com.dwlee.dalfam.server.ai.AiUnavailableException
 import com.dwlee.dalfam.server.ai.CycleAlert
 import com.dwlee.dalfam.server.ai.CyclePhase
 import com.dwlee.dalfam.server.ai.CycleSnapshot
@@ -62,6 +63,7 @@ class StatusApiTest(
     @BeforeEach
     fun reset() {
         aiClient.received = null
+        aiClient.isUnavailable = false
     }
 
     @Test
@@ -177,6 +179,23 @@ class StatusApiTest(
     }
 
     @Test
+    fun `AI가 답하지 못하면 503으로 답하고 횟수를 돌려준다`() {
+        aiClient.isUnavailable = true
+        repeat(3) {
+            postStatus(requestJson).andExpect {
+                status { isServiceUnavailable() }
+                content { json(contract("ai-unavailable-response.json"), JsonCompareMode.STRICT) }
+            }
+        }
+
+        aiClient.isUnavailable = false
+        postStatus(requestJson).andExpect {
+            status { isOk() }
+            jsonPath("$.quota.manual.remaining") { value(2) }
+        }
+    }
+
+    @Test
     fun `잘못된 요청의 건강 정보를 로그에 남기지 않는다`(output: CapturedOutput) {
         postStatus(requestJson.replaceOnce(Regex.fromLiteral("\"averageCycleLength\": 28"), "\"averageCycleLength\": 98765"))
         postStatus(requestJson.replaceOnce(Regex.fromLiteral("\"LUTEAL\""), "\"SECRET_PHASE\""))
@@ -203,9 +222,11 @@ class StatusApiTest(
     /** 받은 스냅샷을 기억하고, 응답 예시와 같은 값을 돌려준다. */
     class RecordingAiClient : AiClient {
         var received: CycleSnapshot? = null
+        var isUnavailable = false
 
         override fun analyzeStatus(snapshot: CycleSnapshot): StatusAnalysis {
             received = snapshot
+            if (isUnavailable) throw AiUnavailableException("TEST")
             return StatusAnalysis(
                 summary = "예정일이 이틀 지났지만, 지금까지 기록한 주기 안에 있어요.",
                 observations = listOf("평균 주기는 28일이에요."),
