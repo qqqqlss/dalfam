@@ -1,7 +1,6 @@
 package com.dwlee.dalfam.server.ai
 
 import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 /**
  * 실제 AI를 부르지 않고 정해진 문장을 돌려준다. API 키와 비용 없이 앱과 서버를 이어 보기 위한 것이다.
@@ -25,9 +24,8 @@ class FakeAiClient : AiClient {
 
     /** 예정일이 지났을 때 궁금한 것은 "왜 늦지, 혹시 임신일까"다. */
     private fun latePossibilities(snapshot: CycleSnapshot): List<Possibility> {
-        val pastLengths = snapshot.recentStartDates.sorted()
-            .zipWithNext { prev, next -> ChronoUnit.DAYS.between(prev, next).toInt() }
-        val isWithinPastRange = pastLengths.isNotEmpty() && snapshot.cycleDay <= pastLengths.max()
+        val pastLengths = snapshot.recentCycleLengths()
+        val isWithinPastRange = snapshot.isLongerThanAllRecorded() == false
 
         return listOf(
             Possibility(
