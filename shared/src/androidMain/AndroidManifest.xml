@@ -10,6 +10,12 @@
     <!-- 재부팅하면 AlarmManager 예약이 사라지므로 부팅 완료를 받아 다시 예약한다. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!--
+        달팸 서버 호출(AI 상태 요약). 사용자가 동의한 뒤에만 쓴다(ADR 0010).
+        이 권한은 설치할 때 자동으로 허용되어 사용자에게 묻지 않는다.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application>
         <!-- 예약한 시각에 AlarmManager가 깨운다. 우리 앱만 보내므로 exported="false". -->
         <receiver

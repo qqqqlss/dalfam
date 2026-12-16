@@ -33,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dwlee.dalfam.domain.cycle.model.CyclePhase
 import com.dwlee.dalfam.domain.cycle.model.CycleStatus
 import dalfam.shared.generated.resources.Res
+import dalfam.shared.generated.resources.home_button_ai_status
 import dalfam.shared.generated.resources.home_button_history
 import dalfam.shared.generated.resources.home_button_other_day
 import dalfam.shared.generated.resources.home_button_qa
@@ -72,6 +73,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param onOpenQa 여성 건강 상식 Q&A로 가는 일.
  * @param onOpenCycleSettings 내 주기 설정으로 가는 일.
  * @param onOpenReminderSettings 예정일 알림 설정으로 가는 일.
+ * @param onOpenAiStatus AI 상태 요약으로 가는 일.
  */
 @Composable
 fun HomeScreen(
@@ -80,6 +82,7 @@ fun HomeScreen(
     onOpenQa: () -> Unit,
     onOpenCycleSettings: () -> Unit,
     onOpenReminderSettings: () -> Unit,
+    onOpenAiStatus: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     // 화면이 보일 때만 수집한다(백그라운드로 가면 멈춘다).
@@ -95,6 +98,7 @@ fun HomeScreen(
                 HomeAction.OpenQa -> onOpenQa()
                 HomeAction.OpenCycleSettings -> onOpenCycleSettings()
                 HomeAction.OpenReminderSettings -> onOpenReminderSettings()
+                HomeAction.OpenAiStatus -> onOpenAiStatus()
                 else -> viewModel.onAction(action)
             }
         },
@@ -154,7 +158,7 @@ fun HomeContent(
                 when {
                     state.isLoading -> CircularProgressIndicator()
                     state.status == null -> Text(stringResource(Res.string.home_empty))
-                    else -> StatusCard(state.status)
+                    else -> StatusCard(state.status, onOpenAiStatus = { onAction(HomeAction.OpenAiStatus) })
                 }
             }
 
@@ -180,9 +184,12 @@ fun HomeContent(
 }
 
 @Composable
-private fun StatusCard(status: CycleStatus) {
+private fun StatusCard(status: CycleStatus, onOpenAiStatus: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Text(
                 stringResource(Res.string.home_cycle_day, status.cycleDay),
                 style = MaterialTheme.typography.headlineMedium,
@@ -201,6 +208,10 @@ private fun StatusCard(status: CycleStatus) {
                     )
                 },
             )
+            // 기록이 있어야 물어볼 것이 있으므로 상태 카드 안에 둔다.
+            TextButton(onClick = onOpenAiStatus, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(Res.string.home_button_ai_status))
+            }
         }
     }
 }

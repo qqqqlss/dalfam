@@ -1,5 +1,11 @@
 package com.dwlee.dalfam.di
 
+import com.dwlee.dalfam.domain.aistatus.AiConsentRepository
+import com.dwlee.dalfam.domain.aistatus.AiStatusRepository
+import com.dwlee.dalfam.domain.aistatus.usecase.GetCycleSnapshotUseCase
+import com.dwlee.dalfam.domain.aistatus.usecase.ObserveAiStatusUseCase
+import com.dwlee.dalfam.domain.aistatus.usecase.RequestAiStatusUseCase
+import com.dwlee.dalfam.domain.aistatus.usecase.UpdateAiConsentUseCase
 import com.dwlee.dalfam.domain.common.time.DateProvider
 import com.dwlee.dalfam.domain.common.time.DateTimeProvider
 import com.dwlee.dalfam.domain.common.time.SystemDateTimeProvider
@@ -137,4 +143,45 @@ class DomainModule {
     @Factory
     fun updateReminderSettings(repository: ReminderSettingsRepository) =
         UpdateReminderSettingsUseCase(repository = repository)
+
+    @Factory
+    fun getCycleSnapshot(getCycleStatus: GetCycleStatusUseCase) = GetCycleSnapshotUseCase(getCycleStatus = getCycleStatus)
+
+    @Factory
+    fun observeAiStatus(
+        consentRepository: AiConsentRepository,
+        statusRepository: AiStatusRepository,
+        periodRepository: PeriodRepository,
+        preferencesRepository: CyclePreferencesRepository,
+        dateProvider: DateProvider,
+        getCycleSnapshot: GetCycleSnapshotUseCase,
+    ) = ObserveAiStatusUseCase(
+        consentRepository = consentRepository,
+        statusRepository = statusRepository,
+        periodRepository = periodRepository,
+        preferencesRepository = preferencesRepository,
+        dateProvider = dateProvider,
+        getCycleSnapshot = getCycleSnapshot,
+    )
+
+    @Factory
+    fun requestAiStatus(
+        consentRepository: AiConsentRepository,
+        statusRepository: AiStatusRepository,
+        periodRepository: PeriodRepository,
+        preferencesRepository: CyclePreferencesRepository,
+        dateProvider: DateProvider,
+        getCycleSnapshot: GetCycleSnapshotUseCase,
+    ) = RequestAiStatusUseCase(
+        consentRepository = consentRepository,
+        statusRepository = statusRepository,
+        periodRepository = periodRepository,
+        preferencesRepository = preferencesRepository,
+        dateProvider = dateProvider,
+        getCycleSnapshot = getCycleSnapshot,
+    )
+
+    @Factory
+    fun updateAiConsent(consentRepository: AiConsentRepository, statusRepository: AiStatusRepository) =
+        UpdateAiConsentUseCase(consentRepository = consentRepository, statusRepository = statusRepository)
 }
