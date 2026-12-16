@@ -7,6 +7,8 @@ interface AiClient {
      * 주기 기록을 보고 지금 상태를 설명한다. 답이 다 만들어질 때까지 기다린다.
      *
      * 기록을 근거로 가능성을 따져 걱정을 덜어 준다. 근거 없이 안심시키거나 진료만 권하지 않는다(ADR 0013).
+     *
+     * @throws AiUnavailableException 답을 받지 못했거나 쓸 수 없는 답일 때.
      */
     fun analyzeStatus(snapshot: CycleSnapshot): StatusAnalysis
 }
@@ -37,3 +39,10 @@ data class Possibility(
 
 /** 얼마나 그럴듯한지. 날짜만으로는 확률을 낼 수 없으므로 퍼센트로 말하지 않는다. */
 enum class Likelihood { LIKELY, POSSIBLE, UNLIKELY }
+
+/**
+ * AI의 답을 쓸 수 없다. 사용자가 잠시 뒤 다시 해 볼 수 있다.
+ *
+ * @property result 로그에 남길 결과 코드. 주고받은 내용은 넣지 않는다.
+ */
+class AiUnavailableException(val result: String) : RuntimeException("AI 답을 받지 못했다: $result")

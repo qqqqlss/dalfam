@@ -1,5 +1,6 @@
 package com.dwlee.dalfam.server.common
 
+import com.dwlee.dalfam.server.ai.AiUnavailableException
 import com.dwlee.dalfam.server.quota.DailyLimitReachedException
 import com.dwlee.dalfam.server.quota.QuotaResponse
 import com.dwlee.dalfam.server.quota.toResponse
@@ -34,4 +35,9 @@ class ApiExceptionHandler {
     @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
     fun handleDailyLimitReached(e: DailyLimitReachedException) =
         LimitReachedResponse(code = "DAILY_LIMIT_REACHED", quota = e.quota.toResponse())
+
+    /** AI가 답하지 못했다. 쓴 횟수는 이미 돌려줬으므로 앱은 다시 시도하게 안내한다. 자세한 까닭은 로그에만 남긴다. */
+    @ExceptionHandler(AiUnavailableException::class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    fun handleAiUnavailable() = ErrorResponse(code = "AI_UNAVAILABLE")
 }
