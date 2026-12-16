@@ -95,6 +95,22 @@ class ClaudeAiClientTest {
     }
 
     @Test
+    fun `AI가 세지 않도록 주기 길이를 계산해 함께 보낸다`() {
+        responseBody = message(text = ANSWER)
+
+        client.analyzeStatus(testSnapshot())
+
+        val body = checkNotNull(receivedBody)
+        val input = jsonMapper.readTree(body["messages"].single()["content"].stringValue())
+        assertEquals(listOf(29), input["recentCycleLengths"].toList().map { it.intValue() })
+        assertTrue(input["longerThanAllRecorded"].booleanValue())
+        // 지시문은 이 이름으로 값의 뜻을 설명한다. 보내는 이름이 바뀌면 지시문도 고쳐야 한다.
+        input.propertyNames().forEach { name ->
+            assertTrue(name in body["system"].stringValue(), "지시문에 $name 설명이 없다")
+        }
+    }
+
+    @Test
     fun `답의 모양을 JSON 스키마로 정해 보낸다`() {
         responseBody = message(text = ANSWER)
 
