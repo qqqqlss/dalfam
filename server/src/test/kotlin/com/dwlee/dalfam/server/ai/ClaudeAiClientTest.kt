@@ -91,11 +91,32 @@ class ClaudeAiClientTest {
         val snapshot = jsonMapper.readTree(body["messages"].single()["content"].stringValue())
         assertEquals("2026-12-15", snapshot["today"].stringValue())
         assertEquals("2026-10-17", snapshot["recentStartDates"][0].stringValue())
-        assertEquals("LOW", snapshot["fertility"].stringValue())
+        // 보내면 "지금은 가능성이 낮은 시기"라고 말해 "안전한 날"로 읽힌다.
+        assertFalse(snapshot.has("fertility"))
     }
 
     @Test
-    fun `AI가 세지 않도록 주기 길이를 계산해 함께 보낸다`() {
+    fun `지금 상황에 맞는 지시문만 보낸다`() {
+        responseBody = message(text = ANSWER)
+        val late = testSnapshot()
+        val afterFertile = late.copy(daysLate = 0, daysUntilNextPeriod = 3)
+        val firstFertileDay = afterFertile.copy(fertileWindowStart = late.today)
+        val beforeFertile = afterFertile.copy(fertileWindowStart = late.today.plusDays(1))
+
+        fun situationsSentFor(snapshot: CycleSnapshot): List<String> {
+            client.analyzeStatus(snapshot)
+            return checkNotNull(receivedBody)["system"].stringValue().lines().filter { it.startsWith("# 지금 상황") }
+        }
+
+        assertEquals(listOf("# 지금 상황: 예정일이 지났다"), situationsSentFor(late))
+        val fertileStarted = listOf("# 지금 상황: 예정일 전이고, 예상 가임기가 시작됐거나 지났다")
+        assertEquals(fertileStarted, situationsSentFor(afterFertile))
+        assertEquals(fertileStarted, situationsSentFor(firstFertileDay))
+        assertEquals(listOf("# 지금 상황: 예상 가임기가 아직 시작되지 않았다"), situationsSentFor(beforeFertile))
+    }
+
+    @Test
+    fun `AI가 세지 않도록 주기 길이와 예정일을 계산해 함께 보낸다`() {
         responseBody = message(text = ANSWER)
 
         client.analyzeStatus(testSnapshot())
@@ -104,6 +125,7 @@ class ClaudeAiClientTest {
         val input = jsonMapper.readTree(body["messages"].single()["content"].stringValue())
         assertEquals(listOf(29), input["recentCycleLengths"].toList().map { it.intValue() })
         assertTrue(input["longerThanAllRecorded"].booleanValue())
+        assertEquals(testSnapshot().nextPeriodDate().toString(), input["nextPeriodDate"].stringValue())
         // 지시문은 이 이름으로 값의 뜻을 설명한다. 보내는 이름이 바뀌면 지시문도 고쳐야 한다.
         input.propertyNames().forEach { name ->
             assertTrue(name in body["system"].stringValue(), "지시문에 $name 설명이 없다")
