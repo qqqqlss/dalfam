@@ -26,3 +26,4 @@
 | [0013](0013-send-start-dates-to-ai.md) | AI 상태 요약: 기록으로 가능성을 따져 걱정을 덜어 준다 | 채택 |
 | [0014](0014-haiku-for-status.md) | AI 상태 요약 모델: Haiku 5.5만 쓴다 | 채택 |
 | [0015](0015-ai-chat-before-release-test.md) | AI 기능 순서: 추가 질문(대화형)까지 만들고 출시 전 테스트를 한다 | 채택 |
+| [0016](0016-theme-color-and-cycle-colors.md) | 테마 색은 고를 수 있게, 주기의 뜻을 가진 색은 고정 | 채택 |
