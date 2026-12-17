@@ -45,12 +45,25 @@ fun readEnvFile(file: File): Map<String, String> = file.readLines()
     .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
     .filterValues { it.isNotEmpty() }
 
-// API 키를 PC 전체에 두지 않고 로컬 서버에만 준다. .env가 있으면 bootRun으로 켠 서버의 환경변수로만 넣는다.
-tasks.bootRun {
+/** API 키를 PC 전체에 두지 않고 이 작업이 켠 프로세스에만 준다. .env가 있으면 그 환경변수로만 넣는다. */
+fun JavaExec.useEnvFile() {
     val envFile = file(".env")
     doFirst {
         if (envFile.exists()) environment(readEnvFile(envFile))
     }
+}
+
+tasks.bootRun { useEnvFile() }
+
+// 가상의 기록을 실제 Claude에 물어보고 답을 eval/status-answers.md에 남긴다. 비용이 들어 test·build에는 넣지 않는다.
+tasks.register<JavaExec>("evalStatus") {
+    group = "verification"
+    description = "실제 Claude로 상태 요약을 평가한다(비용이 든다)."
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "com.dwlee.dalfam.server.eval.StatusEvalKt"
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    args(file("eval/status-answers.md").path)
+    useEnvFile()
 }
 
 tasks.withType<Test> {

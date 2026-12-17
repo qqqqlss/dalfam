@@ -1,6 +1,6 @@
 # 달팸 서버 규칙
 
-AI 주기 상태 요약(ADR 0010)을 중계하는 Spring Boot 서버. 출시 전 테스트까지는 `/ai/status`(상태 요약)만 만들고, 끝나면 `/ai/chat`(추가 질문)을 더한다(ADR 0012). 구성의 이유는 ADR 0011에 있다.
+AI 주기 상태 요약(ADR 0010)을 중계하는 Spring Boot 서버. `/ai/status`(상태 요약)에 이어 `/ai/chat`(추가 질문)까지 만들고 출시 전 테스트를 한다(ADR 0015). 구성의 이유는 ADR 0011에 있다.
 루트 `CLAUDE.md`의 건강 데이터·비밀값·브랜치·커밋 규칙은 여기에도 그대로 적용한다. "공통 코드"·"아키텍처" 규칙은 앱 전용이다.
 
 ## 프로젝트
@@ -15,7 +15,7 @@ AI 주기 상태 요약(ADR 0010)을 중계하는 Spring Boot 서버. 출시 전
 - 오류 응답은 `@RestControllerAdvice` 한 곳에서 만든다.
 - Claude 호출은 인터페이스(`AiClient`) 뒤에 둔다. 테스트에서 실제 API를 부르지 않는다. SDK가 만드는 요청은 로컬 가짜 HTTP 서버로 확인한다(`ClaudeAiClientTest`).
 - 어떤 AI를 쓸지는 `dalfam.ai.provider`가 정한다. 기본은 `fake`(키·비용 없음), 실제 Claude는 `claude`. 모델과 effort도 설정에 있다.
-- AI 지시문은 `src/main/resources/prompts/`에 둔다. 진료 상담 이유처럼 틀리면 안 되는 것은 AI에 맡기지 않고 코드로 만든다.
+- AI 지시문은 `src/main/resources/prompts/`에 둔다. 상황에 따라 달라지는 규칙은 파일을 나누고, 코드가 상황을 판단해 맞는 것만 보낸다. 진료 상담 이유처럼 틀리면 안 되는 것은 AI에 맡기지 않고 코드로 만든다.
 
 ## 민감정보
 - 스냅샷, 질문, 답을 로그·예외 메시지에 넣지 않는다. Spring이 처리하지 못한 요청 오류는 받은 값까지 로그에 남기므로 `ApiExceptionHandler`에서 받는다. 남기는 것은 설치 ID, 종류, 토큰 수, 응답 시간, 결과 코드뿐이다.
@@ -32,6 +32,9 @@ cd server
 
 # 실제 Claude로 실행(호출마다 비용이 든다). 먼저 server/.env에 ANTHROPIC_API_KEY=... 한 줄을 적는다.
 ./gradlew bootRun --args='--dalfam.ai.provider=claude'
+
+# 가상의 기록 19개를 실제 Claude에 물어 eval/status-answers.md에 답을 남긴다(비용이 든다). 지시문이나 모델을 바꾸면 돌려서 답을 읽고 견준다.
+./gradlew evalStatus
 
 # 앱(디버그 빌드)에서 로컬 서버를 부르려면 휴대폰·에뮬레이터의 localhost를 PC로 잇는다. 기기를 다시 연결하면 다시 한다.
 adb reverse tcp:8080 tcp:8080
