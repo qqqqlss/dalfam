@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    앱 아이콘. 휴대폰마다 원·둥근 네모 등으로 잘라 보여 준다.
+    그림이 바탕까지 모두 들어 있는 한 장이라 앞면(foreground)에 두고, 뒷면은 움직일 때만 살짝 보이는 단색이다.
+    달력은 어떤 모양으로 잘라도 남는 가운데 원 안에 들어가게 맞췄다. minSdk가 26이라 예전 방식 PNG는 두지 않는다.
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>
