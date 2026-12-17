@@ -49,11 +49,12 @@ class FakeAiClient : AiClient {
     private fun todayFertility(snapshot: CycleSnapshot) = when (snapshot.fertility) {
         Fertility.PEAK -> Possibility("오늘 임신될 가능성", Likelihood.POSSIBLE, "배란이 예상되는 기간이라 다른 날보다 높은 때예요.")
         Fertility.HIGH -> Possibility("오늘 임신될 가능성", Likelihood.POSSIBLE, "예상 가임기 안이라 다른 날보다 높은 때예요.")
-        // 가임기가 아니어도 임신할 수 있다. "안전한 날"로 읽힐 문구를 쓰지 않는다.
+        // 가임기가 아니어도 임신할 수 있다. 낮다고 하면 "안전한 날"로 읽히므로 UNLIKELY도 쓰지 않는다.
         Fertility.LOW -> Possibility(
-            title = "오늘 임신될 가능성",
-            likelihood = Likelihood.UNLIKELY,
-            reason = "예상 가임기가 아니라 비교적 낮은 때예요. 다만 예상이라 빗나갈 수 있어요.",
+            title = "임신 가능성",
+            likelihood = Likelihood.POSSIBLE,
+            reason = "예상 가임기는 ${snapshot.fertileWindowStart.toKorean()}~${snapshot.fertileWindowEnd.toKorean()}이에요. " +
+                "예상이라 빗나갈 수 있어요.",
         )
     }
 

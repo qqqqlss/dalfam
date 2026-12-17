@@ -23,6 +23,16 @@ class CycleLengthsTest {
     }
 
     @Test
+    fun `기록을 빠뜨린 것으로 보이는 간격은 주기로 치지 않는다`() {
+        // 28일, 84일(기록 누락), 28일
+        val starts = listOf("2026-06-25", "2026-07-23", "2026-10-15", "2026-11-12")
+        val snapshot = snapshot(starts, cycleDay = 35)
+
+        assertEquals(listOf(28, 28), snapshot.recentCycleLengths())
+        assertEquals(true, snapshot.isLongerThanAllRecorded())
+    }
+
+    @Test
     fun `시작일이 하나면 견줄 주기가 없다`() {
         val snapshot = snapshot(starts = listOf("2026-11-15"))
 
@@ -37,6 +47,17 @@ class CycleLengthsTest {
 
         assertEquals(false, snapshot(starts, cycleDay = 30).isLongerThanAllRecorded())
         assertEquals(true, snapshot(starts, cycleDay = 31).isLongerThanAllRecorded())
+    }
+
+    @Test
+    fun `예정일은 남은 날과 지난 날로 되짚는다`() {
+        val today = LocalDate.parse("2026-12-16")
+
+        // Haiku가 오늘(12월 16일)을 예정일이라고 한 적이 있다.
+        val late = testSnapshot().copy(today = today, daysUntilNextPeriod = 0, daysLate = 4)
+        assertEquals(LocalDate.parse("2026-12-12"), late.nextPeriodDate())
+        val early = testSnapshot().copy(today = today, daysUntilNextPeriod = 5, daysLate = 0)
+        assertEquals(LocalDate.parse("2026-12-21"), early.nextPeriodDate())
     }
 
     private fun snapshot(starts: List<String>, cycleDay: Int = 31) =

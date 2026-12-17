@@ -10,14 +10,15 @@ import com.anthropic.models.messages.StopReason
 import com.anthropic.models.messages.StructuredMessage
 import com.anthropic.models.messages.StructuredOutputConfig
 import com.fasterxml.jackson.annotation.JsonPropertyDescription
-import com.fasterxml.jackson.annotation.JsonUnwrapped
 import org.slf4j.LoggerFactory
 import org.springframework.core.io.ClassPathResource
 import tools.jackson.databind.json.JsonMapper
+import java.time.LocalDate
 import kotlin.time.TimeSource
 
 /**
- * 실제 Claude를 부른다(ADR 0013·0014). 지시문은 `resources/prompts/status-system.md`에 있다.
+ * 실제 Claude를 부른다(ADR 0013·0014). 지시문은 `resources/prompts/`에 있다.
+ * 공통 지시문(`status-system.md`)에, 지금 상황에 맞는 규칙 하나를 골라 붙인다([situationPrompt]).
  *
  * 스냅샷과 답은 로그에도 예외에도 싣지 않는다. SDK 예외의 메시지에는 주고받은 내용이 들어 있을 수 있어,
  * 원인 예외로 이어 붙이지 않고 결과 코드만 남긴다.
@@ -29,7 +30,10 @@ class ClaudeAiClient(
 ) : AiClient {
 
     private val log = LoggerFactory.getLogger(javaClass)
-    private val systemPrompt = ClassPathResource("prompts/status-system.md").getContentAsString(Charsets.UTF_8)
+    private val commonPrompt = readPrompt("status-system")
+    private val latePrompt = readPrompt("status-late")
+    private val fertileStartedPrompt = readPrompt("status-fertile-started")
+    private val beforeFertilePrompt = readPrompt("status-before-fertile")
 
     override fun analyzeStatus(snapshot: CycleSnapshot): StatusAnalysis {
         val started = TimeSource.Monotonic.markNow()
@@ -66,11 +70,23 @@ class ClaudeAiClient(
                     .effort(OutputConfig.Effort.of(properties.effort))
                     .build(),
             )
-            .system(systemPrompt)
+            .system(commonPrompt + "\n" + situationPrompt(snapshot))
             .addUserMessage(jsonMapper.writeValueAsString(snapshot.toClaudeInput()))
             .build()
         return client.messages().create(params)
     }
+
+    /**
+     * 지금 상황에 맞는 규칙만 보낸다. 모든 상황의 규칙을 함께 보내면 Haiku가 다른 상황의 문장을 가져다 쓴다.
+     * 예: 이미 늦었는데 "예정일이 지나도 생리가 시작되지 않으면".
+     */
+    private fun situationPrompt(snapshot: CycleSnapshot) = when {
+        snapshot.daysLate > 0 -> latePrompt
+        snapshot.today >= snapshot.fertileWindowStart -> fertileStartedPrompt
+        else -> beforeFertilePrompt
+    }
+
+    private fun readPrompt(name: String) = ClassPathResource("prompts/$name.md").getContentAsString(Charsets.UTF_8)
 
     private fun StructuredMessage<ClaudeStatusAnswer>.readAnswer(): ClaudeStatusAnswer {
         // 거절하거나 잘린 답도 HTTP 200으로 온다. 내용을 읽기 전에 먼저 확인한다.
@@ -93,22 +109,47 @@ class ClaudeAiClient(
 }
 
 /**
- * Claude에게 보내는 값. 앱이 보낸 스냅샷에, AI가 세면 틀릴 수 있는 값을 서버가 계산해 더한다.
+ * Claude에게 보내는 값. 앱이 보낸 스냅샷에서 고르고, AI가 세면 틀릴 수 있는 값을 서버가 계산해 더한다.
+ *
+ * 오늘 임신될 가능성의 추정치(fertility)는 보내지 않는다. 말하지 말라고 해도 LOW를 보고 "가능성이 낮은 시기"라고
+ * 해서 "안전한 날"로 읽혔다(ADR 0013).
  *
  * 이름을 바꾸면 이 이름으로 뜻을 설명하는 `status-system.md`도 함께 고친다.
  */
 internal data class ClaudeStatusInput(
-    // 안쪽 객체로 묶지 않고 필드를 같은 높이에 펼친다.
-    @get:JsonUnwrapped
-    val snapshot: CycleSnapshot,
+    val today: LocalDate,
+    val recentStartDates: List<LocalDate>,
     val recentCycleLengths: List<Int>,
     val longerThanAllRecorded: Boolean?,
+    val cycleDay: Int,
+    val phase: CyclePhase,
+    val fertileWindowStart: LocalDate,
+    val fertileWindowEnd: LocalDate,
+    val nextPeriodDate: LocalDate,
+    val daysUntilNextPeriod: Int,
+    val daysLate: Int,
+    val averageCycleLength: Int,
+    val averagePeriodLength: Int,
+    val recordedCycleCount: Int,
+    val alerts: Set<CycleAlert>,
 )
 
 private fun CycleSnapshot.toClaudeInput() = ClaudeStatusInput(
-    snapshot = this,
+    today = today,
+    recentStartDates = recentStartDates,
     recentCycleLengths = recentCycleLengths(),
     longerThanAllRecorded = isLongerThanAllRecorded(),
+    cycleDay = cycleDay,
+    phase = phase,
+    fertileWindowStart = fertileWindowStart,
+    fertileWindowEnd = fertileWindowEnd,
+    nextPeriodDate = nextPeriodDate(),
+    daysUntilNextPeriod = daysUntilNextPeriod,
+    daysLate = daysLate,
+    averageCycleLength = averageCycleLength,
+    averagePeriodLength = averagePeriodLength,
+    recordedCycleCount = recordedCycleCount,
+    alerts = alerts,
 )
 
 /** Claude에게 받는 답의 모양. 설명은 JSON 스키마에 실려 Claude가 읽는다. 진료 상담 이유는 규칙으로 만들어 여기 없다. */

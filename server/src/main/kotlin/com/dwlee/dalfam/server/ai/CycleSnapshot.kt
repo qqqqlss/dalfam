@@ -9,8 +9,8 @@ import java.time.LocalDate
  * AI가 현재 상태를 볼 때 쓰는 값. AI에 넘기는 건강 정보는 이것이 전부다(ADR 0013).
  *
  * 기록한 날짜와, 그 날짜로 앱이 계산한 값을 함께 받는다. AI는 날짜에서 흐름을 읽고, 며칠째·며칠 지남 같은
- * 숫자는 직접 세지 않고 앱이 계산한 값을 쓴다. AI는 날짜 계산을 틀릴 수 있다. 주기 길이는 받은 시작일로 서버가
- * 계산해 더한다([recentCycleLengths]).
+ * 숫자는 직접 세지 않고 앱이 계산한 값을 쓴다. AI는 날짜 계산을 틀릴 수 있다. 주기 길이와 예정일은 서버가
+ * 계산해 더한다([recentCycleLengths], [nextPeriodDate]).
  *
  * @property today 사용자 기기의 오늘 날짜.
  * @property recentStartDates 기록한 생리 시작일 중 최근 것. 최대 [MAX_START_DATES]개.
