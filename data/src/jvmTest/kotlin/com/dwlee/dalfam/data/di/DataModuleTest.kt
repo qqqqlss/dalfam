@@ -14,6 +14,8 @@ import com.dwlee.dalfam.domain.cycle.model.CyclePreferences
 import com.dwlee.dalfam.domain.cycle.model.Period
 import com.dwlee.dalfam.domain.notification.ReminderSettingsRepository
 import com.dwlee.dalfam.domain.notification.model.ReminderSettings
+import com.dwlee.dalfam.domain.theme.ThemeColorRepository
+import com.dwlee.dalfam.domain.theme.model.ThemeColor
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respondError
@@ -103,6 +105,18 @@ class DataModuleTest {
         repository.update(ReminderSettings(isEnabled = true, daysBefore = 1))
 
         assertEquals(ReminderSettings(isEnabled = true, daysBefore = 1), repository.observe().first())
+
+        koin.close()
+    }
+
+    @Test
+    fun Koin으로_꺼낸_테마_색_Repository로_저장하고_조회한다() = runTest {
+        val koin = koinApplication<DataTestApp>().koin
+
+        val repository = koin.get<ThemeColorRepository>()
+        repository.update(ThemeColor.LAVENDER)
+
+        assertEquals(ThemeColor.LAVENDER, repository.observe().first())
 
         koin.close()
     }

@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dwlee.dalfam.theme.DalfamTheme
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.action_back
 import dalfam.shared.generated.resources.action_save
@@ -211,7 +212,7 @@ private fun LengthSettingCard(
 @Preview
 @Composable
 private fun CycleSettingsContentPreview() {
-    MaterialTheme {
+    DalfamTheme {
         val initial = CycleSettingsUiState(isLoading = false)
         CycleSettingsContent(
             state = initial.copy(cycleLength = initial.cycleLength.copy(value = 32, isUnknown = false)),

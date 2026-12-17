@@ -32,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dwlee.dalfam.notification.rememberNotificationPermissionState
+import com.dwlee.dalfam.theme.DalfamTheme
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.action_back
 import dalfam.shared.generated.resources.ic_arrow_back
@@ -218,7 +219,7 @@ private fun DaysBeforeCard(
 @Preview
 @Composable
 private fun ReminderSettingsContentPreview() {
-    MaterialTheme {
+    DalfamTheme {
         ReminderSettingsContent(
             state = ReminderSettingsUiState(isLoading = false, isEnabled = true, daysBefore = 2),
             showPermissionWarning = false,

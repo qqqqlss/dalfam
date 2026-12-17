@@ -16,7 +16,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +42,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dwlee.dalfam.domain.cycle.model.PeriodCalendar
+import com.dwlee.dalfam.theme.CycleColors
+import com.dwlee.dalfam.theme.DalfamTheme
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.action_back
 import dalfam.shared.generated.resources.calendar_hint
@@ -225,11 +226,12 @@ private fun WeekdayRow() {
  */
 @Composable
 private fun DayCell(day: CalendarDay, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val cycleColors = DalfamTheme.cycleColors
+    val onSurface = MaterialTheme.colorScheme.onSurface
     val mark = day.mark()
     // 표시가 있는 미래 날짜까지 흐리면 진한 원(배란 예상) 위 숫자가 읽히지 않는다. 빈 칸만 흐린다.
     val isDimmed = !day.isSelectable && mark == null
-    val textColor = mark.contentColor(colors).let { if (isDimmed) it.copy(alpha = DISABLED_ALPHA) else it }
+    val textColor = (mark?.contentColor(cycleColors) ?: onSurface).let { if (isDimmed) it.copy(alpha = DISABLED_ALPHA) else it }
 
     // Modifier는 순서대로 적용된다. 원으로 자르고(clip) → 색칠 → 테두리 → 누르기 순서여야
     // 누를 때 물결(ripple)이 색 위에 원 모양으로 보인다.
@@ -237,8 +239,8 @@ private fun DayCell(day: CalendarDay, onClick: () -> Unit) {
         .fillMaxSize()
         .padding(2.dp)
         .clip(CircleShape)
-        .dayMark(mark, colors)
-    if (day.isToday) modifier = modifier.border(2.dp, colors.onSurface, CircleShape)
+        .dayMark(mark, cycleColors)
+    if (day.isToday) modifier = modifier.border(2.dp, onSurface, CircleShape)
     modifier = modifier.toggleable(value = day.isStart, enabled = day.isSelectable, role = Role.Checkbox) { onClick() }
 
     Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -249,7 +251,7 @@ private fun DayCell(day: CalendarDay, onClick: () -> Unit) {
 /** 표시 종류마다 작은 원과 이름을 늘어놓는다. 칸이 모자라면 다음 줄로 넘어간다(FlowRow). */
 @Composable
 private fun Legend() {
-    val colors = MaterialTheme.colorScheme
+    val cycleColors = DalfamTheme.cycleColors
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -257,7 +259,7 @@ private fun Legend() {
         ) {
             DayMark.entries.forEach { mark ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(modifier = Modifier.size(14.dp).clip(CircleShape).dayMark(mark, colors))
+                    Box(modifier = Modifier.size(14.dp).clip(CircleShape).dayMark(mark, cycleColors))
                     Text(stringResource(mark.labelRes()), style = MaterialTheme.typography.labelMedium)
                 }
             }
@@ -265,7 +267,7 @@ private fun Legend() {
         Text(
             stringResource(Res.string.calendar_prediction_note),
             style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -285,23 +287,25 @@ private fun CalendarDay.mark(): DayMark? = when {
     else -> null
 }
 
-/** 칸과 범례가 같은 모양을 쓰도록 한곳에 둔다. 예정 기간은 아직 오지 않았다는 뜻으로 점선 원. */
-private fun Modifier.dayMark(mark: DayMark?, colors: ColorScheme): Modifier = when (mark) {
-    DayMark.START -> background(colors.primary)
-    DayMark.PERIOD -> background(colors.primaryContainer)
-    DayMark.PREDICTED_PERIOD -> dashedCircle(colors.primary)
-    DayMark.OVULATION -> background(colors.tertiary)
-    DayMark.FERTILE -> background(colors.tertiaryContainer)
+/**
+ * 칸과 범례가 같은 모양을 쓰도록 한곳에 둔다. 예정 기간은 아직 오지 않았다는 뜻으로 점선 원.
+ * 색은 테마 색(`MaterialTheme.colorScheme`)이 아니라 늘 같은 [CycleColors]에서 꺼낸다(ADR 0016).
+ */
+private fun Modifier.dayMark(mark: DayMark?, colors: CycleColors): Modifier = when (mark) {
+    DayMark.START -> background(colors.periodStart)
+    DayMark.PERIOD -> background(colors.period)
+    DayMark.PREDICTED_PERIOD -> dashedCircle(colors.predictedPeriod)
+    DayMark.OVULATION -> background(colors.ovulation)
+    DayMark.FERTILE -> background(colors.fertile)
     null -> this
 }
 
-private fun DayMark?.contentColor(colors: ColorScheme): Color = when (this) {
-    DayMark.START -> colors.onPrimary
-    DayMark.PERIOD -> colors.onPrimaryContainer
-    DayMark.PREDICTED_PERIOD -> colors.primary
-    DayMark.OVULATION -> colors.onTertiary
-    DayMark.FERTILE -> colors.onTertiaryContainer
-    null -> colors.onSurface
+private fun DayMark.contentColor(colors: CycleColors): Color = when (this) {
+    DayMark.START -> colors.onPeriodStart
+    DayMark.PERIOD -> colors.onPeriod
+    DayMark.PREDICTED_PERIOD -> colors.predictedPeriod
+    DayMark.OVULATION -> colors.onOvulation
+    DayMark.FERTILE -> colors.onFertile
 }
 
 private fun DayMark.labelRes(): StringResource = when (this) {
@@ -352,7 +356,7 @@ private fun CalendarContentPreview() {
         ovulationDays = (15..19).mapTo(mutableSetOf()) { LocalDate(2026, 12, it) },
     )
     val month = YearMonth(2026, 12)
-    MaterialTheme {
+    DalfamTheme {
         CalendarContent(
             state = CalendarUiState(
                 isLoading = false,

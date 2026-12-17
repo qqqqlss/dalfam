@@ -77,8 +77,20 @@
     <string name="qa_irregular_cycle_answer">주기는 사람마다 다르고, 가끔 며칠씩 달라지는 건 흔해요. 다만 이럴 때는 병원에서 상담받아 보세요.\n• 주기가 21일보다 짧거나 35일보다 긴 일이 반복될 때\n• 최근 주기 길이가 7일 넘게 들쭉날쭉할 때\n주기가 불규칙하면 달팸의 예측도 덜 정확해져요.</string>
     <string name="qa_disclaimer">일반적인 건강 정보이며 진료를 대신하지 않아요.</string>
 
+    <!-- 설정 -->
+    <string name="home_open_settings">설정</string>
+    <string name="settings_title">설정</string>
+
+    <!-- 테마 색 -->
+    <string name="theme_settings_title">테마 색</string>
+    <string name="theme_settings_fixed_colors_note">달력의 생리일과 가임기 색은 테마를 바꿔도 그대로예요.</string>
+    <string name="theme_color_pink">분홍</string>
+    <string name="theme_color_lavender">라벤더</string>
+    <string name="theme_color_sky">하늘</string>
+    <string name="theme_color_mint">민트</string>
+    <string name="theme_color_apricot">살구</string>
+
     <!-- 내 주기 설정 -->
-    <string name="home_open_cycle_settings">내 주기 설정</string>
     <string name="cycle_settings_title">내 주기 설정</string>
     <string name="cycle_settings_description">기록이 쌓이기 전까지 예정일 계산에 써요. 기록으로 주기를 계산할 수 있게 되면 기록을 우선해요.</string>
     <string name="cycle_settings_cycle_label">평소 주기</string>
@@ -93,7 +105,6 @@
     <string name="cycle_settings_increase">하루 늘리기</string>
 
     <!-- 예정일 알림. 알림 문구에는 "생리"라는 말을 쓰지 않는다(잠금 화면 노출, ADR 0009). -->
-    <string name="home_open_reminder_settings">예정일 알림</string>
     <string name="reminder_settings_title">예정일 알림</string>
     <string name="reminder_settings_enable">알림 받기</string>
     <string name="reminder_settings_description">다음 예정일 며칠 전 오전 9시에 알려 드려요.</string>

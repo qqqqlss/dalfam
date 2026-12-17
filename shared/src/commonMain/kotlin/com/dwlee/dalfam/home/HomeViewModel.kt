@@ -66,8 +66,7 @@ class HomeViewModel(
             HomeAction.OpenCalendar,
             HomeAction.OpenHistory,
             HomeAction.OpenQa,
-            HomeAction.OpenCycleSettings,
-            HomeAction.OpenReminderSettings,
+            HomeAction.OpenSettings,
             HomeAction.OpenAiStatus,
             -> Unit
         }
