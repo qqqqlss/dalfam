@@ -27,6 +27,9 @@ import com.dwlee.dalfam.domain.notification.usecase.GetPeriodReminderUseCase
 import com.dwlee.dalfam.domain.notification.usecase.ObservePeriodReminderUseCase
 import com.dwlee.dalfam.domain.notification.usecase.ObserveReminderSettingsUseCase
 import com.dwlee.dalfam.domain.notification.usecase.UpdateReminderSettingsUseCase
+import com.dwlee.dalfam.domain.theme.ThemeColorRepository
+import com.dwlee.dalfam.domain.theme.usecase.ObserveThemeColorUseCase
+import com.dwlee.dalfam.domain.theme.usecase.UpdateThemeColorUseCase
 import org.koin.core.annotation.Factory
 import org.koin.core.annotation.Module
 import org.koin.core.annotation.Singleton
@@ -143,6 +146,12 @@ class DomainModule {
     @Factory
     fun updateReminderSettings(repository: ReminderSettingsRepository) =
         UpdateReminderSettingsUseCase(repository = repository)
+
+    @Factory
+    fun observeThemeColor(repository: ThemeColorRepository) = ObserveThemeColorUseCase(repository = repository)
+
+    @Factory
+    fun updateThemeColor(repository: ThemeColorRepository) = UpdateThemeColorUseCase(repository = repository)
 
     @Factory
     fun getCycleSnapshot(getCycleStatus: GetCycleStatusUseCase) = GetCycleSnapshotUseCase(getCycleStatus = getCycleStatus)

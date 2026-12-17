@@ -5,6 +5,7 @@ import com.dwlee.dalfam.InMemoryAiStatusRepository
 import com.dwlee.dalfam.InMemoryCyclePreferencesRepository
 import com.dwlee.dalfam.InMemoryPeriodRepository
 import com.dwlee.dalfam.InMemoryReminderSettingsRepository
+import com.dwlee.dalfam.InMemoryThemeColorRepository
 import com.dwlee.dalfam.aistatus.AiStatusViewModel
 import com.dwlee.dalfam.calendar.CalendarViewModel
 import com.dwlee.dalfam.cyclesettings.CycleSettingsViewModel
@@ -13,10 +14,14 @@ import com.dwlee.dalfam.domain.aistatus.AiStatusRepository
 import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.notification.ReminderSettingsRepository
+import com.dwlee.dalfam.domain.theme.ThemeColorRepository
 import com.dwlee.dalfam.history.HistoryViewModel
 import com.dwlee.dalfam.home.HomeViewModel
 import com.dwlee.dalfam.qa.QaViewModel
 import com.dwlee.dalfam.remindersettings.ReminderSettingsViewModel
+import com.dwlee.dalfam.settings.SettingsViewModel
+import com.dwlee.dalfam.theme.AppThemeViewModel
+import com.dwlee.dalfam.themesettings.ThemeSettingsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -48,6 +53,9 @@ class InMemoryRepositoryModule {
 
     @Singleton
     fun aiStatusRepository(): AiStatusRepository = InMemoryAiStatusRepository()
+
+    @Singleton
+    fun themeColorRepository(): ThemeColorRepository = InMemoryThemeColorRepository()
 }
 
 /** 테스트용 시작점. data 모듈(`DataModule`) 대신 메모리 저장소를 쓴다. */
@@ -94,6 +102,9 @@ class AppModulesTest {
         koin.get<CycleSettingsViewModel>()
         koin.get<ReminderSettingsViewModel>()
         koin.get<AiStatusViewModel>()
+        koin.get<AppThemeViewModel>()
+        koin.get<SettingsViewModel>()
+        koin.get<ThemeSettingsViewModel>()
 
         koin.close()
     }

@@ -77,8 +77,20 @@
     <string name="qa_irregular_cycle_answer">Cycles differ from person to person, and changing by a few days now and then is common. But consider talking to a doctor if:\n• your cycle keeps being shorter than 21 days or longer than 35 days\n• your recent cycle lengths vary by more than 7 days\nWhen your cycle is irregular, Dalfam’s predictions are less accurate too.</string>
     <string name="qa_disclaimer">This is general health information and does not replace medical care.</string>
 
+    <!-- Settings -->
+    <string name="home_open_settings">Settings</string>
+    <string name="settings_title">Settings</string>
+
+    <!-- Theme color -->
+    <string name="theme_settings_title">Theme color</string>
+    <string name="theme_settings_fixed_colors_note">Period and fertile window colors on the calendar stay the same in every theme.</string>
+    <string name="theme_color_pink">Pink</string>
+    <string name="theme_color_lavender">Lavender</string>
+    <string name="theme_color_sky">Sky blue</string>
+    <string name="theme_color_mint">Mint</string>
+    <string name="theme_color_apricot">Apricot</string>
+
     <!-- My cycle settings -->
-    <string name="home_open_cycle_settings">My cycle</string>
     <string name="cycle_settings_title">My cycle</string>
     <string name="cycle_settings_description">Used to estimate dates until you have enough records. Once your records show a full cycle, the records take priority.</string>
     <string name="cycle_settings_cycle_label">Usual cycle length</string>
@@ -94,7 +106,6 @@
     <string name="cycle_settings_increase">One day more</string>
 
     <!-- Reminders. Never use the word "period" in notification text (lock screen, ADR 0009). -->
-    <string name="home_open_reminder_settings">Reminders</string>
     <string name="reminder_settings_title">Reminders</string>
     <string name="reminder_settings_enable">Get reminders</string>
     <string name="reminder_settings_description">We remind you at 9 AM a few days before your next expected date.</string>

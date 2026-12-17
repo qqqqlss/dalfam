@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dwlee.dalfam.domain.cycle.model.Period
+import com.dwlee.dalfam.theme.DalfamTheme
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.action_back
 import dalfam.shared.generated.resources.history_empty
@@ -118,7 +119,7 @@ private fun PeriodRow(period: Period) {
 @Preview
 @Composable
 private fun HistoryContentPreview() {
-    MaterialTheme {
+    DalfamTheme {
         HistoryContent(
             state = HistoryUiState(
                 isLoading = false,

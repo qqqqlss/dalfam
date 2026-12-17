@@ -20,5 +20,8 @@ import org.koin.core.annotation.Module
     "com.dwlee.dalfam.cyclesettings",
     "com.dwlee.dalfam.remindersettings",
     "com.dwlee.dalfam.aistatus",
+    "com.dwlee.dalfam.theme",
+    "com.dwlee.dalfam.settings",
+    "com.dwlee.dalfam.themesettings",
 )
 class PresentationModule

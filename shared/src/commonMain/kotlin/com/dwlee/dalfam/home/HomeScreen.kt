@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dwlee.dalfam.domain.cycle.model.CyclePhase
 import com.dwlee.dalfam.domain.cycle.model.CycleStatus
+import com.dwlee.dalfam.theme.DalfamTheme
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.home_button_ai_status
 import dalfam.shared.generated.resources.home_button_history
@@ -42,9 +43,7 @@ import dalfam.shared.generated.resources.home_cycle_day
 import dalfam.shared.generated.resources.home_days_late
 import dalfam.shared.generated.resources.home_days_until_next_period
 import dalfam.shared.generated.resources.home_empty
-import dalfam.shared.generated.resources.home_open_cycle_settings
-import dalfam.shared.generated.resources.home_open_reminder_settings
-import dalfam.shared.generated.resources.ic_notifications
+import dalfam.shared.generated.resources.home_open_settings
 import dalfam.shared.generated.resources.ic_settings
 import dalfam.shared.generated.resources.message_already_ongoing
 import dalfam.shared.generated.resources.message_already_recorded
@@ -71,8 +70,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param onOpenCalendar 달력(다른 날 기록)으로 가는 일. 백스택은 App이 갖고 있어서 람다로만 받는다.
  * @param onOpenHistory 기록 목록으로 가는 일.
  * @param onOpenQa 여성 건강 상식 Q&A로 가는 일.
- * @param onOpenCycleSettings 내 주기 설정으로 가는 일.
- * @param onOpenReminderSettings 예정일 알림 설정으로 가는 일.
+ * @param onOpenSettings 설정 목록(내 주기, 예정일 알림, 테마 색)으로 가는 일.
  * @param onOpenAiStatus AI 상태 요약으로 가는 일.
  */
 @Composable
@@ -80,8 +78,7 @@ fun HomeScreen(
     onOpenCalendar: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenQa: () -> Unit,
-    onOpenCycleSettings: () -> Unit,
-    onOpenReminderSettings: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenAiStatus: () -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
@@ -96,8 +93,7 @@ fun HomeScreen(
                 HomeAction.OpenCalendar -> onOpenCalendar()
                 HomeAction.OpenHistory -> onOpenHistory()
                 HomeAction.OpenQa -> onOpenQa()
-                HomeAction.OpenCycleSettings -> onOpenCycleSettings()
-                HomeAction.OpenReminderSettings -> onOpenReminderSettings()
+                HomeAction.OpenSettings -> onOpenSettings()
                 HomeAction.OpenAiStatus -> onOpenAiStatus()
                 else -> viewModel.onAction(action)
             }
@@ -133,16 +129,10 @@ fun HomeContent(
             TopAppBar(
                 title = {},
                 actions = {
-                    IconButton(onClick = { onAction(HomeAction.OpenReminderSettings) }) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_notifications),
-                            contentDescription = stringResource(Res.string.home_open_reminder_settings),
-                        )
-                    }
-                    IconButton(onClick = { onAction(HomeAction.OpenCycleSettings) }) {
+                    IconButton(onClick = { onAction(HomeAction.OpenSettings) }) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_settings),
-                            contentDescription = stringResource(Res.string.home_open_cycle_settings),
+                            contentDescription = stringResource(Res.string.home_open_settings),
                         )
                     }
                 },
@@ -234,7 +224,7 @@ private fun HomeMessage.textRes(): StringResource = when (this) {
 @Preview
 @Composable
 private fun HomeContentEmptyPreview() {
-    MaterialTheme {
+    DalfamTheme {
         HomeContent(
             state = HomeUiState(isLoading = false),
             onAction = {},
