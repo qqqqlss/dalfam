@@ -14,6 +14,8 @@ import com.dwlee.dalfam.cyclesettings.CycleSettingsScreen
 import com.dwlee.dalfam.history.HistoryScreen
 import com.dwlee.dalfam.home.HomeScreen
 import com.dwlee.dalfam.navigation.Route
+import com.dwlee.dalfam.navigation.popIfTop
+import com.dwlee.dalfam.navigation.pushIfTop
 import com.dwlee.dalfam.navigation.routeSavedStateConfiguration
 import com.dwlee.dalfam.qa.QaScreen
 import com.dwlee.dalfam.remindersettings.ReminderSettingsScreen
@@ -30,7 +32,8 @@ import org.koin.compose.viewmodel.koinViewModel
  * 그래서 Koin이 없는 미리보기에서는 이 함수 대신 HomeContent를 직접 그린다.
  *
  * Navigation 3의 핵심: **백스택은 내가 가진 리스트다.**
- * - 화면 이동 = `backStack.add(Route.History)`, 뒤로 = `backStack.removeLastOrNull()`.
+ * - 화면 이동 = 리스트에 키 추가, 뒤로 = 마지막 키 빼기. 여기서는 빠른 두 번 탭을 막으려고
+ *   [pushIfTop]·[popIfTop]으로 "맨 위 화면이 시킨 것"만 반영한다.
  * - [NavDisplay]는 리스트의 마지막 키를 화면으로 그릴 뿐이다. 리스트가 바뀌면 화면이 바뀐다.
  * - Navigation Compose 2.x의 `navController.navigate()`처럼 라이브러리 안에 숨은 백스택이 없다.
  *
@@ -48,8 +51,8 @@ fun App(themeViewModel: AppThemeViewModel = koinViewModel()) {
 
         NavDisplay(
             backStack = backStack,
-            // 시스템 뒤로가기(Android 뒤로 버튼·제스처)가 오면 부른다.
-            onBack = { backStack.removeLastOrNull() },
+            // 시스템 뒤로가기(Android 뒤로 버튼·제스처)가 오면 부른다. 지금 맨 위 화면을 뺀다(시작 화면은 남긴다).
+            onBack = { backStack.lastOrNull()?.let { backStack.popIfTop(it) } },
             // 백스택 항목(화면)마다 붙이는 부가 기능.
             entryDecorators = listOf(
                 // 화면별 rememberSaveable 상태(스크롤 위치 등)를 항목마다 따로 저장한다.
@@ -58,44 +61,45 @@ fun App(themeViewModel: AppThemeViewModel = koinViewModel()) {
                 rememberViewModelStoreNavEntryDecorator(),
             ),
             // 키 → 화면. Navigation XML의 그래프, 2.x의 NavHost { composable<...> } 자리다.
+            // 이동은 항상 자기 키(key)를 넘겨 "내가 맨 위일 때만" 한다. 빠른 두 번 탭을 막는다(BackStackActions.kt).
             entryProvider = entryProvider {
-                entry<Route.Home> {
+                entry<Route.Home> { key ->
                     HomeScreen(
-                        onOpenCalendar = { backStack.add(Route.Calendar) },
-                        onOpenHistory = { backStack.add(Route.History) },
-                        onOpenQa = { backStack.add(Route.Qa) },
-                        onOpenSettings = { backStack.add(Route.Settings) },
-                        onOpenAiStatus = { backStack.add(Route.AiStatus) },
+                        onOpenCalendar = { backStack.pushIfTop(key, Route.Calendar) },
+                        onOpenHistory = { backStack.pushIfTop(key, Route.History) },
+                        onOpenQa = { backStack.pushIfTop(key, Route.Qa) },
+                        onOpenSettings = { backStack.pushIfTop(key, Route.Settings) },
+                        onOpenAiStatus = { backStack.pushIfTop(key, Route.AiStatus) },
                     )
                 }
-                entry<Route.History> {
-                    HistoryScreen(onBack = { backStack.removeLastOrNull() })
+                entry<Route.History> { key ->
+                    HistoryScreen(onBack = { backStack.popIfTop(key) })
                 }
-                entry<Route.Calendar> {
-                    CalendarScreen(onBack = { backStack.removeLastOrNull() })
+                entry<Route.Calendar> { key ->
+                    CalendarScreen(onBack = { backStack.popIfTop(key) })
                 }
-                entry<Route.Qa> {
-                    QaScreen(onBack = { backStack.removeLastOrNull() })
+                entry<Route.Qa> { key ->
+                    QaScreen(onBack = { backStack.popIfTop(key) })
                 }
-                entry<Route.Settings> {
+                entry<Route.Settings> { key ->
                     SettingsScreen(
-                        onBack = { backStack.removeLastOrNull() },
-                        onOpenCycleSettings = { backStack.add(Route.CycleSettings) },
-                        onOpenReminderSettings = { backStack.add(Route.ReminderSettings) },
-                        onOpenThemeSettings = { backStack.add(Route.ThemeSettings) },
+                        onBack = { backStack.popIfTop(key) },
+                        onOpenCycleSettings = { backStack.pushIfTop(key, Route.CycleSettings) },
+                        onOpenReminderSettings = { backStack.pushIfTop(key, Route.ReminderSettings) },
+                        onOpenThemeSettings = { backStack.pushIfTop(key, Route.ThemeSettings) },
                     )
                 }
-                entry<Route.CycleSettings> {
-                    CycleSettingsScreen(onBack = { backStack.removeLastOrNull() })
+                entry<Route.CycleSettings> { key ->
+                    CycleSettingsScreen(onBack = { backStack.popIfTop(key) })
                 }
-                entry<Route.ReminderSettings> {
-                    ReminderSettingsScreen(onBack = { backStack.removeLastOrNull() })
+                entry<Route.ReminderSettings> { key ->
+                    ReminderSettingsScreen(onBack = { backStack.popIfTop(key) })
                 }
-                entry<Route.ThemeSettings> {
-                    ThemeSettingsScreen(onBack = { backStack.removeLastOrNull() })
+                entry<Route.ThemeSettings> { key ->
+                    ThemeSettingsScreen(onBack = { backStack.popIfTop(key) })
                 }
-                entry<Route.AiStatus> {
-                    AiStatusScreen(onBack = { backStack.removeLastOrNull() })
+                entry<Route.AiStatus> { key ->
+                    AiStatusScreen(onBack = { backStack.popIfTop(key) })
                 }
             },
         )
