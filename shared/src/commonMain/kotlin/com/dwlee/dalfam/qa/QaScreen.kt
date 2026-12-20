@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dwlee.dalfam.theme.DalfamTheme
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.action_back
 import dalfam.shared.generated.resources.ic_arrow_back
@@ -175,7 +176,7 @@ private fun QaTopic.answerRes(): StringResource = when (this) {
 @Preview
 @Composable
 private fun QaContentPreview() {
-    MaterialTheme {
+    DalfamTheme {
         QaContent(
             state = QaUiState(expanded = setOf(QaTopic.FERTILE_WINDOW_CALCULATION)),
             onAction = {},

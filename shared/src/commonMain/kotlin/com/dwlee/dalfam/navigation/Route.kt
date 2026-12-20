@@ -32,12 +32,20 @@ sealed interface Route : NavKey {
     @Serializable
     data object Qa : Route
 
+    /** 설정 목록. 아래 설정 화면들로 간다. */
+    @Serializable
+    data object Settings : Route
+
     @Serializable
     data object CycleSettings : Route
 
     /** 예정일 알림 설정. */
     @Serializable
     data object ReminderSettings : Route
+
+    /** 테마 색 고르기. */
+    @Serializable
+    data object ThemeSettings : Route
 
     /** AI 상태 요약. 동의 화면도 이 안에서 보여 준다. */
     @Serializable

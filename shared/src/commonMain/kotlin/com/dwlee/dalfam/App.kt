@@ -1,7 +1,8 @@
 package com.dwlee.dalfam
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -16,6 +17,11 @@ import com.dwlee.dalfam.navigation.Route
 import com.dwlee.dalfam.navigation.routeSavedStateConfiguration
 import com.dwlee.dalfam.qa.QaScreen
 import com.dwlee.dalfam.remindersettings.ReminderSettingsScreen
+import com.dwlee.dalfam.settings.SettingsScreen
+import com.dwlee.dalfam.theme.AppThemeViewModel
+import com.dwlee.dalfam.theme.DalfamTheme
+import com.dwlee.dalfam.themesettings.ThemeSettingsScreen
+import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Android·iOS 공통 최상위 화면. 화면 이동(Navigation 3)을 여기서 한다.
@@ -27,10 +33,16 @@ import com.dwlee.dalfam.remindersettings.ReminderSettingsScreen
  * - 화면 이동 = `backStack.add(Route.History)`, 뒤로 = `backStack.removeLastOrNull()`.
  * - [NavDisplay]는 리스트의 마지막 키를 화면으로 그릴 뿐이다. 리스트가 바뀌면 화면이 바뀐다.
  * - Navigation Compose 2.x의 `navController.navigate()`처럼 라이브러리 안에 숨은 백스택이 없다.
+ *
+ * 테마 색도 여기서 지켜본다. 고른 색이 바뀌면 열려 있는 화면까지 한꺼번에 다시 그려진다.
  */
 @Composable
-fun App() {
-    MaterialTheme {
+fun App(themeViewModel: AppThemeViewModel = koinViewModel()) {
+    val themeState by themeViewModel.uiState.collectAsStateWithLifecycle()
+    // 저장된 색을 읽기 전(앱을 켠 직후 아주 잠깐)에는 그리지 않는다. 기본 분홍이 번쩍이는 것을 막는다(AppThemeUiState).
+    val themeColor = themeState.themeColor ?: return
+
+    DalfamTheme(themeColor = themeColor) {
         // 시작 화면은 Home. 회전·프로세스 종료 후에도 리스트 내용이 복원된다.
         val backStack = rememberNavBackStack(routeSavedStateConfiguration, Route.Home)
 
@@ -52,8 +64,7 @@ fun App() {
                         onOpenCalendar = { backStack.add(Route.Calendar) },
                         onOpenHistory = { backStack.add(Route.History) },
                         onOpenQa = { backStack.add(Route.Qa) },
-                        onOpenCycleSettings = { backStack.add(Route.CycleSettings) },
-                        onOpenReminderSettings = { backStack.add(Route.ReminderSettings) },
+                        onOpenSettings = { backStack.add(Route.Settings) },
                         onOpenAiStatus = { backStack.add(Route.AiStatus) },
                     )
                 }
@@ -66,11 +77,22 @@ fun App() {
                 entry<Route.Qa> {
                     QaScreen(onBack = { backStack.removeLastOrNull() })
                 }
+                entry<Route.Settings> {
+                    SettingsScreen(
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenCycleSettings = { backStack.add(Route.CycleSettings) },
+                        onOpenReminderSettings = { backStack.add(Route.ReminderSettings) },
+                        onOpenThemeSettings = { backStack.add(Route.ThemeSettings) },
+                    )
+                }
                 entry<Route.CycleSettings> {
                     CycleSettingsScreen(onBack = { backStack.removeLastOrNull() })
                 }
                 entry<Route.ReminderSettings> {
                     ReminderSettingsScreen(onBack = { backStack.removeLastOrNull() })
+                }
+                entry<Route.ThemeSettings> {
+                    ThemeSettingsScreen(onBack = { backStack.removeLastOrNull() })
                 }
                 entry<Route.AiStatus> {
                     AiStatusScreen(onBack = { backStack.removeLastOrNull() })

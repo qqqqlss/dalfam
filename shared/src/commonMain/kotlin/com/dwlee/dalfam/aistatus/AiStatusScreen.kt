@@ -40,6 +40,7 @@ import com.dwlee.dalfam.domain.aistatus.model.AiQuota
 import com.dwlee.dalfam.domain.aistatus.model.AiStatusReport
 import com.dwlee.dalfam.domain.aistatus.model.Likelihood
 import com.dwlee.dalfam.domain.aistatus.model.Possibility
+import com.dwlee.dalfam.theme.DalfamTheme
 import dalfam.shared.generated.resources.Res
 import dalfam.shared.generated.resources.action_back
 import dalfam.shared.generated.resources.action_cancel
@@ -389,7 +390,7 @@ private fun Likelihood.labelRes(): StringResource = when (this) {
 @Preview
 @Composable
 private fun AiStatusConsentPreview() {
-    MaterialTheme {
+    DalfamTheme {
         AiStatusContent(state = AiStatusUiState(content = AiStatusContent.ConsentRequired), onAction = {})
     }
 }
@@ -397,7 +398,7 @@ private fun AiStatusConsentPreview() {
 @Preview
 @Composable
 private fun AiStatusReportPreview() {
-    MaterialTheme {
+    DalfamTheme {
         AiStatusContent(
             state = AiStatusUiState(
                 content = AiStatusContent.Status(
