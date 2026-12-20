@@ -2,6 +2,8 @@ package com.dwlee.dalfam.calendar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dwlee.dalfam.common.calendar.buildMonthGrid
+import com.dwlee.dalfam.common.calendar.lastViewableMonth
 import com.dwlee.dalfam.domain.cycle.usecase.ObservePeriodCalendarUseCase
 import com.dwlee.dalfam.domain.cycle.usecase.TogglePeriodStartResult
 import com.dwlee.dalfam.domain.cycle.usecase.TogglePeriodStartUseCase
@@ -37,16 +39,12 @@ class CalendarViewModel(
 
     val uiState: StateFlow<CalendarUiState> =
         combine(observePeriodCalendar(), selectedMonth, message) { calendar, selected, message ->
-            val currentMonth = calendar.today.yearMonth
-            val month = selected ?: currentMonth
-            // 미래 달은 예정일을 보러 가는 곳이다. 볼 예측이 남아 있는 달까지만 넘길 수 있다.
-            val lastMonth = calendar.predictedPeriodDays.maxOrNull()?.yearMonth?.let { maxOf(it, currentMonth) }
-                ?: currentMonth
+            val month = selected ?: calendar.today.yearMonth
             CalendarUiState(
                 isLoading = false,
                 month = month,
                 weeks = buildMonthGrid(month, calendar),
-                canGoToNextMonth = month < lastMonth,
+                canGoToNextMonth = month < calendar.lastViewableMonth(),
                 message = message,
             )
         }.stateIn(

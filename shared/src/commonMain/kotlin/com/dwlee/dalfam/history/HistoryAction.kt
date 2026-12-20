@@ -1,13 +1,24 @@
 package com.dwlee.dalfam.history
 
+import com.dwlee.dalfam.domain.cycle.model.Period
+
 /**
- * 기록 목록 화면에서 사용자가 할 수 있는 행동 전부(ADR 0007).
+ * 지난 기록 화면에서 사용자가 할 수 있는 행동 전부(ADR 0007).
  *
- * 지금은 화면 이동 하나뿐이라 ViewModel이 받을 행동은 없다. 이동은 백스택을 가진
- * [com.dwlee.dalfam.App]의 몫이라 [HistoryScreen]이 가로채서 위로 넘긴다.
- * 기록 삭제처럼 데이터를 바꾸는 행동이 생기면 여기에 추가하고 ViewModel의 `onAction`에서 받는다.
+ * 이 화면은 조회만 한다. 기록을 바꾸는 행동은 일부러 두지 않았다. 바꾸려면 [OpenCalendar]로
+ * "다른 날 기록" 화면에 간다. 보다가 실수로 날짜를 눌러 기록이 바뀌는 일을 막기 위해서다.
  */
 sealed interface HistoryAction {
-    /** 상단 뒤로가기 버튼. */
+    /** 상단 뒤로가기 버튼. 화면 이동이라 [HistoryScreen]이 가로챈다. */
     data object Back : HistoryAction
+
+    /** "다른 날 기록하기" 버튼. 기록을 바꾸는 달력으로 간다. [HistoryScreen]이 가로챈다. */
+    data object OpenCalendar : HistoryAction
+
+    data object PreviousMonth : HistoryAction
+
+    data object NextMonth : HistoryAction
+
+    /** 목록의 기록. 달력을 그 기록이 시작된 달로 넘긴다. */
+    data class PeriodClicked(val period: Period) : HistoryAction
 }

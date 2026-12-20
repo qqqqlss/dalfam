@@ -1,6 +1,6 @@
 package com.dwlee.dalfam.calendar
 
-import kotlinx.datetime.LocalDate
+import com.dwlee.dalfam.common.calendar.CalendarDay
 import kotlinx.datetime.YearMonth
 
 /**
@@ -20,27 +20,6 @@ data class CalendarUiState(
     val weeks: List<List<CalendarDay?>> = emptyList(),
     val canGoToNextMonth: Boolean = false,
     val message: CalendarMessage? = null,
-)
-
-/**
- * 달력 한 칸.
- *
- * @property isStart 생리 시작일로 기록된 날. 누르면 지워진다.
- * @property isPeriod 생리 기간(추정 포함)에 드는 날.
- * @property isPredictedPeriod 생리 예정 기간에 드는 날.
- * @property isFertile 가임기에 드는 날(배란 예상 기간 포함).
- * @property isOvulation 배란 예상 기간에 드는 날.
- * @property isSelectable 누를 수 있는 날. 오늘 이후는 누를 수 없다.
- */
-data class CalendarDay(
-    val date: LocalDate,
-    val isStart: Boolean,
-    val isPeriod: Boolean,
-    val isToday: Boolean,
-    val isSelectable: Boolean,
-    val isPredictedPeriod: Boolean = false,
-    val isFertile: Boolean = false,
-    val isOvulation: Boolean = false,
 )
 
 /** 날짜를 눌렀을 때의 결과 안내. 문구는 화면이 정한다. */

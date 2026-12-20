@@ -22,9 +22,11 @@ sealed interface Route : NavKey {
     @Serializable
     data object Home : Route
 
+    /** 지난 기록. 달력과 목록으로 조회만 한다. */
     @Serializable
     data object History : Route
 
+    /** 다른 날 기록. 달력에서 시작일을 기록하고 지운다. */
     @Serializable
     data object Calendar : Route
 

@@ -17,6 +17,8 @@
     <string name="history_empty">아직 기록이 없어요.</string>
     <string name="history_period_range">%1$s ~ %2$s</string>
     <string name="history_ongoing">진행 중</string>
+    <string name="history_hint">기록을 누르면 달력이 그 달로 넘어가요.</string>
+    <string name="history_button_record">다른 날 기록하기</string>
 
     <!-- 달력 (다른 날 기록) -->
     <string name="calendar_title">다른 날 기록</string>

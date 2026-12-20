@@ -73,7 +73,10 @@ fun App(themeViewModel: AppThemeViewModel = koinViewModel()) {
                     )
                 }
                 entry<Route.History> { key ->
-                    HistoryScreen(onBack = { backStack.popIfTop(key) })
+                    HistoryScreen(
+                        onBack = { backStack.popIfTop(key) },
+                        onOpenCalendar = { backStack.pushIfTop(key, Route.Calendar) },
+                    )
                 }
                 entry<Route.Calendar> { key ->
                     CalendarScreen(onBack = { backStack.popIfTop(key) })
