@@ -41,7 +41,6 @@ import kotlin.test.assertIs
  * 파일을 읽으려고 jvmTest에 둔다. 테스트는 모듈 폴더(data/)에서 실행된다.
  */
 class AiStatusContractTest {
-    private val installId = "3f0c6b1e-8a52-4d7f-9b1a-2c5d7e90ab34"
     private val today = LocalDate(2026, 12, 15)
     private val snapshot = testSnapshot(today)
 
@@ -53,7 +52,7 @@ class AiStatusContractTest {
             json(contract("status-response.json"))
         }
 
-        api.analyze(installId, AiRequestKind.MANUAL, snapshot)
+        api.analyze(AiRequestKind.MANUAL, snapshot)
 
         val request = checkNotNull(sent)
         assertEquals(HttpMethod.Post, request.method)
@@ -86,7 +85,7 @@ class AiStatusContractTest {
                 ),
                 quota = AiQuota(date = today, remaining = 2, limit = 3),
             ),
-            api.analyze(installId, AiRequestKind.MANUAL, snapshot),
+            api.analyze(AiRequestKind.MANUAL, snapshot),
         )
     }
 
@@ -94,7 +93,7 @@ class AiStatusContractTest {
     fun 서버가_필드를_더해도_읽는다() = runTest {
         val api = api { json(contract("status-response.json").replaceFirst("{", """{ "suggestedQuestions": ["질문"],""")) }
 
-        assertIs<AiStatusResponse.Success>(api.analyze(installId, AiRequestKind.AUTO, snapshot))
+        assertIs<AiStatusResponse.Success>(api.analyze(AiRequestKind.AUTO, snapshot))
     }
 
     @Test
@@ -103,7 +102,7 @@ class AiStatusContractTest {
 
         assertEquals(
             AiStatusResponse.LimitReached(AiQuota(date = today, remaining = 0, limit = 3)),
-            api.analyze(installId, AiRequestKind.MANUAL, snapshot),
+            api.analyze(AiRequestKind.MANUAL, snapshot),
         )
     }
 
@@ -117,7 +116,7 @@ class AiStatusContractTest {
         )
 
         apis.forEach {
-            assertEquals(AiStatusResponse.Unavailable, it.analyze(installId, AiRequestKind.AUTO, snapshot))
+            assertEquals(AiStatusResponse.Unavailable, it.analyze(AiRequestKind.AUTO, snapshot))
         }
     }
 
@@ -125,14 +124,14 @@ class AiStatusContractTest {
     fun 연결하지_못하면_NoConnection이다() = runTest {
         val api = api { throw IOException("연결 실패") }
 
-        assertEquals(AiStatusResponse.NoConnection, api.analyze(installId, AiRequestKind.AUTO, snapshot))
+        assertEquals(AiStatusResponse.NoConnection, api.analyze(AiRequestKind.AUTO, snapshot))
     }
 
     @Test
     fun 코루틴_취소는_삼키지_않는다() = runTest {
         val api = api { throw CancellationException("화면을 닫음") }
 
-        assertFailsWith<CancellationException> { api.analyze(installId, AiRequestKind.AUTO, snapshot) }
+        assertFailsWith<CancellationException> { api.analyze(AiRequestKind.AUTO, snapshot) }
     }
 
     private fun api(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =

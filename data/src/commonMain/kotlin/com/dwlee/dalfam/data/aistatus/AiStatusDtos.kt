@@ -9,9 +9,9 @@ import kotlinx.serialization.Serializable
  * enum도 도메인과 따로 둔다. 도메인 enum의 이름을 바꿔도 서버와의 약속은 그대로여야 한다.
  */
 
+/** 누가 보냈는지는 본문이 아니라 액세스 토큰으로 서버가 안다(ADR 0018). 예전에 보내던 설치 ID는 더 보내지 않는다. */
 @Serializable
 internal data class StatusRequestDto(
-    val installId: String,
     val kind: RequestKindDto,
     val snapshot: SnapshotDto,
 )

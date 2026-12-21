@@ -39,13 +39,11 @@ class AiStatusStorageTest {
         scope,
     )
     private val consent = AiConsentRepositoryImpl(dataStore)
-    private val installIds = InstallIdStore(dataStore)
     private val statuses = AiStatusRepositoryImpl(
         api = AiStatusApi(
             createHttpClient(MockEngine { respondError(HttpStatusCode.ServiceUnavailable) }),
             ServerUrl("http://server.test"),
         ),
-        installIdStore = installIds,
         dataStore = dataStore,
     )
 
@@ -84,8 +82,8 @@ class AiStatusStorageTest {
     }
 
     @Test
-    fun 예전_문구에_한_동의는_동의로_보지_않는다() = runTest {
-        dataStore.edit { it[intPreferencesKey("ai_consent_version")] = 0 }
+    fun 설치_ID를_보내던_예전_문구에_한_동의는_동의로_보지_않는다() = runTest {
+        dataStore.edit { it[intPreferencesKey("ai_consent_version")] = 1 }
 
         assertEquals(false, consent.observe().first())
     }
@@ -113,14 +111,5 @@ class AiStatusStorageTest {
 
         dataStore.edit { it[key] = json.replace("LUTEAL", "사라진_이름") }
         assertNull(statuses.observeSaved().first())
-    }
-
-    @Test
-    fun 설치_ID는_한_번_만들면_바뀌지_않는다() = runTest {
-        val id = installIds.getOrCreate()
-        statuses.clear()
-
-        assertEquals(id, installIds.getOrCreate())
-        assertEquals(36, id.length)
     }
 }

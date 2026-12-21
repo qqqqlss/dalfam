@@ -12,7 +12,7 @@ enum class QuotaKind {
 /** 한 종류의 하루 한도와 오늘 남은 횟수. */
 data class QuotaBalance(val remaining: Int, val limit: Int)
 
-/** 설치 하나의 오늘 한도 상태. */
+/** 사용자 한 명의 오늘 한도 상태. */
 data class QuotaStatus(val auto: QuotaBalance, val manual: QuotaBalance)
 
 /** 오늘 한도를 다 썼다. 앱이 화면을 맞출 수 있게 [quota]를 응답에 싣는다. */

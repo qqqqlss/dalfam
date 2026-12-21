@@ -127,7 +127,7 @@
     <string name="reminder_notification_public_body">You have a new reminder.</string>
 
     <!--
-        AI status summary. The consent text must match what is sent (CycleSnapshot, InstallIdStore).
+        AI status summary. The consent text must match what is sent (CycleSnapshot, the signed-in account).
         If that changes, update the text and raise CONSENT_VERSION in AiConsentRepositoryImpl.
     -->
     <string name="home_button_ai_status">See AI summary</string>
@@ -135,9 +135,9 @@
     <string name="ai_consent_heading">AI looks at your records and explains where you are now</string>
     <string name="ai_consent_intro">To write the explanation, the information below has to leave your phone. Nothing is sent until you agree. The explanation is written in Korean.</string>
     <string name="ai_consent_what_title">What is sent</string>
-    <string name="ai_consent_what_body">• Period start dates you logged (up to the latest 13) and today’s date\n• Values the app calculates: cycle day, cycle phase, average cycle and period length, days until or past the expected date, whether your cycle is irregular\n• Today’s estimated chance of pregnancy and this cycle’s expected fertile window\n• A random number used to count daily requests. It goes only to the Dalfam server.</string>
+    <string name="ai_consent_what_body">• Period start dates you logged (up to the latest 13) and today’s date\n• Values the app calculates: cycle day, cycle phase, average cycle and period length, days until or past the expected date, whether your cycle is irregular\n• Today’s estimated chance of pregnancy and this cycle’s expected fertile window\n• Your Dalfam account’s user number, used to count daily requests (the number you got when you signed in, not your Google email). It goes only to the Dalfam server.</string>
     <string name="ai_consent_where_title">Who receives it</string>
-    <string name="ai_consent_where_body">• Dalfam server: passes the health information on and does not store it. It keeps only the random number and usage records (count, time).\n• Anthropic (USA): the company that makes the AI “Claude”. It may keep the information for a period under its own policy.</string>
+    <string name="ai_consent_where_body">• Dalfam server: passes the health information on and does not store it. It keeps only your account’s user number and usage records (count, time).\n• Anthropic (USA): the company that makes the AI “Claude”. It may keep the information for a period under its own policy.</string>
     <string name="ai_consent_why_title">Why</string>
     <string name="ai_consent_why_body">To write an explanation of your current cycle.</string>
     <string name="ai_consent_optional_note">You can use everything else in Dalfam without agreeing. You can also withdraw at any time on this screen.</string>

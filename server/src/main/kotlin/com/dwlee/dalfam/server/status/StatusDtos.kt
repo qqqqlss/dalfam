@@ -9,12 +9,13 @@ import jakarta.validation.Valid
 import java.util.UUID
 
 /**
- * `POST /ai/status` 요청.
+ * `POST /ai/status` 요청. 누가 보냈는지는 본문이 아니라 액세스 토큰으로 안다(ADR 0018).
  *
- * @property installId 앱이 처음 실행될 때 만든 무작위 ID. 하루 횟수를 세는 데만 쓴다.
+ * @property installId 더 쓰지 않는다. 예전 앱은 하루 횟수를 이 값으로 셌다(ADR 0010). 지금은 로그인한 사용자로 센다(ADR 0018).
+ *   DTO 필드는 지우지 않는 규칙이라 받기만 하고 버린다.
  */
 data class StatusRequest(
-    val installId: UUID,
+    val installId: UUID? = null,
     val kind: QuotaKind,
     // @Valid가 있어야 안쪽 객체의 @Min·@Max까지 검사한다.
     @field:Valid
