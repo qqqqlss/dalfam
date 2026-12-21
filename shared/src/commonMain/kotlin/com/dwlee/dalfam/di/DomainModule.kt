@@ -6,6 +6,10 @@ import com.dwlee.dalfam.domain.aistatus.usecase.GetCycleSnapshotUseCase
 import com.dwlee.dalfam.domain.aistatus.usecase.ObserveAiStatusUseCase
 import com.dwlee.dalfam.domain.aistatus.usecase.RequestAiStatusUseCase
 import com.dwlee.dalfam.domain.aistatus.usecase.UpdateAiConsentUseCase
+import com.dwlee.dalfam.domain.auth.AuthRepository
+import com.dwlee.dalfam.domain.auth.usecase.ObserveSignedInUseCase
+import com.dwlee.dalfam.domain.auth.usecase.SignInWithGoogleUseCase
+import com.dwlee.dalfam.domain.auth.usecase.SignOutUseCase
 import com.dwlee.dalfam.domain.common.time.DateProvider
 import com.dwlee.dalfam.domain.common.time.DateTimeProvider
 import com.dwlee.dalfam.domain.common.time.SystemDateTimeProvider
@@ -189,6 +193,15 @@ class DomainModule {
         dateProvider = dateProvider,
         getCycleSnapshot = getCycleSnapshot,
     )
+
+    @Factory
+    fun observeSignedIn(repository: AuthRepository) = ObserveSignedInUseCase(repository = repository)
+
+    @Factory
+    fun signInWithGoogle(repository: AuthRepository) = SignInWithGoogleUseCase(repository = repository)
+
+    @Factory
+    fun signOut(repository: AuthRepository) = SignOutUseCase(repository = repository)
 
     @Factory
     fun updateAiConsent(consentRepository: AiConsentRepository, statusRepository: AiStatusRepository) =

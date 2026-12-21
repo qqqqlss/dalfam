@@ -43,6 +43,8 @@ kotlin {
             // 달팸 서버 호출(AI 상태 요약). 실제 통신을 맡는 엔진은 플랫폼마다 따로 넣는다.
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.contentNegotiation)
+            // 로그인 토큰을 Authorization 헤더에 싣고, 만료되면 리프레시 토큰으로 다시 받는다(ADR 0018).
+            implementation(libs.ktor.client.auth)
             implementation(libs.ktor.serialization.json)
             implementation(libs.kotlinx.serialization.json)
         }

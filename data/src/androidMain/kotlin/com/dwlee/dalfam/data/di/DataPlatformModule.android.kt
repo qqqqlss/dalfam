@@ -2,6 +2,8 @@ package com.dwlee.dalfam.data.di
 
 import android.content.Context
 import androidx.room3.RoomDatabase
+import com.dwlee.dalfam.data.auth.KeystoreTokenCipher
+import com.dwlee.dalfam.data.auth.TokenCipher
 import com.dwlee.dalfam.data.database.DalfamDatabase
 import com.dwlee.dalfam.data.database.dalfamDatabaseBuilder
 import com.dwlee.dalfam.data.datastore.PREFERENCES_FILE_NAME
@@ -35,6 +37,10 @@ class DataPlatformModule {
     @Singleton
     internal fun preferencesFile(context: Context): PreferencesFile =
         PreferencesFile(context.filesDir.resolve(PREFERENCES_FILE_NAME).absolutePath)
+
+    /** 로그인 토큰 암호화. 키는 Android Keystore에 둔다. */
+    @Singleton
+    internal fun tokenCipher(): TokenCipher = KeystoreTokenCipher()
 
     /** 서버와 실제로 통신하는 엔진. Android는 OkHttp를 쓴다. */
     @Singleton

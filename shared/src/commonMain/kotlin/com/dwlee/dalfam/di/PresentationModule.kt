@@ -23,5 +23,6 @@ import org.koin.core.annotation.Module
     "com.dwlee.dalfam.theme",
     "com.dwlee.dalfam.settings",
     "com.dwlee.dalfam.themesettings",
+    "com.dwlee.dalfam.login",
 )
 class PresentationModule

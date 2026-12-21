@@ -1,5 +1,6 @@
 package com.dwlee.dalfam.data.network
 
+import com.dwlee.dalfam.data.auth.AuthTokenSource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
@@ -16,8 +17,15 @@ internal class ServerUrl(val value: String)
  * Ktor의 `Logging` 플러그인은 넣지 않는다. 요청·응답 본문에 건강 정보가 들어 있어 로그로 새어 나간다.
  *
  * `expectSuccess`는 기본값(false)으로 둔다. 4xx·5xx도 예외가 아니라 응답으로 받아 상태 코드로 나눈다.
+ *
+ * [tokens]를 주면 우리 서버([serverUrl])로 가는 요청에 로그인 토큰을 싣는다([installBearerAuth]).
  */
-internal fun createHttpClient(engine: HttpClientEngine): HttpClient = HttpClient(engine) {
+internal fun createHttpClient(
+    engine: HttpClientEngine,
+    serverUrl: ServerUrl? = null,
+    tokens: AuthTokenSource? = null,
+): HttpClient = HttpClient(engine) {
+    if (serverUrl != null && tokens != null) installBearerAuth(serverUrl, tokens)
     install(ContentNegotiation) {
         // 서버가 필드를 더해도 예전 앱이 깨지지 않게 모르는 필드는 건너뛴다(ADR 0011: 필드는 추가만 한다).
         json(Json { ignoreUnknownKeys = true })

@@ -47,6 +47,10 @@ kotlin {
             implementation(libs.androidx.core.ktx)
             implementation(libs.androidx.activity.compose)
             implementation(libs.koin.android)
+            // 구글 로그인(ADR 0018): Credential Manager로 계정을 고르고 구글 ID 토큰을 받는다.
+            implementation(libs.androidx.credentials)
+            implementation(libs.androidx.credentials.playServicesAuth)
+            implementation(libs.googleid)
         }
         commonMain.dependencies {
             implementation(project(":domain"))
