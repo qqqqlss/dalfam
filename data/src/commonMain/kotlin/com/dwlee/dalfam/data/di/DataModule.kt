@@ -3,11 +3,13 @@ package com.dwlee.dalfam.data.di
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.room3.RoomDatabase
+import com.dwlee.dalfam.data.auth.TokenStorage
 import com.dwlee.dalfam.data.cycle.PeriodDao
 import com.dwlee.dalfam.data.database.DalfamDatabase
 import com.dwlee.dalfam.data.database.buildDalfamDatabase
 import com.dwlee.dalfam.data.datastore.PreferencesFile
 import com.dwlee.dalfam.data.datastore.createPreferencesDataStore
+import com.dwlee.dalfam.data.network.ServerUrl
 import com.dwlee.dalfam.data.network.createHttpClient
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
@@ -79,7 +81,8 @@ class DataModule {
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
     ): DataStore<Preferences> = createPreferencesDataStore(file, CoroutineScope(SupervisorJob() + ioDispatcher))
 
-    // 연결을 재사용하도록 앱 전체에 하나만 둔다.
+    // 연결을 재사용하도록 앱 전체에 하나만 둔다. 로그인 토큰도 이 클라이언트가 싣고 갱신한다(ADR 0018).
     @Singleton
-    internal fun httpClient(engine: HttpClientEngine): HttpClient = createHttpClient(engine)
+    internal fun httpClient(engine: HttpClientEngine, serverUrl: ServerUrl, tokenStorage: TokenStorage): HttpClient =
+        createHttpClient(engine, serverUrl, tokenStorage)
 }

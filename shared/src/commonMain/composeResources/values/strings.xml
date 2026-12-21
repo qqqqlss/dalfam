@@ -166,6 +166,18 @@
     <string name="action_retry">Try again</string>
     <string name="action_cancel">Cancel</string>
 
+    <!-- Login -->
+    <string name="login_title">Dalfam</string>
+    <string name="login_message">Sign in with your Google account to use Dalfam.</string>
+    <string name="login_button_google">Sign in with Google</string>
+    <string name="login_error_no_account">There is no Google account on this device. Add one in the device settings.</string>
+    <string name="login_error_google">Couldn’t load your Google account. Please try again.</string>
+    <string name="login_error_unsupported">Signing in isn’t available on this device yet.</string>
+    <string name="login_error_rejected">This account can’t sign in. Please choose another account.</string>
+    <string name="login_error_no_connection">Couldn’t reach the server. Check your internet connection.</string>
+    <string name="login_error_unavailable">Signing in isn’t available right now. Please try again later.</string>
+    <string name="settings_sign_out">Sign out</string>
+
     <!-- Common -->
     <string name="action_back">Back</string>
     <string name="action_save">Save</string>

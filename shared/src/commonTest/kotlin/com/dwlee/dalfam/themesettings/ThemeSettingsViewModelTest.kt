@@ -2,7 +2,9 @@ package com.dwlee.dalfam.themesettings
 
 import app.cash.turbine.test
 import app.cash.turbine.turbineScope
+import com.dwlee.dalfam.InMemoryAuthRepository
 import com.dwlee.dalfam.InMemoryThemeColorRepository
+import com.dwlee.dalfam.domain.auth.usecase.SignOutUseCase
 import com.dwlee.dalfam.domain.theme.model.ThemeColor
 import com.dwlee.dalfam.domain.theme.usecase.ObserveThemeColorUseCase
 import com.dwlee.dalfam.domain.theme.usecase.UpdateThemeColorUseCase
@@ -42,7 +44,7 @@ class ThemeSettingsViewModelTest {
     // viewModelScope는 만들 때의 Main을 잡는다. 그래서 setMain(@BeforeTest) 뒤에 만들어지도록 lazy로 둔다.
     private val viewModel by lazy { ThemeSettingsViewModel(observe, UpdateThemeColorUseCase(repository)) }
     private val appThemeViewModel by lazy { AppThemeViewModel(observe) }
-    private val settingsViewModel by lazy { SettingsViewModel(observe) }
+    private val settingsViewModel by lazy { SettingsViewModel(observe, SignOutUseCase(InMemoryAuthRepository())) }
 
     @Test
     fun 처음에는_분홍이_골라져_있고_선택지는_모든_색이다() = runTest {

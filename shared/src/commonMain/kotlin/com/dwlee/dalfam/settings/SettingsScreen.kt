@@ -3,6 +3,8 @@ package com.dwlee.dalfam.settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -34,9 +36,11 @@ import dalfam.shared.generated.resources.cycle_settings_title
 import dalfam.shared.generated.resources.ic_arrow_back
 import dalfam.shared.generated.resources.ic_calendar
 import dalfam.shared.generated.resources.ic_chevron_right
+import dalfam.shared.generated.resources.ic_logout
 import dalfam.shared.generated.resources.ic_notifications
 import dalfam.shared.generated.resources.ic_palette
 import dalfam.shared.generated.resources.reminder_settings_title
+import dalfam.shared.generated.resources.settings_sign_out
 import dalfam.shared.generated.resources.settings_title
 import dalfam.shared.generated.resources.theme_settings_title
 import org.jetbrains.compose.resources.DrawableResource
@@ -67,6 +71,7 @@ fun SettingsScreen(
                 SettingsAction.OpenCycleSettings -> onOpenCycleSettings()
                 SettingsAction.OpenReminderSettings -> onOpenReminderSettings()
                 SettingsAction.OpenThemeSettings -> onOpenThemeSettings()
+                SettingsAction.SignOut -> viewModel.onAction(action)
             }
         },
     )
@@ -118,6 +123,15 @@ fun SettingsContent(
                     onClick = { onAction(SettingsAction.OpenThemeSettings) },
                 )
             }
+            Spacer(Modifier.height(16.dp))
+            Card(modifier = Modifier.fillMaxWidth()) {
+                SettingsRow(
+                    icon = Res.drawable.ic_logout,
+                    title = stringResource(Res.string.settings_sign_out),
+                    onClick = { onAction(SettingsAction.SignOut) },
+                    showChevron = false,
+                )
+            }
         }
     }
 }
@@ -129,6 +143,7 @@ private fun SettingsRow(
     title: String,
     onClick: () -> Unit,
     value: String? = null,
+    showChevron: Boolean = true,
 ) {
     Row(
         modifier = Modifier
@@ -153,11 +168,13 @@ private fun SettingsRow(
                 modifier = Modifier.padding(end = 8.dp),
             )
         }
-        Icon(
-            painterResource(Res.drawable.ic_chevron_right),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (showChevron) {
+            Icon(
+                painterResource(Res.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

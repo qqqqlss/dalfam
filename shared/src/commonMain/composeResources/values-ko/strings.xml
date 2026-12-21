@@ -163,6 +163,18 @@
     <string name="action_retry">다시 시도</string>
     <string name="action_cancel">취소</string>
 
+    <!-- 로그인 -->
+    <string name="login_title">달팸</string>
+    <string name="login_message">달팸을 쓰려면 구글 계정으로 로그인해 주세요.</string>
+    <string name="login_button_google">Google로 로그인</string>
+    <string name="login_error_no_account">이 기기에 구글 계정이 없어요. 기기 설정에서 계정을 추가해 주세요.</string>
+    <string name="login_error_google">구글 계정을 불러오지 못했어요. 다시 해 주세요.</string>
+    <string name="login_error_unsupported">이 기기에서는 아직 로그인할 수 없어요.</string>
+    <string name="login_error_rejected">이 계정으로는 로그인할 수 없어요. 다른 계정을 골라 주세요.</string>
+    <string name="login_error_no_connection">서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.</string>
+    <string name="login_error_unavailable">지금은 로그인할 수 없어요. 잠시 뒤 다시 해 주세요.</string>
+    <string name="settings_sign_out">로그아웃</string>
+
     <!-- 공통 -->
     <string name="action_back">뒤로</string>
     <string name="action_save">저장</string>

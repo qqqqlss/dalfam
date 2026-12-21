@@ -2,12 +2,15 @@ package com.dwlee.dalfam.data.di
 
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import com.dwlee.dalfam.data.auth.PlainTextTokenCipher
+import com.dwlee.dalfam.data.auth.TokenCipher
 import com.dwlee.dalfam.data.database.DalfamDatabase
 import com.dwlee.dalfam.data.datastore.PREFERENCES_FILE_NAME
 import com.dwlee.dalfam.data.datastore.PreferencesFile
 import com.dwlee.dalfam.data.network.ServerUrl
 import com.dwlee.dalfam.domain.aistatus.AiConsentRepository
 import com.dwlee.dalfam.domain.aistatus.AiStatusRepository
+import com.dwlee.dalfam.domain.auth.AuthRepository
 import com.dwlee.dalfam.domain.cycle.CyclePreferencesRepository
 import com.dwlee.dalfam.domain.cycle.PeriodRepository
 import com.dwlee.dalfam.domain.cycle.model.CyclePreferences
@@ -48,6 +51,9 @@ class TestPlatformModule {
 
     @Singleton
     internal fun serverUrl(): ServerUrl = ServerUrl("http://server.test")
+
+    @Singleton
+    internal fun tokenCipher(): TokenCipher = PlainTextTokenCipher()
 }
 
 /**
@@ -127,6 +133,15 @@ class DataModuleTest {
 
         assertEquals(null, koin.get<AiStatusRepository>().observeSaved().first())
         assertEquals(false, koin.get<AiConsentRepository>().observe().first())
+
+        koin.close()
+    }
+
+    @Test
+    fun 처음에는_로그인하지_않은_상태다() = runTest {
+        val koin = koinApplication<DataTestApp>().koin
+
+        assertEquals(false, koin.get<AuthRepository>().observeSignedIn().first())
 
         koin.close()
     }

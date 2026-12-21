@@ -1,6 +1,8 @@
 package com.dwlee.dalfam.data.di
 
 import androidx.room3.RoomDatabase
+import com.dwlee.dalfam.data.auth.TokenCipher
+import com.dwlee.dalfam.data.auth.UnsupportedTokenCipher
 import com.dwlee.dalfam.data.database.DalfamDatabase
 import com.dwlee.dalfam.data.database.applicationSupportPath
 import com.dwlee.dalfam.data.database.dalfamDatabaseBuilder
@@ -28,6 +30,10 @@ class DataPlatformModule {
     @Singleton
     internal fun preferencesFile(): PreferencesFile =
         PreferencesFile("${applicationSupportPath()}/$PREFERENCES_FILE_NAME")
+
+    /** 로그인 토큰 암호화. iOS 로그인(키체인)은 ADR 0018의 6단계에서 만든다. */
+    @Singleton
+    internal fun tokenCipher(): TokenCipher = UnsupportedTokenCipher()
 
     /** 서버와 실제로 통신하는 엔진. iOS는 시스템의 URLSession을 쓴다. */
     @Singleton
