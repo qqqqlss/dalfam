@@ -9,6 +9,7 @@ import com.dwlee.dalfam.server.ai.Fertility
 import com.dwlee.dalfam.server.ai.Likelihood
 import com.dwlee.dalfam.server.ai.Possibility
 import com.dwlee.dalfam.server.ai.StatusAnalysis
+import com.dwlee.dalfam.server.common.SecurityConfig
 import com.dwlee.dalfam.server.common.TimeConfig
 import com.dwlee.dalfam.server.quota.InMemoryQuotaStore
 import com.dwlee.dalfam.server.quota.QuotaProperties
@@ -48,6 +49,7 @@ import kotlin.test.assertNull
     QuotaService::class,
     InMemoryQuotaStore::class,
     TimeConfig::class,
+    SecurityConfig::class,
     StatusApiTest.Config::class,
 )
 @EnableConfigurationProperties(QuotaProperties::class)

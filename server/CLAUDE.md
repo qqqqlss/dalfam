@@ -1,6 +1,6 @@
 # 달팸 서버 규칙
 
-AI 주기 상태 요약(ADR 0010)을 중계하는 Spring Boot 서버. `/ai/status`(상태 요약)에 이어 `/ai/chat`(추가 질문)까지 만들고 출시 전 테스트를 한다(ADR 0015). 구성의 이유는 ADR 0011에 있다.
+AI 주기 상태 요약(ADR 0010)을 중계하는 Spring Boot 서버. `/ai/status`(상태 요약)에 이어 `/ai/chat`(추가 질문)까지 만들고 출시 전 테스트를 한다(ADR 0015). 구글 계정 로그인과 기록 동기화도 맡는다(ADR 0018). 구성의 이유는 ADR 0011에 있다.
 루트 `CLAUDE.md`의 건강 데이터·비밀값·브랜치·커밋 규칙은 여기에도 그대로 적용한다. "공통 코드"·"아키텍처" 규칙은 앱 전용이다.
 
 ## 프로젝트
@@ -9,25 +9,30 @@ AI 주기 상태 요약(ADR 0010)을 중계하는 Spring Boot 서버. `/ai/statu
 - Java toolchain은 21이다. Kotlin 버전은 앱과 맞춰 함께 올린다.
 
 ## 코드
-- 패키지는 기능 먼저(`status/`, `quota/`), 그 안은 `XxxController` → `XxxService` → 저장소. AI 호출은 `ai/`, 여러 기능이 쓰는 코드는 `common/`.
+- 패키지는 기능 먼저(`status/`, `quota/`, `auth/`), 그 안은 `XxxController` → `XxxService` → 저장소. AI 호출은 `ai/`, 여러 기능이 쓰는 코드는 `common/`.
 - 앱과 코드를 공유하지 않는다. DTO는 서버에 따로 두고 Jackson으로 읽는다. 요청 검증은 `@Valid`.
 - API는 공개 계약이다. 필드는 추가만 하고(기본값 있는 선택 필드), 이름 바꾸기·삭제는 하지 않는다. 요청·응답 예시는 `src/test/resources/contract/`에 두고 테스트로 검사한다.
 - 오류 응답은 `@RestControllerAdvice` 한 곳에서 만든다.
 - Claude 호출은 인터페이스(`AiClient`) 뒤에 둔다. 테스트에서 실제 API를 부르지 않는다. SDK가 만드는 요청은 로컬 가짜 HTTP 서버로 확인한다(`ClaudeAiClientTest`).
 - 어떤 AI를 쓸지는 `dalfam.ai.provider`가 정한다. 기본은 `fake`(키·비용 없음), 실제 Claude는 `claude`. 모델과 effort도 설정에 있다.
+- 로그인(`auth/`): 앱이 보낸 구글 ID 토큰을 확인하고(`GoogleIdTokenVerifier`), 우리 토큰을 발급한다. 액세스 토큰은 HS256 JWT(15분), 리프레시 토큰은 무작위 값(30일)이고 쓸 때마다 바뀐다. 이미 쓴 리프레시 토큰이 다시 오면 그 사용자의 토큰을 모두 끊는다. 테스트에서 실제 구글을 부르지 않는다.
+- 사용자·리프레시 토큰 저장소는 지금 메모리 구현이다. 서버를 다시 켜면 모두 다시 로그인한다. 데이터베이스 구현은 ADR 0018의 4단계에서 만든다.
 - AI 지시문은 `src/main/resources/prompts/`에 둔다. 상황에 따라 달라지는 규칙은 파일을 나누고, 코드가 상황을 판단해 맞는 것만 보낸다. 진료 상담 이유처럼 틀리면 안 되는 것은 AI에 맡기지 않고 코드로 만든다.
 
 ## 민감정보
 - 스냅샷, 질문, 답을 로그·예외 메시지에 넣지 않는다. Spring이 처리하지 못한 요청 오류는 받은 값까지 로그에 남기므로 `ApiExceptionHandler`에서 받는다. 남기는 것은 설치 ID, 종류, 토큰 수, 응답 시간, 결과 코드뿐이다.
+- 토큰(구글 ID 토큰, 액세스·리프레시 토큰)과 구글 계정 정보는 로그·예외 메시지에 넣지 않는다. 남기는 것은 사용자 ID까지다. 리프레시 토큰은 저장소에도 해시만 둔다.
 - SDK 예외의 메시지에는 주고받은 내용이 들어 있을 수 있다. 원인 예외로 이어 붙이지 않고 결과 코드만 남긴다.
 - API 키는 환경변수 `ANTHROPIC_API_KEY`로만 받는다. `application.yml`에 비밀값을 쓰지 않는다. 로컬에서는 커밋되지 않는 `server/.env`에 적고, `bootRun`이 서버 프로세스에만 넣는다. PC 전체 환경변수로 두면 같은 이름을 읽는 다른 도구(Claude Code 등)도 그 키를 쓸 수 있다.
+- 토큰 서명 비밀값은 환경변수 `DALFAM_AUTH_JWT_SECRET`(32바이트 이상을 Base64로)으로만 받는다. 없거나 짧으면 서버가 켜지지 않는다. 로컬에서는 `server/.env`에 적는다. 바꾸면 발급한 토큰이 모두 무효가 된다.
+- 구글 로그인을 받으려면 Google Cloud Console에서 만든 OAuth **웹** 클라이언트 ID를 `DALFAM_AUTH_GOOGLE_CLIENT_IDS`로 넣는다(비밀값은 아니다). 비어 있으면 모든 구글 로그인을 거절한다.
 
 ## 명령
 
 ```bash
 cd server
 ./gradlew test       # 테스트
-./gradlew bootRun    # 로컬 서버(http://localhost:8080, 상태 확인: /actuator/health)
+./gradlew bootRun    # 로컬 서버(http://localhost:8080, 상태 확인: /actuator/health). server/.env에 DALFAM_AUTH_JWT_SECRET이 있어야 한다
 ./gradlew build      # 실행 jar: build/libs/
 
 # 실제 Claude로 실행(호출마다 비용이 든다). 먼저 server/.env에 ANTHROPIC_API_KEY=... 한 줄을 적는다.
