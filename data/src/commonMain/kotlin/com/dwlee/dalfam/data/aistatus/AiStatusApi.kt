@@ -18,7 +18,9 @@ import kotlinx.io.IOException
 import org.koin.core.annotation.Singleton
 
 /**
- * 달팸 서버의 `/ai/status`.
+ * 달팸 서버의 `/ai/status`. 로그인해야 부를 수 있다. 액세스 토큰은 HTTP 클라이언트가 싣고 갱신한다(BearerAuth.kt).
+ * 갱신까지 실패하면 401이 그대로 와서 [AiStatusResponse.Unavailable]이 된다. 서버가 이 기기를 끊었다면 토큰이 지워져
+ * 앱이 로그인 화면으로 바뀐다.
  *
  * 예외는 종류를 정해 잡는다. `Exception`을 통째로 잡으면 코루틴 취소(`CancellationException`)까지 삼킨다(ADR 0007).
  * 예외 메시지에는 주고받은 내용이 들어 있을 수 있어 로그에 남기지 않는다.
@@ -28,11 +30,11 @@ internal class AiStatusApi(
     private val client: HttpClient,
     private val serverUrl: ServerUrl,
 ) {
-    suspend fun analyze(installId: String, kind: AiRequestKind, snapshot: CycleSnapshot): AiStatusResponse =
+    suspend fun analyze(kind: AiRequestKind, snapshot: CycleSnapshot): AiStatusResponse =
         try {
             val response = client.post("${serverUrl.value}/ai/status") {
                 contentType(ContentType.Application.Json)
-                setBody(StatusRequestDto(installId = installId, kind = kind.toDto(), snapshot = snapshot.toDto()))
+                setBody(StatusRequestDto(kind = kind.toDto(), snapshot = snapshot.toDto()))
             }
             when (response.status) {
                 HttpStatusCode.OK -> {

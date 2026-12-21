@@ -14,6 +14,7 @@ import com.dwlee.dalfam.server.common.TimeConfig
 import com.dwlee.dalfam.server.quota.InMemoryQuotaStore
 import com.dwlee.dalfam.server.quota.QuotaProperties
 import com.dwlee.dalfam.server.quota.QuotaService
+import org.hamcrest.Matchers
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
@@ -27,7 +28,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.core.io.ClassPathResource
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
+import org.springframework.security.oauth2.jwt.BadJwtException
+import org.springframework.security.oauth2.jwt.JwtDecoder
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt
 import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.post
@@ -58,9 +63,10 @@ class StatusApiTest(
     @Autowired private val mockMvc: MockMvc,
     @Autowired private val aiClient: RecordingAiClient,
 ) {
-    // 횟수 저장소는 테스트끼리 같이 쓴다. 테스트마다 다른 설치로 보내 서로의 횟수에 영향을 주지 않게 한다.
     private val requestJson = contract("status-request.json")
-        .replaceOnce(Regex.fromLiteral("3f0c6b1e-8a52-4d7f-9b1a-2c5d7e90ab34"), UUID.randomUUID().toString())
+
+    // 횟수 저장소는 테스트끼리 같이 쓴다. 테스트마다 다른 사용자로 보내 서로의 횟수에 영향을 주지 않게 한다.
+    private var userId = UUID.randomUUID()
 
     @BeforeEach
     fun reset() {
@@ -134,7 +140,6 @@ class StatusApiTest(
             "\"2026-07-28\"              | \"2026-13-28\"",
             "\"kind\": \"MANUAL\"        | \"kind\": \"FREE\"",
             "\"kind\": \"MANUAL\",       | ''",
-            "\"installId\": \"           | \"installId\": \"x",
         ],
     )
     fun `잘못된 요청은 AI를 부르지 않고 400으로 답한다`(from: String, to: String) {
@@ -208,9 +213,46 @@ class StatusApiTest(
         assertFalse("SECRET_DATE" in output.all)
     }
 
+    @Test
+    fun `로그인하지 않으면 AI를 부르지 않고 401과 Bearer 요구로 답한다`() {
+        mockMvc.post("/ai/status") {
+            contentType = MediaType.APPLICATION_JSON
+            content = requestJson
+        }.andExpect {
+            status { isUnauthorized() }
+            header { string(HttpHeaders.WWW_AUTHENTICATE, Matchers.startsWith("Bearer")) }
+        }
+
+        assertNull(aiClient.received)
+    }
+
+    @Test
+    fun `하루 한도는 사용자마다 따로 센다`() {
+        repeat(3) { postStatus(requestJson).andExpect { status { isOk() } } }
+        postStatus(requestJson).andExpect { status { isTooManyRequests() } }
+
+        userId = UUID.randomUUID()
+        postStatus(requestJson).andExpect {
+            status { isOk() }
+            jsonPath("$.quota.manual.remaining") { value(2) }
+        }
+    }
+
+    @Test
+    fun `예전 앱이 보내던 설치 ID는 받기만 하고 한도에 쓰지 않는다`() {
+        val withInstallId = requestJson.replaceOnce(Regex("^\\{"), "{\"installId\": \"${UUID.randomUUID()}\",")
+        repeat(3) { postStatus(withInstallId).andExpect { status { isOk() } } }
+
+        // 설치 ID를 바꿔 보내도 같은 사용자라 한도가 그대로다.
+        val otherInstall = requestJson.replaceOnce(Regex("^\\{"), "{\"installId\": \"${UUID.randomUUID()}\",")
+        postStatus(otherInstall).andExpect { status { isTooManyRequests() } }
+    }
+
+    /** 로그인한 사용자([userId])로 보낸다. 토큰 서명 확인은 건너뛰고 인증된 상태만 만든다(서명 확인은 AuthApiTest). */
     private fun postStatus(body: String) = mockMvc.post("/ai/status") {
         contentType = MediaType.APPLICATION_JSON
         content = body
+        with(jwt().jwt { it.subject(userId.toString()) })
     }
 
     private fun contract(name: String) = ClassPathResource("contract/$name").getContentAsString(Charsets.UTF_8)
@@ -248,5 +290,9 @@ class StatusApiTest(
     class Config {
         @Bean
         fun aiClient() = RecordingAiClient()
+
+        /** 리소스 서버 설정에 필요하다. 테스트 토큰은 `jwt()`가 만들므로 실제 토큰이 오면 모두 거절한다. */
+        @Bean
+        fun jwtDecoder() = JwtDecoder { throw BadJwtException("테스트에서는 실제 토큰을 받지 않는다") }
     }
 }

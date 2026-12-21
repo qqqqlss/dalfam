@@ -5,7 +5,7 @@ import java.time.Clock
 import java.time.LocalDate
 import java.util.UUID
 
-/** 하루 한도 판정(ADR 0010). 날짜는 [clock]의 시간대(한국) 자정에 바뀐다. */
+/** 사용자별 하루 한도 판정(ADR 0010, 0018). 기기를 바꾸거나 앱을 다시 깔아도 같은 한도를 쓴다. 날짜는 [clock]의 시간대(한국) 자정에 바뀐다. */
 @Service
 class QuotaService(
     private val store: QuotaStore,
@@ -22,11 +22,11 @@ class QuotaService(
      *
      * @throws DailyLimitReachedException 남은 횟수가 없을 때. [block]은 실행하지 않는다.
      */
-    fun <T> withQuota(installId: UUID, kind: QuotaKind, block: () -> T): T {
+    fun <T> withQuota(userId: UUID, kind: QuotaKind, block: () -> T): T {
         // 자정을 넘겨 실패해도 쓴 날짜에 돌려주도록 키를 한 번만 만든다.
-        val key = QuotaKey(installId, today(), kind)
+        val key = QuotaKey(userId, today(), kind)
         if (!store.tryAcquire(key, limits.of(kind))) {
-            throw DailyLimitReachedException(status(installId))
+            throw DailyLimitReachedException(status(userId))
         }
         try {
             return block()
@@ -36,12 +36,12 @@ class QuotaService(
         }
     }
 
-    fun status(installId: UUID): QuotaStatus {
+    fun status(userId: UUID): QuotaStatus {
         val date = today()
         fun balance(kind: QuotaKind): QuotaBalance {
             val limit = limits.of(kind)
             // 설정에서 한도를 줄이면 이미 쓴 횟수가 더 클 수 있다.
-            val remaining = (limit - store.used(QuotaKey(installId, date, kind))).coerceAtLeast(0)
+            val remaining = (limit - store.used(QuotaKey(userId, date, kind))).coerceAtLeast(0)
             return QuotaBalance(remaining = remaining, limit = limit)
         }
         return QuotaStatus(auto = balance(QuotaKind.AUTO), manual = balance(QuotaKind.MANUAL))

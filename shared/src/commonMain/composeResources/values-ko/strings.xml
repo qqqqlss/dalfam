@@ -124,7 +124,7 @@
     <string name="reminder_notification_public_body">새 알림이 있어요.</string>
 
     <!--
-        AI 상태 요약. 동의 문구는 보내는 값(CycleSnapshot, InstallIdStore)과 똑같아야 한다.
+        AI 상태 요약. 동의 문구는 보내는 값(CycleSnapshot, 로그인한 계정)과 똑같아야 한다.
         보내는 것이 바뀌면 문구를 고치고 AiConsentRepositoryImpl의 CONSENT_VERSION을 올린다.
     -->
     <string name="home_button_ai_status">AI 상태 요약 보기</string>
@@ -132,9 +132,9 @@
     <string name="ai_consent_heading">AI가 기록을 보고 지금 상태를 설명해 드려요</string>
     <string name="ai_consent_intro">설명을 만들려면 아래 정보를 휴대폰 밖으로 보내야 해요. 동의하기 전에는 아무것도 보내지 않아요.</string>
     <string name="ai_consent_what_title">보내는 정보</string>
-    <string name="ai_consent_what_body">• 기록한 생리 시작일(최근 13개까지)과 오늘 날짜\n• 앱이 계산한 값: 주기 며칠째인지, 주기 단계, 평균 주기와 생리 기간, 예정일까지 남거나 지난 날수, 주기가 불규칙한지\n• 오늘의 임신 가능성 추정치와 이번 주기의 예상 가임기\n• 하루 사용 횟수를 세기 위한 무작위 번호. 달팸 서버까지만 가요.</string>
+    <string name="ai_consent_what_body">• 기록한 생리 시작일(최근 13개까지)과 오늘 날짜\n• 앱이 계산한 값: 주기 며칠째인지, 주기 단계, 평균 주기와 생리 기간, 예정일까지 남거나 지난 날수, 주기가 불규칙한지\n• 오늘의 임신 가능성 추정치와 이번 주기의 예상 가임기\n• 하루 사용 횟수를 세기 위한 달팸 계정의 사용자 번호(로그인할 때 받은 번호예요. 구글 이메일은 아니에요). 달팸 서버까지만 가요.</string>
     <string name="ai_consent_where_title">받는 곳</string>
-    <string name="ai_consent_where_body">• 달팸 서버: 건강 정보는 전달만 하고 저장하지 않아요. 무작위 번호와 사용 기록(횟수, 시각)만 남겨요.\n• Anthropic(미국): AI ‘Claude’를 만든 회사예요. 자체 정책에 따라 일정 기간 보관할 수 있어요.</string>
+    <string name="ai_consent_where_body">• 달팸 서버: 건강 정보는 전달만 하고 저장하지 않아요. 계정의 사용자 번호와 사용 기록(횟수, 시각)만 남겨요.\n• Anthropic(미국): AI ‘Claude’를 만든 회사예요. 자체 정책에 따라 일정 기간 보관할 수 있어요.</string>
     <string name="ai_consent_why_title">쓰는 목적</string>
     <string name="ai_consent_why_body">지금 주기 상태를 설명하는 글을 만드는 데 써요.</string>
     <string name="ai_consent_optional_note">동의하지 않아도 달팸의 다른 기능은 그대로 쓸 수 있어요. 동의한 뒤에도 이 화면에서 언제든 철회할 수 있어요.</string>

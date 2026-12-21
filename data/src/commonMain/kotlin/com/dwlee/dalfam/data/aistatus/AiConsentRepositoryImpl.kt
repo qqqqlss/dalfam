@@ -34,8 +34,11 @@ internal class AiConsentRepositoryImpl(
     }
 
     private companion object {
-        /** 1: 시작일, 주기 계산값, 임신 가능성 추정치, 예상 가임기, 설치 ID. */
-        const val CONSENT_VERSION = 1
+        /**
+         * 1: 시작일, 주기 계산값, 임신 가능성 추정치, 예상 가임기, 설치 ID.
+         * 2: 설치 ID 대신 계정의 사용자 번호로 하루 횟수를 센다(ADR 0018). 서버에 남는 값이 계정과 이어지므로 다시 묻는다.
+         */
+        const val CONSENT_VERSION = 2
         val AGREED_VERSION = intPreferencesKey("ai_consent_version")
     }
 }

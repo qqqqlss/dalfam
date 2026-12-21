@@ -5,8 +5,8 @@ import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-/** 횟수를 세는 단위. 서버가 저장하는 것은 이 값과 횟수뿐이고, 건강 정보는 없다(ADR 0010). */
-data class QuotaKey(val installId: UUID, val date: LocalDate, val kind: QuotaKind)
+/** 횟수를 세는 단위. 서버가 저장하는 것은 이 값과 횟수뿐이고, 건강 정보는 없다(ADR 0010). [userId]는 우리 사용자 ID다(ADR 0018). */
+data class QuotaKey(val userId: UUID, val date: LocalDate, val kind: QuotaKind)
 
 /** 하루 사용 횟수 저장소. AWS에서 쓸 구현은 배포 ADR에서 정한다(ADR 0011). */
 interface QuotaStore {

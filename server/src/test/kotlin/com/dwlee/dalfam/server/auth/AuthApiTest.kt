@@ -1,5 +1,6 @@
 package com.dwlee.dalfam.server.auth
 
+import org.hamcrest.Matchers
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -10,6 +11,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Primary
 import org.springframework.core.io.ClassPathResource
+import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.test.json.JsonAssert
@@ -119,6 +121,31 @@ class AuthApiTest(
         assertFalse("google-user-e" in output.all)
         assertFalse(tokens.refreshToken in output.all)
         assertFalse(tokens.accessToken in output.all)
+    }
+
+    @Test
+    fun `발급한 액세스 토큰으로 AI 상태 요약을 부를 수 있다`() {
+        val tokens = login("google-user-ai")
+
+        mockMvc.post("/ai/status") {
+            contentType = MediaType.APPLICATION_JSON
+            content = contract("status-request.json")
+            header(HttpHeaders.AUTHORIZATION, "Bearer ${tokens.accessToken}")
+        }.andExpect { status { isOk() } }
+    }
+
+    @Test
+    fun `우리 서버가 서명하지 않은 토큰으로는 AI를 부를 수 없다`() {
+        val forged = login("google-user-forged").accessToken.dropLast(4) + "AAAA"
+
+        mockMvc.post("/ai/status") {
+            contentType = MediaType.APPLICATION_JSON
+            content = contract("status-request.json")
+            header(HttpHeaders.AUTHORIZATION, "Bearer $forged")
+        }.andExpect {
+            status { isUnauthorized() }
+            header { string(HttpHeaders.WWW_AUTHENTICATE, Matchers.containsString("invalid_token")) }
+        }
     }
 
     private fun login(googleSubject: String): Tokens {

@@ -26,13 +26,12 @@ import org.koin.core.annotation.Singleton
 @Singleton(binds = [AiStatusRepository::class])
 internal class AiStatusRepositoryImpl(
     private val api: AiStatusApi,
-    private val installIdStore: InstallIdStore,
     private val dataStore: DataStore<Preferences>,
 ) : AiStatusRepository {
 
     // Ktor의 suspend 함수는 스레드를 막지 않으므로 withContext가 필요 없다.
     override suspend fun request(kind: AiRequestKind, snapshot: CycleSnapshot): AiStatusResponse =
-        api.analyze(installId = installIdStore.getOrCreate(), kind = kind, snapshot = snapshot)
+        api.analyze(kind = kind, snapshot = snapshot)
 
     override fun observeSaved(): Flow<SavedAiStatus?> =
         observeJson(LAST_STATUS) { Json.decodeFromString<StoredAiStatus>(it).toDomain() }
