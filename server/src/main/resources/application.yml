@@ -23,6 +23,16 @@ dalfam:
     free:
       auto: 2
       manual: 3
+  auth:
+    google:
+      # 구글 ID 토큰의 aud로 받아 줄 OAuth 클라이언트 ID(웹 클라이언트). 환경변수 DALFAM_AUTH_GOOGLE_CLIENT_IDS로 넣는다(쉼표로 여러 개).
+      # 비어 있으면 모든 구글 로그인을 거절한다.
+      client-ids: []
+    jwt:
+      # 서명 비밀값은 여기 쓰지 않는다. 환경변수 DALFAM_AUTH_JWT_SECRET(32바이트 이상을 Base64로)으로 넣는다.
+      issuer: dalfam
+      access-token-ttl: 15m
+      refresh-token-ttl: 30d
 
 management:
   endpoints:

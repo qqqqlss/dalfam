@@ -1,6 +1,9 @@
 package com.dwlee.dalfam.server.common
 
 import com.dwlee.dalfam.server.ai.AiUnavailableException
+import com.dwlee.dalfam.server.auth.AuthUnavailableException
+import com.dwlee.dalfam.server.auth.InvalidIdTokenException
+import com.dwlee.dalfam.server.auth.InvalidRefreshTokenException
 import com.dwlee.dalfam.server.quota.DailyLimitReachedException
 import com.dwlee.dalfam.server.quota.QuotaResponse
 import com.dwlee.dalfam.server.quota.toResponse
@@ -40,4 +43,19 @@ class ApiExceptionHandler {
     @ExceptionHandler(AiUnavailableException::class)
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     fun handleAiUnavailable() = ErrorResponse(code = "AI_UNAVAILABLE")
+
+    /** 구글 ID 토큰이 맞지 않는다. 앱은 구글 로그인을 다시 한다. */
+    @ExceptionHandler(InvalidIdTokenException::class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    fun handleInvalidIdToken() = ErrorResponse(code = "INVALID_ID_TOKEN")
+
+    /** 리프레시 토큰을 받아 줄 수 없다. 앱은 저장한 토큰을 지우고 로그인 화면으로 간다. */
+    @ExceptionHandler(InvalidRefreshTokenException::class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    fun handleInvalidRefreshToken() = ErrorResponse(code = "INVALID_REFRESH_TOKEN")
+
+    /** 구글 공개키를 받아 오지 못해 로그인을 확인할 수 없다. 앱은 잠시 뒤 다시 시도하게 안내한다. */
+    @ExceptionHandler(AuthUnavailableException::class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    fun handleAuthUnavailable() = ErrorResponse(code = "AUTH_UNAVAILABLE")
 }

@@ -1,0 +1,7 @@
+{
+  "tokenType": "Bearer",
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIzZjBjNmIxZSJ9.signature",
+  "accessTokenExpiresIn": 900,
+  "refreshToken": "q8Zk3mV1rT0bW7nYp2cXfH6sLdA9uJ4eGiK5oN8tRwE",
+  "refreshTokenExpiresIn": 2592000
+}
