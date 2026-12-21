@@ -43,7 +43,7 @@
 - 화면 상태는 `XxxUiState` 하나, 사용자 행동은 `sealed interface XxxAction` + `onAction()`. ViewModel은 `StateFlow`를 내보내고 Compose는 `collectAsStateWithLifecycle()`로 받는다.
 
 ### 건강 데이터 (민감정보)
-- 생리 기록은 기기 로컬에만 저장한다. 사용자 동의와 ADR 없이 외부 전송 코드를 추가하지 않는다.
+- 생리 기록은 기기(Room)가 원본이다. 서버 동기화는 사용자가 민감정보 별도 동의를 했을 때만 하고, 서버가 서울 리전에 있기 전에는 기록을 서버에 저장하지 않는다(ADR 0018). 그 밖의 외부 전송 코드는 사용자 동의와 ADR 없이 추가하지 않는다.
 - 로그, 크래시 리포트, 애널리틱스 이벤트에 건강 데이터(날짜, 증상, 메모 등)를 넣지 않는다.
 - 서버를 붙이면 AWS 서울 리전(ap-northeast-2)만 쓴다.
 
