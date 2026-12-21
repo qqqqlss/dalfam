@@ -1,4 +1,4 @@
-package com.dwlee.dalfam.calendar
+package com.dwlee.dalfam.common.calendar
 
 import com.dwlee.dalfam.domain.cycle.model.PeriodCalendar
 import kotlinx.datetime.LocalDate

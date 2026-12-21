@@ -1,9 +1,10 @@
-package com.dwlee.dalfam.calendar
+package com.dwlee.dalfam.common.calendar
 
 import com.dwlee.dalfam.domain.cycle.model.PeriodCalendar
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.onDay
+import kotlinx.datetime.yearMonth
 
 /**
  * 한 달을 달력 모양(일요일부터 7칸씩)으로 나눈다.
@@ -32,6 +33,15 @@ fun buildMonthGrid(month: YearMonth, calendar: PeriodCalendar): List<List<Calend
     val cells = List(leadingBlanks) { null } + days
     val trailingBlanks = (DAYS_IN_WEEK - cells.size % DAYS_IN_WEEK) % DAYS_IN_WEEK
     return (cells + List(trailingBlanks) { null }).chunked(DAYS_IN_WEEK)
+}
+
+/**
+ * 달력에서 넘겨 볼 수 있는 마지막 달. 미래 달은 예정일을 보러 가는 곳이라,
+ * 볼 예측이 남아 있는 달까지만 간다. 예측이 없으면 이번 달까지.
+ */
+fun PeriodCalendar.lastViewableMonth(): YearMonth {
+    val currentMonth = today.yearMonth
+    return predictedPeriodDays.maxOrNull()?.yearMonth?.let { maxOf(it, currentMonth) } ?: currentMonth
 }
 
 private const val DAYS_IN_WEEK = 7

@@ -17,6 +17,8 @@
     <string name="history_empty">No records yet.</string>
     <string name="history_period_range">%1$s – %2$s</string>
     <string name="history_ongoing">ongoing</string>
+    <string name="history_hint">Tap a record to see that month on the calendar.</string>
+    <string name="history_button_record">Log another day</string>
 
     <!-- Calendar (log another day) -->
     <string name="calendar_title">Log another day</string>
