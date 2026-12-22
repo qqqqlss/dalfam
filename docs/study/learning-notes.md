@@ -938,6 +938,19 @@ server/src/main/resources/db/migration/
 | JPA(Hibernate)의 `ddl-auto: update` | 클래스를 보고 테이블을 자동으로 고침. 편하지만 무엇이 바뀌었는지 남지 않고 칸 이름 바꾸기·삭제를 제대로 못 해, 운영 DB에는 쓰지 않는 것이 보통입니다. Flyway를 쓰면 `validate`로 두어 클래스와 테이블이 맞는지만 검사합니다 |
 | Liquibase | Flyway와 같은 일을 하는 도구. XML·YAML로도 쓸 수 있고 기능이 많은 대신 더 복잡합니다 |
 
+**Git처럼 독보적인가?** 아닙니다. 표준이 된 것은 "번호 붙은 변경 파일을 순서대로 실행한다"는 **방식**이고, 도구는 언어마다 다릅니다.
+
+| 언어·프레임워크 | 흔한 도구 |
+|---|---|
+| Java·Kotlin (Spring) | **Flyway**, Liquibase. Spring Boot가 둘 다 공식 지원 |
+| Python | Django 내장 마이그레이션, Alembic(SQLAlchemy) |
+| Ruby on Rails | Active Record 마이그레이션(내장) |
+| Node.js·TypeScript | Prisma Migrate, TypeORM, Knex |
+| C# (.NET) | EF Core 마이그레이션 |
+| Go | golang-migrate, goose |
+
+Git은 언어와 상관없이 모두가 쓰지만, 마이그레이션 도구는 프레임워크에 딸려 오는 경우가 많아 갈립니다. 하나를 익히면 나머지는 문법만 다릅니다.
+
 달팸 서버에는 아직 없습니다. ADR 0018의 4단계에서 PostgreSQL과 함께 넣습니다. 위 파일 이름은 예시입니다.
 
 ### 서버 배포 (AWS)
@@ -1175,6 +1188,7 @@ EC2는 **AWS에서 빌린, 24시간 켜져 있는 컴퓨터 한 대**입니다. 
 | 2026-12-20 | AI가 이렇게 활성화됐으면 직접 운영을 늘려서 비용을 줄여도 충분하지 않아? 공부도 될 것 같고 | 서버 배포 (AWS): [AI가 있으면 직접 운영이 충분히 싸지지 않나?](#ai가-있으면-직접-운영이-충분히-싸지지-않나-2026-12-20) |
 | 2026-12-23 | EC2의 역할은 뭐야? DB를 서버와 같은 컴퓨터에 올리는 방식은 어때? 보통은 어떻게 해? | 서버 배포 (AWS): [EC2의 역할과 DB를 두는 곳](#ec2의-역할과-db를-두는-곳-2026-12-23) |
 | 2026-12-23 | Flyway가 뭐야? | 서버 (Spring Boot): [Flyway: DB 구조의 변경 이력](#flyway-db-구조의-변경-이력) |
+| 2026-12-23 | Git처럼 Flyway가 DB에서는 독보적인가? | 서버 (Spring Boot): [Flyway: DB 구조의 변경 이력](#flyway-db-구조의-변경-이력) |
 
 <!-- 새 질문은 표 맨 아래에 한 줄 추가: | YYYY-MM-DD | 질문 한 줄 | [섹션 이름](#앵커) | -->
 
