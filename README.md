@@ -16,7 +16,7 @@
 - **설정 저장**: DataStore
 - **네트워크**: Ktor Client (+ 필요 시 Ktorfit)
 - **직렬화**: kotlinx-serialization
-- **서버 (예정)**: Kotlin + Spring Boot, AWS 서울 리전
+- **서버 (예정)**: Kotlin + Spring Boot, AWS 시드니 리전
 
 ## 모듈 구조
 
