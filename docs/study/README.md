@@ -38,12 +38,14 @@
 | [Spring Boot](server/spring-boot.md) | 골격, 요청 흐름, 한도, 웹 스택, Gradle, IDE | 써 봄 |
 | [통신 방식](server/communication.md) | HTTP, SSE, WebSocket, 앱 쪽 처리 | 써 봄 (SSE는 아직) |
 | [앱과 서버의 DTO](server/dto.md) | 공유와 각자 정의, 옛 앱 호환 | 써 봄 |
+| [Flyway](server/flyway.md) | DB 구조의 변경 이력, 언어별 도구 | 배움 |
 
 ### 인프라
 
 | 노트 | 내용 | 단계 |
 |---|---|---|
-| [배포 순서와 서버·DB 묶음](infra/deploy-path.md) | EC2 → Docker → ECS, DB를 두는 곳. **여기부터 읽기** | 배움 |
+| [배포 순서와 서버·DB 묶음](infra/deploy-path.md) | EC2 → Docker → ECS, 서버와 DB의 흔한 묶음. **여기부터 읽기** | 배움 |
+| [EC2의 역할과 DB를 두는 곳](infra/database-location.md) | 같은 EC2와 RDS 비교, 지킬 것 | 배움 |
 | [EC2와 ECS 비교](infra/ec2-vs-ecs.md) | 각각 배우는 것, 비용, 주의할 점 | 배움 |
 | [Docker](infra/docker.md) | ECS와의 관계, 기대하는 능력 | 배움 |
 | [컨테이너 운영과 비용](infra/container-operations.md) | ECS를 쓰는 이유, Kubernetes, 직접 운영 | 배움 |
