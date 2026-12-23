@@ -12,10 +12,10 @@
 
 - Controller가 받고, Service가 판단하고, 저장소가 보관합니다. 앱의 화면 → UseCase → Repository와 비슷합니다.
 - 한도는 **먼저 한 칸을 잡고**, 실패하면 돌려줍니다.
-- 서버는 상태를 갖지 않는 것이 기본입니다. 지금은 한도 횟수만 메모리에 있는 예외입니다.
+- 서버는 상태를 갖지 않는 것이 기본입니다. 지금은 한도 횟수와 로그인 정보가 메모리에 있는 예외입니다.
 - 오래 기다리는 요청은 **MVC + 가상 스레드**로 다룹니다.
 
-> 결정은 ADR 0011에 있습니다. 지금 코드에는 `/ai/status`(첫 분석)만 있고, `/ai/chat`(추가 질문)은 계획입니다.
+> 결정은 ADR 0011(서버)과 ADR 0018(로그인)에 있습니다. 지금 코드에는 `/ai/status`(첫 분석)만 있고, `/ai/chat`(추가 질문)은 계획입니다.
 
 ## 본문
 
@@ -38,17 +38,23 @@
 
 ```kotlin
 @PostMapping("/ai/status")
-fun analyze(@Valid @RequestBody request: StatusRequest): StatusResponse =
-    statusService.analyze(request.installId, request.kind, request.snapshot).toResponse()
+fun analyze(
+    @AuthenticationPrincipal jwt: Jwt,
+    @Valid @RequestBody request: StatusRequest,
+): StatusResponse =
+    statusService.analyze(UUID.fromString(jwt.subject), request.kind, request.snapshot).toResponse()
 ```
+
+누가 보냈는지는 본문이 아니라 **액세스 토큰**으로 압니다. 토큰의 `subject`가 우리 사용자 ID입니다.
 
 계획 중인 `POST /ai/chat`은 이렇게 흐릅니다.
 
-1. **Controller**가 JSON을 DTO로 바꾸고 `@Valid`로 검사합니다(질문 300자, 대화 턴 수). 틀리면 `400`.
-2. **QuotaService**가 `설치 ID + 한국 날짜 + 종류`의 한도에서 한 칸을 **예약**합니다. 없으면 `429 DAILY_LIMIT_REACHED`.
-3. **ChatService**가 시스템 프롬프트 + 요약 스냅샷 + 대화 기록으로 Claude 요청을 만듭니다.
-4. **AiClient**(Claude SDK)가 스트리밍으로 부르고, 받은 조각을 바로 **SSE**로 앱에 흘려보냅니다.
-5. 답이 끝까지 오면 예약을 **확정**하고, 오류·시간 초과면 **돌려줍니다**. 마지막 이벤트에 남은 횟수를 담습니다.
+1. **Spring Security**가 Controller보다 먼저 액세스 토큰의 서명·만료·발급자를 확인합니다. 없거나 틀리면 `401`.
+2. **Controller**가 JSON을 DTO로 바꾸고 `@Valid`로 검사합니다(질문 300자, 대화 턴 수). 틀리면 `400`.
+3. **QuotaService**가 `사용자 ID + 한국 날짜 + 종류`의 한도에서 한 칸을 **예약**합니다. 없으면 `429 DAILY_LIMIT_REACHED`.
+4. **ChatService**가 시스템 프롬프트 + 요약 스냅샷 + 대화 기록으로 Claude 요청을 만듭니다.
+5. **AiClient**(Claude SDK)가 스트리밍으로 부르고, 받은 조각을 바로 **SSE**로 앱에 흘려보냅니다.
+6. 답이 끝까지 오면 예약을 **확정**하고, 오류·시간 초과면 **돌려줍니다**. 마지막 이벤트에 남은 횟수를 담습니다.
 
 ### 3. 한도는 왜 "예약 → 확정"인가
 
@@ -71,7 +77,9 @@ counts.compute(key) { _, count ->
 
 대화 기록은 앱이 매번 보냅니다. 그래서 서버를 여러 대로 늘려도 어느 서버가 받든 같은 답을 만듭니다.
 
-예외는 **한도 횟수**입니다. 메모리에 두면 서버 한 대일 때만 맞습니다. 배포할 때 외부 저장소(예: TTL이 있는 DB)가 필요한 이유입니다.
+누가 보냈는지도 세션에 기억하지 않습니다. 요청마다 토큰을 확인합니다(`SessionCreationPolicy.STATELESS`).
+
+예외는 **한도 횟수, 사용자, 리프레시 토큰**입니다. 지금은 메모리에 있어서 서버 한 대일 때만 맞고, 다시 켜면 사라집니다. DB(PostgreSQL)로 옮기는 것이 ADR 0018의 다음 단계입니다.
 
 ### 5. 웹 스택: MVC + 가상 스레드 vs WebFlux
 

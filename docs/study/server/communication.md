@@ -25,13 +25,14 @@
 
 | | 들어 있는 것 |
 |---|---|
-| 요청 | 메서드(`POST`) + 주소(`/ai/chat`) + 헤더(`X-Install-Id` 같은 꼬리표) + 본문(JSON) |
+| 요청 | 메서드(`POST`) + 주소(`/ai/chat`) + 헤더(`Authorization` 같은 꼬리표) + 본문(JSON) |
 | 응답 | 상태 코드 + 본문(JSON) |
 
 | 상태 코드 | 뜻 |
 |---|---|
 | `200` | 성공 |
 | `400` | 요청이 잘못됨 |
+| `401` | 로그인이 필요하거나 토큰이 만료됨 |
 | `429` | 한도 초과 |
 | `500` | 서버 오류 |
 
@@ -94,11 +95,12 @@ data: {"remaining":2}
 | 계층 | 할 일 | 비슷한 기존 코드 |
 |---|---|---|
 | `domain` | Repository 인터페이스, 스냅샷 계산 UseCase | `PeriodRepository`, `ObserveCycleStatusUseCase` |
-| `data` | Ktor Client, 서버 DTO와 변환, 설치 ID, 오류를 도메인 결과로 바꾸기 | `PeriodRepositoryImpl`, `CyclePreferencesRepositoryImpl` |
+| `data` | Ktor Client, 서버 DTO와 변환, 로그인 토큰 싣기, 오류를 도메인 결과로 바꾸기 | `PeriodRepositoryImpl`, `CyclePreferencesRepositoryImpl` |
 | `shared` | `AiChatViewModel` + `AiChatUiState` + `AiChatAction` | `HomeViewModel` |
 
 - 첫 분석은 한 번 받는 결과라 `suspend fun analyze(...)`, 추가 질문은 계속 오는 데이터라 `fun ask(...): Flow<AiChatEvent>`입니다(ADR 0007).
-- 설치 ID는 무작위 UUID이고 DataStore에 저장합니다. `429`는 "한도 초과"라는 도메인 결과로 바꿉니다.
+- 로그인 토큰은 Ktor의 `Auth` 플러그인이 요청마다 싣습니다(`Authorization: Bearer ...`). `401`이 오면 리프레시 토큰으로 새 토큰을 받아 같은 요청을 다시 보냅니다(`BearerAuth.kt`).
+- `429`는 "한도 초과"라는 도메인 결과로 바꿉니다.
 - `AiChatUiState`에는 분석 카드, 대화 목록, 흘러오는 글, 남은 횟수, 전송 중, 오류, 동의 여부가 들어갑니다.
 
 **보내고 기다린다**
