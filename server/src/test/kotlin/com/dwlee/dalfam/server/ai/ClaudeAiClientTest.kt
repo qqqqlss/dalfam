@@ -1,6 +1,13 @@
 package com.dwlee.dalfam.server.ai
 
 import com.anthropic.client.okhttp.AnthropicOkHttpClient
+import com.dwlee.dalfam.server.common.TimeConfig
+import com.dwlee.dalfam.server.quota.InMemoryQuotaStore
+import com.dwlee.dalfam.server.quota.PlanLimits
+import com.dwlee.dalfam.server.quota.QuotaKind
+import com.dwlee.dalfam.server.quota.QuotaProperties
+import com.dwlee.dalfam.server.quota.QuotaService
+import com.dwlee.dalfam.server.status.StatusService
 import com.sun.net.httpserver.HttpServer
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.assertThrows
@@ -11,9 +18,15 @@ import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
+import java.math.BigDecimal
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.time.Duration
+import java.time.LocalDate
+import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -30,37 +43,48 @@ class ClaudeAiClientTest {
     private var receivedBody: JsonNode? = null
     private var responseStatus = 200
     private var responseBody = ""
+    private val requestCount = AtomicInteger()
+
+    // 시간 초과 테스트에서만 닫아 둔다. 열려 있으면 바로 답한다.
+    private var responseGate = CountDownLatch(0)
 
     private val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0).apply {
         createContext("/v1/messages") { exchange ->
+            requestCount.incrementAndGet()
             receivedBody = jsonMapper.readTree(exchange.requestBody.readBytes())
+            responseGate.await()
             val bytes = responseBody.toByteArray()
             exchange.responseHeaders.add("content-type", "application/json")
             exchange.sendResponseHeaders(responseStatus, bytes.size.toLong())
             exchange.responseBody.use { it.write(bytes) }
         }
+        // 요청마다 스레드를 써서, 답이 늦은 요청이 다음 요청을 막지 않게 한다.
+        executor = Executors.newVirtualThreadPerTaskExecutor()
         start()
     }
 
-    private val client = ClaudeAiClient(
+    private val clock = TimeConfig().clock()
+    private val spendStore = InMemoryAiSpendStore()
+    private val client = claudeClient(testAiProperties())
+
+    private fun claudeClient(properties: AiProperties) = ClaudeAiClient(
         client = AnthropicOkHttpClient.builder()
             .apiKey("test-key")
             .baseUrl("http://127.0.0.1:${server.address.port}")
-            .timeout(Duration.ofSeconds(5))
-            .maxRetries(0)
+            .timeout(properties.claude.timeout)
+            .maxRetries(properties.claude.maxRetries)
             .build(),
         jsonMapper = jsonMapper,
-        properties = AiProperties.Claude(
-            model = "claude-haiku-5-5",
-            effort = "low",
-            maxTokens = 16000,
-            timeout = Duration.ofSeconds(5),
-            maxRetries = 0,
-        ),
+        properties = properties.claude,
+        price = properties.claudePrice,
+        budget = AiBudget(spendStore, clock, properties),
     )
 
     @AfterEach
-    fun stopServer() = server.stop(0)
+    fun stopServer() {
+        responseGate.countDown()
+        server.stop(0)
+    }
 
     @Test
     fun `답을 읽어 상태 설명으로 바꾼다`() {
@@ -190,6 +214,96 @@ class ClaudeAiClientTest {
         assertTrue("result=OK inputTokens=100 outputTokens=20" in output.all)
         assertFalse("SECRET" in output.all)
         assertFalse("2026-10-17" in output.all)
+    }
+
+    @Test
+    fun `답의 토큰 수에 단가를 곱해 오늘 쓴 금액에 더한다`() {
+        responseBody = message(text = ANSWER)
+
+        repeat(2) { client.analyzeStatus(testSnapshot()) }
+
+        assertSpent("0.0006") // (100 × 1 + 20 × 10) / 100만 × 2번
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource("refusal", "max_tokens")
+    fun `쓰지 못한 답도 토큰을 썼으므로 금액에 더한다`(stopReason: String) {
+        responseBody = message(text = ANSWER, stopReason = stopReason)
+
+        assertThrows<AiUnavailableException> { client.analyzeStatus(testSnapshot()) }
+
+        assertSpent("0.0003")
+    }
+
+    @Test
+    fun `읽을 수 없는 답도 금액에 더한다`() {
+        responseBody = message(text = """{"summary":"SECRET_SUMMARY"""")
+
+        assertThrows<AiUnavailableException> { client.analyzeStatus(testSnapshot()) }
+
+        assertSpent("0.0003")
+    }
+
+    @Test
+    fun `토큰 수를 알 수 없는 답은 0원이 아니라 출력 상한만큼 쓴 것으로 센다`() {
+        responseBody = "{"
+
+        assertThrows<AiUnavailableException> { client.analyzeStatus(testSnapshot()) }
+
+        assertSpent("0.16") // 16,000 × 10 / 100만
+    }
+
+    @Test
+    fun `시간을 넘기면 재시도까지 모두 출력 상한만큼 쓴 것으로 센다`() {
+        responseGate = CountDownLatch(1)
+        val client = claudeClient(testAiProperties(timeout = Duration.ofMillis(300), maxRetries = 1))
+
+        val e = assertThrows<AiUnavailableException> { client.analyzeStatus(testSnapshot()) }
+
+        assertEquals("IO_ERROR", e.result)
+        assertEquals(2, requestCount.get())
+        assertSpent("0.32")
+    }
+
+    @Test
+    fun `오류 응답을 받으면 금액에 더하지 않는다`() {
+        responseStatus = 500
+        responseBody = """{"type":"error","error":{"type":"api_error","message":"오류"}}"""
+
+        assertThrows<AiUnavailableException> { client.analyzeStatus(testSnapshot()) }
+
+        assertSpent("0")
+    }
+
+    @Test
+    fun `연결조차 못 했으면 금액에 더하지 않는다`() {
+        server.stop(0)
+
+        assertThrows<AiUnavailableException> { client.analyzeStatus(testSnapshot()) }
+
+        assertSpent("0")
+    }
+
+    @Test
+    fun `예산을 다 쓰면 Claude를 부르지 않고 실패하며, 사용자의 하루 한도는 돌려준다`() {
+        responseBody = message(text = ANSWER)
+        val quotaService = QuotaService(InMemoryQuotaStore(), clock, QuotaProperties(PlanLimits(auto = 2, manual = 3)))
+        // 한 번 부르면(0.0003달러) 예산을 넘는다.
+        val service = StatusService(claudeClient(testAiProperties(dailyLimitUsd = "0.0002")), quotaService)
+        val userId = UUID.randomUUID()
+        service.analyze(userId, QuotaKind.MANUAL, testSnapshot())
+
+        val e = assertThrows<AiUnavailableException> { service.analyze(userId, QuotaKind.MANUAL, testSnapshot()) }
+
+        assertEquals("BUDGET_EXCEEDED", e.result)
+        assertEquals(1, requestCount.get())
+        assertEquals(2, quotaService.status(userId).manual.remaining)
+    }
+
+    private fun assertSpent(usd: String) {
+        val spent = spendStore.spent(LocalDate.now(clock))
+        // BigDecimal의 equals는 0.10과 0.1을 다르게 본다.
+        assertEquals(0, BigDecimal(usd).compareTo(spent), "쓴 금액: $spent")
     }
 
     private fun message(text: String, stopReason: String = "end_turn") = jsonMapper.writeValueAsString(

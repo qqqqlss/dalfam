@@ -13,6 +13,8 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription
 import org.slf4j.LoggerFactory
 import org.springframework.core.io.ClassPathResource
 import tools.jackson.databind.json.JsonMapper
+import java.net.ConnectException
+import java.net.UnknownHostException
 import java.time.LocalDate
 import kotlin.time.TimeSource
 
@@ -22,11 +24,15 @@ import kotlin.time.TimeSource
  *
  * 스냅샷과 답은 로그에도 예외에도 싣지 않는다. SDK 예외의 메시지에는 주고받은 내용이 들어 있을 수 있어,
  * 원인 예외로 이어 붙이지 않고 결과 코드만 남긴다.
+ *
+ * 부르기 바로 전에 서버 전체의 하루 예산을 확인하고, 부른 뒤에 쓴 금액을 [budget]에 더한다(ADR 0017).
  */
 class ClaudeAiClient(
     private val client: AnthropicClient,
     private val jsonMapper: JsonMapper,
     private val properties: AiProperties.Claude,
+    private val price: ModelPrice,
+    private val budget: AiBudget,
 ) : AiClient {
 
     private val log = LoggerFactory.getLogger(javaClass)
@@ -40,7 +46,7 @@ class ClaudeAiClient(
         var message: StructuredMessage<ClaudeStatusAnswer>? = null
         var result = "ERROR"
         try {
-            message = send(snapshot)
+            message = sendWithinBudget(snapshot)
             val answer = message.readAnswer()
             result = "OK"
             return answer.toAnalysis(snapshot)
@@ -58,6 +64,42 @@ class ClaudeAiClient(
             )
         }
     }
+
+    /**
+     * 답을 쓸 수 있는지 보기 전에 금액부터 더한다. 거절·잘림·읽을 수 없는 답도 토큰을 쓴 만큼 돈이 들고,
+     * 그때마다 사용자의 하루 한도는 돌려주므로 여기서 세지 않으면 끝없이 부를 수 있다.
+     *
+     * 재시도는 SDK가 안에서 하므로, 앞선 시도가 시간을 넘긴 뒤 성공하면 그 시도의 비용은 알 수 없어 빠진다.
+     */
+    private fun sendWithinBudget(snapshot: CycleSnapshot): StructuredMessage<ClaudeStatusAnswer> {
+        val date = budget.requireAvailable()
+        try {
+            val message = send(snapshot)
+            // 프롬프트 캐싱을 켜면 캐시 토큰은 inputTokens에 들어 있지 않으므로 따로 더해야 한다.
+            val usage = message.usage()
+            budget.record(date, price.costOf(usage.inputTokens(), usage.outputTokens()))
+            return message
+        } catch (e: AnthropicException) {
+            if (e.mayHaveCost()) budget.record(date, worstCostWithoutUsage())
+            throw e
+        }
+    }
+
+    /**
+     * 답을 못 받았지만 돈이 들었을 수 있는지. 시간을 넘기거나 중간에 끊겨도 Claude는 답을 만들고 있었을 수 있다.
+     * 오류 상태 코드를 받았거나 연결조차 못 했으면 답을 만들지 않았다고 본다.
+     */
+    private fun AnthropicException.mayHaveCost() = when (this) {
+        is AnthropicServiceException -> false
+        else -> cause !is ConnectException && cause !is UnknownHostException
+    }
+
+    /**
+     * 토큰 수를 모를 때 더할 금액. 0원으로 세면 시간 초과가 되풀이돼도 예산에 닿지 않으므로, 모든 시도가 출력 상한까지
+     * 썼다고 넉넉히 잡는다. 입력은 이에 비해 아주 작아 뺀다.
+     */
+    private fun worstCostWithoutUsage() =
+        price.costOf(inputTokens = 0, outputTokens = properties.maxTokens * (1 + properties.maxRetries))
 
     private fun send(snapshot: CycleSnapshot): StructuredMessage<ClaudeStatusAnswer> {
         val params = MessageCreateParams.builder()
