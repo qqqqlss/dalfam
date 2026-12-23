@@ -36,3 +36,4 @@ GoogleService-Info.plist
 # Personal AI/editor settings
 CLAUDE.local.md
 .claude/settings.local.json
+.obsidian/
