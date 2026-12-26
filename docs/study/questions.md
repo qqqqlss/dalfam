@@ -48,5 +48,6 @@
 | 2026-12-23 | Flyway가 뭐야? | [Flyway](server/flyway.md) |
 | 2026-12-23 | Git처럼 Flyway가 DB에서는 독보적인가? | [Flyway › Git처럼 독보적인가](server/flyway.md#5-git처럼-독보적인가) |
 | 2026-12-23 | 서버 하루 예산은 왜 만들어? 주소가 공개되면 털릴 수 있어서? | [AI 비용과 속도 › 진짜 위험은 평소 사용이 아니라 남용입니다](ai/cost-and-speed.md#6-진짜-위험은-평소-사용이-아니라-남용입니다) |
+| 2026-12-23 | Firebase Remote Config를 활용할까? | [라이브러리 비교 › Firebase Remote Config를 쓸까](mobile/libraries.md#4-firebase-remote-config를-쓸까) |
 
 <!-- 새 질문은 표 맨 아래에 한 줄 추가: | YYYY-MM-DD | 질문 한 줄 | [파일 제목](폴더/파일.md#소제목) | -->
