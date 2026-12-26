@@ -44,3 +44,5 @@ internal interface PeriodDao {
 1. `version`을 올립니다.
 2. 마이그레이션을 추가합니다.
 3. 새로 나온 스키마 JSON을 함께 커밋합니다.
+
+서버에서 같은 일을 하는 도구가 [Flyway](../server/flyway.md)입니다.
