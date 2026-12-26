@@ -1,9 +1,8 @@
 package com.dwlee.dalfam.server.quota
 
+import com.dwlee.dalfam.server.common.MutableClock
 import com.dwlee.dalfam.server.common.TimeConfig
-import java.time.Clock
 import java.time.Instant
-import java.time.ZoneId
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -88,10 +87,4 @@ class QuotaServiceTest {
 
     private fun status(auto: Int, manual: Int) =
         QuotaStatus(auto = QuotaBalance(auto, limit = 2), manual = QuotaBalance(manual, limit = 3))
-
-    private class MutableClock(var now: Instant, private val zone: ZoneId) : Clock() {
-        override fun instant() = now
-        override fun getZone() = zone
-        override fun withZone(zone: ZoneId) = MutableClock(now, zone)
-    }
 }

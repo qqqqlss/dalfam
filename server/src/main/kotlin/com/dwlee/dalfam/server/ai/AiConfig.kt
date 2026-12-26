@@ -18,8 +18,12 @@ class AiConfig {
 
     @Bean
     @ConditionalOnProperty("dalfam.ai.provider", havingValue = "claude")
-    fun claudeAiClient(anthropicClient: AnthropicClient, jsonMapper: JsonMapper, properties: AiProperties): AiClient =
-        ClaudeAiClient(anthropicClient, jsonMapper, properties.claude)
+    fun claudeAiClient(
+        anthropicClient: AnthropicClient,
+        jsonMapper: JsonMapper,
+        properties: AiProperties,
+        budget: AiBudget,
+    ): AiClient = ClaudeAiClient(anthropicClient, jsonMapper, properties.claude, properties.claudePrice, budget)
 
     /** API 키는 SDK가 환경변수 ANTHROPIC_API_KEY에서 읽는다. 연결을 재사용하도록 하나만 만든다. */
     @Bean
