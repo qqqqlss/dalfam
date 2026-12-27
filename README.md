@@ -2,7 +2,7 @@
 
 생리 주기를 기록하고 다음 생리 예정일을 알려주는 앱입니다.
 
-> 생리 기록은 민감한 건강 정보이므로, 현재는 기기 안에만 저장하고 외부로 전송하지 않습니다.
+> 생리 기록은 민감한 건강 정보이므로 기기 안에 저장합니다. AI 상태 요약은 동의한 경우에만 최근 생리 시작일과 계산한 주기 값을 서버로 보내 만듭니다.
 
 ## 기술 스택
 
@@ -16,7 +16,7 @@
 - **설정 저장**: DataStore
 - **네트워크**: Ktor Client (+ 필요 시 Ktorfit)
 - **직렬화**: kotlinx-serialization
-- **서버 (예정)**: Kotlin + Spring Boot, AWS 시드니 리전
+- **서버**: Kotlin + Spring Boot (배포 예정: AWS 시드니 리전)
 
 ## 모듈 구조
 
@@ -25,9 +25,9 @@
 | `androidApp/` | Android 앱 진입점 |
 | `iosApp/` | iOS 앱 진입점 (Xcode 프로젝트) |
 | `shared/` | Compose UI, ViewModel, DI 조립 (Android·iOS 공유) |
-| `domain/` | 도메인 모델, UseCase — 순수 Kotlin (예정) |
-| `data/` | Room·DataStore·네트워크, Repository 구현 (예정) |
-| `server/` | Spring Boot 서버 (예정) |
+| `domain/` | 도메인 모델, UseCase — 순수 Kotlin |
+| `data/` | Room·DataStore·네트워크, Repository 구현 |
+| `server/` | Spring Boot 서버: 구글 로그인, AI 상태 요약 API |
 
 라이브러리·Kotlin 버전은 [`gradle/libs.versions.toml`](gradle/libs.versions.toml) 한 곳에서 관리합니다.
 
