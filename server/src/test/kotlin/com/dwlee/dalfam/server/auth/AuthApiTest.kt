@@ -1,5 +1,6 @@
 package com.dwlee.dalfam.server.auth
 
+import com.dwlee.dalfam.server.common.TestDatabase
 import org.hamcrest.Matchers
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.beans.factory.annotation.Autowired
@@ -9,6 +10,7 @@ import org.springframework.boot.test.system.CapturedOutput
 import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Import
 import org.springframework.context.annotation.Primary
 import org.springframework.core.io.ClassPathResource
 import org.springframework.http.HttpHeaders
@@ -35,6 +37,7 @@ import kotlin.test.assertNotEquals
     ],
 )
 @AutoConfigureMockMvc
+@Import(TestDatabase::class)
 @ExtendWith(OutputCaptureExtension::class)
 class AuthApiTest(
     @Autowired private val mockMvc: MockMvc,

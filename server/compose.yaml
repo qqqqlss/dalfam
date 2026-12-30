@@ -1,0 +1,26 @@
+# 로컬 개발용 PostgreSQL(ADR 0020). 켜기: docker compose up -d, 끄기: docker compose down(데이터는 남는다).
+name: dalfam
+
+services:
+  db:
+    # 테스트(TestDatabase.kt)와 같은 이미지를 쓴다.
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: dalfam
+      POSTGRES_USER: dalfam
+      # server/.env에서 읽는다. DB를 처음 만들 때만 쓰이므로, 나중에 값을 바꿔도 이미 만든 DB의 비밀번호는 그대로다.
+      POSTGRES_PASSWORD: ${DALFAM_DB_PASSWORD:?server/.env에 DALFAM_DB_PASSWORD를 적어야 한다}
+    ports:
+      # 이 PC에서만 접속한다. 앞의 127.0.0.1을 빼면 같은 네트워크의 다른 기기에도 열린다.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18 이미지는 데이터를 버전별 하위 폴더에 두므로 그 위 폴더를 연결한다.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dalfam -d dalfam"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:

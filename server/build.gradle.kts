@@ -2,6 +2,10 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     // Spring이 프록시를 만들 수 있게 @Component 등이 붙은 클래스를 open으로 바꿔 준다.
     alias(libs.plugins.kotlin.spring)
+    // JPA는 빈 생성자로 엔티티를 만든다. @Entity 등이 붙은 클래스에 그 생성자를 더해 준다.
+    alias(libs.plugins.kotlin.jpa)
+    // 엔티티도 open으로 바꾼다(아래 allOpen). 그래야 Hibernate가 지연 로딩용 프록시를 만들 수 있다.
+    alias(libs.plugins.kotlin.allopen)
     alias(libs.plugins.spring.boot)
     // Spring Boot BOM으로 라이브러리 버전을 맞춘다.
     alias(libs.plugins.spring.dependency.management)
@@ -22,6 +26,11 @@ dependencies {
     implementation(libs.spring.boot.starter.actuator)
     // 구글 ID 토큰 확인과 우리 토큰(JWT) 발급·검사(ADR 0018).
     implementation(libs.spring.boot.starter.security.oauth2.resource.server)
+    // 서버 DB(ADR 0020). 테이블은 Flyway의 SQL로만 바꾸고, JPA는 읽고 쓰기만 한다.
+    implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.spring.boot.starter.flyway)
+    runtimeOnly(libs.flyway.database.postgresql)
+    runtimeOnly(libs.postgresql)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.kotlin.reflect)
     implementation(libs.anthropic.java)
@@ -30,8 +39,18 @@ dependencies {
     testImplementation(libs.spring.boot.starter.validation.test)
     testImplementation(libs.spring.boot.starter.actuator.test)
     testImplementation(libs.spring.boot.starter.security.oauth2.resource.server.test)
+    testImplementation(libs.spring.boot.starter.data.jpa.test)
+    // DB 테스트는 Docker로 실제 PostgreSQL을 잠깐 띄워서 한다.
+    testImplementation(libs.spring.boot.testcontainers)
+    testImplementation(libs.testcontainers.postgresql)
     testImplementation(libs.kotlin.test.junit5)
     testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+allOpen {
+    annotation("jakarta.persistence.Entity")
+    annotation("jakarta.persistence.Embeddable")
+    annotation("jakarta.persistence.MappedSuperclass")
 }
 
 kotlin {

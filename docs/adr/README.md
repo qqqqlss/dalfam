@@ -27,6 +27,7 @@
 | [0014](0014-haiku-for-status.md) | AI 상태 요약 모델: Haiku 5.5만 쓴다 | 채택 |
 | [0015](0015-ai-chat-before-release-test.md) | AI 기능 순서: 추가 질문(대화형)까지 만들고 출시 전 테스트를 한다 | 채택 |
 | [0016](0016-theme-color-and-cycle-colors.md) | 테마 색은 고를 수 있게, 주기의 뜻을 가진 색은 고정 | 채택 |
-| [0017](0017-ai-cost-guards.md) | AI 비용 안전장치: 계정별 한도 바깥에 서버 하루 예산과 제공사 월 한도를 겹친다 | 채택 |
+| [0017](0017-ai-cost-guards.md) | AI 비용 안전장치: 계정별 한도 바깥에 서버 하루 예산과 제공사 월 한도를 겹친다 | 채택 (금액을 두는 곳은 0020) |
 | [0018](0018-google-login-and-record-sync.md) | 구글 계정 로그인과 생리 기록 서버 동기화 | 채택 (서울 리전 조건은 0019로 대체) |
 | [0019](0019-server-region-sydney.md) | 서버 리전은 시드니: 서울 조건을 없애고, 국외 이전을 알리고 동의받는다 | 채택 |
+| [0020](0020-server-database-and-sync.md) | 서버 DB: PostgreSQL 18, 테이블과 동기화 규칙 | 채택 |

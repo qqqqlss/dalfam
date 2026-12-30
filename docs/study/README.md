@@ -38,7 +38,7 @@
 | [Spring Boot](server/spring-boot.md) | 골격, 요청 흐름, 한도, 웹 스택, Gradle, IDE | 써 봄 |
 | [통신 방식](server/communication.md) | HTTP, SSE, WebSocket, 앱 쪽 처리 | 써 봄 (SSE는 아직) |
 | [앱과 서버의 DTO](server/dto.md) | 공유와 각자 정의, 옛 앱 호환 | 써 봄 |
-| [Flyway](server/flyway.md) | DB 구조의 변경 이력, 언어별 도구 | 배움 |
+| [Flyway](server/flyway.md) | DB 구조의 변경 이력, 언어별 도구 | 써 봄 |
 
 ### 인프라
 
@@ -47,7 +47,7 @@
 | [배포 순서와 서버·DB 묶음](infra/deploy-path.md) | EC2 → Docker → ECS, 서버와 DB의 흔한 묶음. **여기부터 읽기** | 배움 |
 | [EC2의 역할과 DB를 두는 곳](infra/database-location.md) | 같은 EC2와 RDS 비교, 지킬 것 | 배움 |
 | [EC2와 ECS 비교](infra/ec2-vs-ecs.md) | 각각 배우는 것, 비용, 주의할 점 | 배움 |
-| [Docker](infra/docker.md) | ECS와의 관계, 기대하는 능력 | 배움 |
+| [Docker](infra/docker.md) | ECS와의 관계, 기대하는 능력, 개발 PC에 필요한 이유, 장단점, WSL | 배움 |
 | [컨테이너 운영과 비용](infra/container-operations.md) | ECS를 쓰는 이유, Kubernetes, 직접 운영 | 배움 |
 
 ### AI
@@ -64,7 +64,7 @@
 | 노트 | 내용 | 단계 |
 |---|---|---|
 | [아키텍처와 UseCase](common/architecture.md) | 계층 나누기, 의존성 역전, UseCase | 써 봄 |
-| [테스트](common/testing.md) | Fake, `DateProvider`, `runTest` | 써 봄 |
+| [테스트](common/testing.md) | Fake, `DateProvider`, `runTest`, Testcontainers | 써 봄 |
 | [협업과 프로젝트 운영](common/project-ops.md) | 브랜치, ADR, AGP 버전, API 키, 노트 도구 | 써 봄 |
 | [주기 예측과 피임](common/cycle-prediction.md) | 계산 규칙과 한계, 앱의 입장 | 써 봄 |
 | [ADR과 실제 코드가 다른 점](common/adr-gaps.md) | 문서와 코드가 갈린 곳 | — |

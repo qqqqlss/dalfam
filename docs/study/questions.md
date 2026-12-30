@@ -49,5 +49,11 @@
 | 2026-12-23 | Git처럼 Flyway가 DB에서는 독보적인가? | [Flyway › Git처럼 독보적인가](server/flyway.md#5-git처럼-독보적인가) |
 | 2026-12-23 | 서버 하루 예산은 왜 만들어? 주소가 공개되면 털릴 수 있어서? | [AI 비용과 속도 › 진짜 위험은 평소 사용이 아니라 남용입니다](ai/cost-and-speed.md#6-진짜-위험은-평소-사용이-아니라-남용입니다) |
 | 2026-12-23 | Firebase Remote Config를 활용할까? | [라이브러리 비교 › Firebase Remote Config를 쓸까](mobile/libraries.md#4-firebase-remote-config를-쓸까) |
+| 2026-12-27 | 서버 DB를 만드는 데 Docker가 필요한 이유가 뭐야? | [Docker › 개발하는 PC에는 왜 필요한가](infra/docker.md#3-개발하는-pc에는-왜-필요한가) |
+| 2026-12-30 | 백엔드에서 Docker를 중요하게 보던데 장단점이 뭐야? | [Docker › 장점과 단점](infra/docker.md#4-장점과-단점) |
+| 2026-12-30 | WSL이 뭐야? | [Docker › WSL은 무엇이고 왜 필요한가](infra/docker.md#6-wsl은-무엇이고-왜-필요한가) |
+| 2026-12-30 | Docker 환경은 대부분 리눅스로 돌아간다고 보면 되나? | [Docker › Docker는 거의 다 리눅스인가](infra/docker.md#7-docker는-거의-다-리눅스인가) |
+| 2026-12-30 | AWS EC2도 리눅스 환경인 거지? | [EC2의 역할과 DB를 두는 곳 › EC2가 하는 일](infra/database-location.md#1-ec2가-하는-일) |
+| 2026-12-30 | WSL을 설치한 뒤에는 재부팅해야 해? | [Docker › WSL은 무엇이고 왜 필요한가](infra/docker.md#6-wsl은-무엇이고-왜-필요한가) |
 
 <!-- 새 질문은 표 맨 아래에 한 줄 추가: | YYYY-MM-DD | 질문 한 줄 | [파일 제목](폴더/파일.md#소제목) | -->
