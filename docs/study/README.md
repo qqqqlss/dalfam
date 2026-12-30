@@ -47,7 +47,7 @@
 | [배포 순서와 서버·DB 묶음](infra/deploy-path.md) | EC2 → Docker → ECS, 서버와 DB의 흔한 묶음. **여기부터 읽기** | 배움 |
 | [EC2의 역할과 DB를 두는 곳](infra/database-location.md) | 같은 EC2와 RDS 비교, 지킬 것 | 배움 |
 | [EC2와 ECS 비교](infra/ec2-vs-ecs.md) | 각각 배우는 것, 비용, 주의할 점 | 배움 |
-| [Docker](infra/docker.md) | ECS와의 관계, 기대하는 능력 | 배움 |
+| [Docker](infra/docker.md) | ECS와의 관계, 기대하는 능력, 개발 PC에 필요한 이유, 장단점, WSL | 배움 |
 | [컨테이너 운영과 비용](infra/container-operations.md) | ECS를 쓰는 이유, Kubernetes, 직접 운영 | 배움 |
 
 ### AI
