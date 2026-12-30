@@ -111,6 +111,8 @@ Windows → WSL 2(리눅스 커널) → Docker → PostgreSQL 컨테이너
 
 - 리눅스인 EC2에는 커널이 이미 있어 WSL이 필요 없습니다.
 - Docker Desktop은 자기가 쓸 리눅스를 직접 준비합니다. Docker만 쓴다면 Ubuntu 같은 배포판은 따로 설치하지 않아도 됩니다.
+- **처음 설치하면 보통 재부팅이 한 번 필요합니다.** Windows 기능을 켜는 일이라 다시 켜야 적용됩니다.
+- Docker Desktop이 `unable to start`로 안 켜지면 `wsl --update`로 WSL을 최신으로 올리고 다시 켜 봅니다.
 - 켜져 있는 동안 메모리를 씁니다. 안 쓸 때는 Docker Desktop을 종료하면 됩니다.
 
 ### 7. Docker는 거의 다 리눅스인가

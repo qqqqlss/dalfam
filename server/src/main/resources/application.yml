@@ -6,6 +6,18 @@ spring:
     virtual:
       # 요청마다 가상 스레드를 쓴다. AI 답을 기다리는 동안 OS 스레드를 붙잡지 않는다.
       enabled: true
+  datasource:
+    # 로컬 DB(server/compose.yaml). 배포할 때는 환경변수 SPRING_DATASOURCE_URL·SPRING_DATASOURCE_USERNAME으로 바꾼다.
+    url: jdbc:postgresql://localhost:5432/dalfam
+    username: dalfam
+    # 비밀번호는 여기 쓰지 않는다. 로컬에서는 커밋하지 않는 server/.env에 적는다.
+    password: ${DALFAM_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      # 테이블은 Flyway(db/migration)만 바꾼다. 엔티티와 테이블이 다르면 서버가 켜지지 않는다(ADR 0020).
+      ddl-auto: validate
+    # 응답을 만드는 동안 DB 연결을 붙잡지 않는다. 필요한 것은 저장소의 트랜잭션 안에서 다 읽는다.
+    open-in-view: false
 
 dalfam:
   ai:

@@ -54,5 +54,6 @@
 | 2026-12-30 | WSL이 뭐야? | [Docker › WSL은 무엇이고 왜 필요한가](infra/docker.md#6-wsl은-무엇이고-왜-필요한가) |
 | 2026-12-30 | Docker 환경은 대부분 리눅스로 돌아간다고 보면 되나? | [Docker › Docker는 거의 다 리눅스인가](infra/docker.md#7-docker는-거의-다-리눅스인가) |
 | 2026-12-30 | AWS EC2도 리눅스 환경인 거지? | [EC2의 역할과 DB를 두는 곳 › EC2가 하는 일](infra/database-location.md#1-ec2가-하는-일) |
+| 2026-12-30 | WSL을 설치한 뒤에는 재부팅해야 해? | [Docker › WSL은 무엇이고 왜 필요한가](infra/docker.md#6-wsl은-무엇이고-왜-필요한가) |
 
 <!-- 새 질문은 표 맨 아래에 한 줄 추가: | YYYY-MM-DD | 질문 한 줄 | [파일 제목](폴더/파일.md#소제목) | -->

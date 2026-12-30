@@ -1,9 +1,11 @@
 package com.dwlee.dalfam.server
 
 import com.dwlee.dalfam.server.auth.TEST_JWT_SECRET
+import com.dwlee.dalfam.server.common.TestDatabase
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
 import kotlin.test.Test
@@ -14,6 +16,7 @@ import kotlin.test.Test
  */
 @SpringBootTest(properties = ["dalfam.auth.jwt.secret=$TEST_JWT_SECRET"])
 @AutoConfigureMockMvc
+@Import(TestDatabase::class)
 class HealthEndpointTest(
     @Autowired private val mockMvc: MockMvc,
 ) {

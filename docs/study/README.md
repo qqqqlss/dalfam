@@ -38,7 +38,7 @@
 | [Spring Boot](server/spring-boot.md) | 골격, 요청 흐름, 한도, 웹 스택, Gradle, IDE | 써 봄 |
 | [통신 방식](server/communication.md) | HTTP, SSE, WebSocket, 앱 쪽 처리 | 써 봄 (SSE는 아직) |
 | [앱과 서버의 DTO](server/dto.md) | 공유와 각자 정의, 옛 앱 호환 | 써 봄 |
-| [Flyway](server/flyway.md) | DB 구조의 변경 이력, 언어별 도구 | 배움 |
+| [Flyway](server/flyway.md) | DB 구조의 변경 이력, 언어별 도구 | 써 봄 |
 
 ### 인프라
 
@@ -64,7 +64,7 @@
 | 노트 | 내용 | 단계 |
 |---|---|---|
 | [아키텍처와 UseCase](common/architecture.md) | 계층 나누기, 의존성 역전, UseCase | 써 봄 |
-| [테스트](common/testing.md) | Fake, `DateProvider`, `runTest` | 써 봄 |
+| [테스트](common/testing.md) | Fake, `DateProvider`, `runTest`, Testcontainers | 써 봄 |
 | [협업과 프로젝트 운영](common/project-ops.md) | 브랜치, ADR, AGP 버전, API 키, 노트 도구 | 써 봄 |
 | [주기 예측과 피임](common/cycle-prediction.md) | 계산 규칙과 한계, 앱의 입장 | 써 봄 |
 | [ADR과 실제 코드가 다른 점](common/adr-gaps.md) | 문서와 코드가 갈린 곳 | — |
